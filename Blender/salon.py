@@ -126,13 +126,22 @@ o.boite(-0.055, -0.11, 0, 0.055, 0.11, 0.014, "PlastiqueNoir", 0.005, -12); o.bo
 o.fini()
 
 # Porte de la chambre d'Elias : serrure électronique côté salon, avec deux voyants, cadenas rouge fermé ou vert ouvert
-o = Objet("PorteElias", (4, 6.5, 0))
-o.boite(-0.02, -0.468, 0.012, 0.02, 0.468, 2.165, "PorteEntree", 0.004)
+def battant(o):
+    o.boite(-0.02, -0.468, 0.012, 0.02, 0.468, 2.165, "PorteEntree", 0.004)
+    for c in (-1, 1):
+        for z1, z2 in ((0.16, 0.86), (1.32, 2.0)):
+            a, b = sorted((c * 0.016, c * 0.026)); o.boite(a, -0.35, z1, b, 0.35, z2, "BoisFonce", 0.003)
+            a, b = sorted((c * 0.02, c * 0.029)); o.boite(a, -0.31, z1 + 0.04, b, 0.31, z2 - 0.04, "PorteEntree", 0.004)
+        o.tube([(c * 0.02, 0.4, 0.98), (c * 0.065, 0.4, 0.98), (c * 0.065, 0.29, 0.98)], 0.01, "MetalClair")
+
+# Porte de la chambre d'Hélène : une serrure ordinaire, rien à pirater
+o = Objet("PorteHelene", (9, 9.9, 0)); battant(o)
 for c in (-1, 1):
-    for z1, z2 in ((0.16, 0.86), (1.32, 2.0)):
-        a, b = sorted((c * 0.016, c * 0.026)); o.boite(a, -0.35, z1, b, 0.35, z2, "BoisFonce", 0.003)
-        a, b = sorted((c * 0.02, c * 0.029)); o.boite(a, -0.31, z1 + 0.04, b, 0.31, z2 - 0.04, "PorteEntree", 0.004)
-    o.tube([(c * 0.02, 0.4, 0.98), (c * 0.065, 0.4, 0.98), (c * 0.065, 0.29, 0.98)], 0.01, "MetalClair")
+    a, b = sorted((c * 0.018, c * 0.024)); o.boite(a, 0.375, 0.86, b, 0.425, 1.02, "MetalClair", 0.002)
+    a, b = sorted((c * 0.02, c * 0.0255)); o.boite(a, 0.393, 0.9, b, 0.407, 0.916, "PlastiqueNoir", 0); o.boite(a, 0.397, 0.878, b, 0.403, 0.905, "PlastiqueNoir", 0)
+o.fini()
+
+o = Objet("PorteElias", (4, 6.5, 0)); battant(o)
 o.boite(0.018, 0.33, 1.04, 0.045, 0.45, 1.27, "PlastiqueNoir", 0.006)
 for i in range(6): y, z = 0.355 + i % 3 * 0.028, 1.085 - i // 3 * 0.028; o.boite(0.044, y, z, 0.049, y + 0.02, z + 0.02, "MetalClair", 0)
 o.fini()

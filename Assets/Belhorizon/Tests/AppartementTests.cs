@@ -126,9 +126,11 @@ namespace Belhorizon
             // Au départ : la chambre d'Elias est verrouillée et l'atelier caché.
             Parcourir();
             Assert.IsFalse(vus.Contains(new Vector2Int(26, 53)), "chambre d'Elias ouverte");
+            Assert.IsFalse(vus.Contains(new Vector2Int(110, 94)), "chambre d'Hélène ouverte");
             Assert.IsFalse(vus.Contains(new Vector2Int(100, 11)), "atelier ouvert");
             Assert.IsTrue(vus.Contains(new Vector2Int(81, 35)), "penderie fermée");
             racine.Find("Meubles/Porte d'Elias").gameObject.SetActive(false);
+            racine.Find("Meubles/Porte d'Hélène").gameObject.SetActive(false);
             var fond = Object.FindAnyObjectByType<FondSecret>();
             fond.Utiliser();
             yield return Jusqua(() => fond.Ouvert, 3, "fond ouvert");
@@ -247,7 +249,7 @@ namespace Belhorizon
             var paires = new (string modele, string[] cubes)[]
             {
                 ("Canape", new[] { "Canapé", "Dossier du canapé" }), ("TableBasse", new[] { "Table basse" }), ("BureauMoka", new[] { "Bureau de Moka" }), ("Moka", new[] { "Moka" }), ("Chaise", new[] { "Chaise de Moka" }),
-                ("Telephone", new[] { "Téléphone" }), ("PorteElias", new[] { "Porte d'Elias" }), ("FondPenderie", new[] { "Penderie, fond" }), ("PriseReseau", new[] { "Prise réseau" }), ("Radio", new[] { "Radio" }), ("Lampe", new[] { "Lampe" }), ("Plante", new[] { "Plante" }), ("MurEnquete", new[] { "Mur d'enquête" }),
+                ("Telephone", new[] { "Téléphone" }), ("PorteElias", new[] { "Porte d'Elias" }), ("PorteHelene", new[] { "Porte d'Hélène" }), ("FondPenderie", new[] { "Penderie, fond" }), ("PriseReseau", new[] { "Prise réseau" }), ("Radio", new[] { "Radio" }), ("Lampe", new[] { "Lampe" }), ("Plante", new[] { "Plante" }), ("MurEnquete", new[] { "Mur d'enquête" }),
                 ("Penderie", new[] { "Penderie, côté gauche", "Penderie, côté droit", "Penderie, dessus" }), ("MeubleEntree", new[] { "Meuble de l'entrée" }), ("Interphone", new[] { "Interphone" }),
                 ("PlanTravailHaut", new[] { "Plan de travail, haut" }), ("PlanTravailGauche", new[] { "Plan de travail, gauche" }), ("TableCuisine", new[] { "Table de la cuisine" }),
                 ("ArmoireElias", new[] { "Armoire d'Elias" }), ("LitElias", new[] { "Lit d'Elias", "Oreiller d'Elias" }), ("BureauElias", new[] { "Bureau d'Elias" }),
@@ -671,6 +673,34 @@ namespace Belhorizon
             yield return Dit("Ta chambre. Rien n’a bougé.");
             StringAssert.DoesNotContain("indice", Aide());
             yield return Silence();
+        }
+
+        [UnityTest]
+        public IEnumerator La_Chambre_D_Helene_Reste_Verrouillee()
+        {
+            var piratage = Object.FindAnyObjectByType<Piratage>();
+            var porte = Objet("PorteHelene");
+            Vector3 place = porte.position;
+            elias.Placer(Monde(6.4f, 0.05f, 9.9f), 90, false);
+            yield return Attendre(4);
+            Assert.IsNull(Invite, "affiché de trop loin");
+            elias.Placer(Monde(8.3f, 0.05f, 9.9f), 90, false);
+            yield return Attendre(4);
+            Assert.AreEqual("Verrouillée", Invite);
+            yield return Appuyer(Key.E);
+            yield return Attendre(60);
+            Assert.AreEqual(place, porte.position);
+            // On ne passe pas, même en poussant.
+            InputSystem.QueueStateEvent(clavier, new KeyboardState(Key.W));
+            yield return Attendre(90);
+            InputSystem.QueueStateEvent(clavier, new KeyboardState());
+            yield return null;
+            Assert.Less(racine.InverseTransformPoint(elias.transform.position).x, 8.95f, "passé à travers");
+            // Dos à la porte, plus rien. Et ce n'est pas un appareil à pirater.
+            elias.Placer(Monde(8.3f, 0.05f, 9.9f), 270, false);
+            yield return Attendre(4);
+            Assert.IsNull(Invite);
+            Assert.AreEqual(1, piratage.Appareils.Count(a => a.GetComponentInChildren<PorteCode>() != null));
         }
 
         // ---------- Premiers hacks ----------
@@ -1112,6 +1142,8 @@ namespace Belhorizon
             }
             var interfaces = Object.FindAnyObjectByType<Interfaces>();
             yield return Voir("secret-porte-elias", 5.4f, 7, 250, 8);
+            yield return Voir("helene-salon", 6.2f, 8.9f, 72, 6);
+            yield return Voir("helene-porte", 7.9f, 9.6f, 80, 14);
             yield return Voir("secret-penderie", 7.9f, 4.95f, 178, 14);
             yield return Voir("secret-cable", 8.1f, 4.3f, 178, 50);
             yield return Voir("secret-signal", 7.9f, 4.35f, 178, 10);

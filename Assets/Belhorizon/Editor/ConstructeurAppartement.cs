@@ -95,6 +95,7 @@ namespace Belhorizon
             ("Penderie, dessus", 7.4f, 3.1f, 8.8f, 3.75f, 2.2f, 2.26f, true),
             ("Penderie, fond", 7.6f, 3.05f, 8.6f, 3.09f, 0, 2.2f, true),
             ("Porte d'Elias", 3.925f, 6, 4.075f, 7, 0, 2.2f, true),
+            ("Porte d'Hélène", 8.925f, 9.4f, 9.075f, 10.4f, 0, 2.2f, true),
             ("Bibliothèque", 9.12f, 10.8f, 9.5f, 11.8f, 0, 1.9f, true),
             ("Lit d'Hélène", 11, 10, 12.85f, 11.5f, 0, 0.5f, false),
             ("Oreiller d'Hélène", 12.35f, 10.12f, 12.73f, 11.38f, 0.5f, 0.6f, true),

@@ -25,6 +25,7 @@ aide.prendreTelephone = {0} prendre le téléphone
 aide.pousser = {0} pousser
 aide.prendreOrdinateur = {0} prendre l’ordinateur
 aide.clavier = {0} taper le code
+aide.verrouillee = Verrouillée
 aide.refermer = {0} refermer la porte
 aide.sansCode = Clavier sur batterie : il te faut le code
 aide.arreter = {0} arrêter d’écrire

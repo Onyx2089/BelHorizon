@@ -37,6 +37,7 @@ namespace Belhorizon
             ("Lampe", 4.425f, 0, 5.825f, new[] { "Lampe" }),
             ("Plante", 4.5f, 0, 11.5f, new[] { "Plante" }),
             ("PorteElias", 4, 0, 6.5f, new[] { "Porte d'Elias" }),
+            ("PorteHelene", 9, 0, 9.9f, new[] { "Porte d'Hélène" }),
             ("CadenasFerme", 4, 0, 6.5f, new string[0]),
             ("CadenasOuvert", 4, 0, 6.5f, new string[0]),
             ("MurEnquete", 8.775f, 0, 7.1f, new[] { "Mur d'enquête" }),

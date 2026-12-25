@@ -204,6 +204,12 @@ namespace Belhorizon
                 ("cadenasFerme", ferme.GetComponentInChildren<Renderer>()), ("cadenasOuvert", ouvert.GetComponentInChildren<Renderer>()));
             Regler(racine.Find("Cuisine, objets/PhotoAnniversaire").gameObject.AddComponent<NoteCode>(), ("porte", serrure), ("piratage", piratage), ("apres", message), ("origine", "photo.journal"));
 
+            // ---------- Chambre d'Hélène : fermée jusqu'à la fin de la mission 2. ----------
+            var poignee = new GameObject("Poignée").transform;
+            poignee.SetParent(salon.Find("PorteHelene"), false);
+            poignee.position = racine.TransformPoint(new Vector3(8.9f, 1.45f, 9.9f));
+            Regler(poignee.gameObject.AddComponent<PorteVerrouillee>(), ("piratage", piratage), ("distance", 1.6f), ("angle", 40f));
+
             // ---------- Moka parle ----------
             var voix = new GameObject("Voix de Moka").AddComponent<VoixMoka>();
             voix.transform.SetParent(racine, false);
