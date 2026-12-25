@@ -140,7 +140,8 @@ namespace Belhorizon
             Assert.IsFalse(vus.Contains(new Vector2Int(26, 53)), "chambre d'Elias ouverte");
             Assert.IsFalse(vus.Contains(new Vector2Int(110, 94)), "chambre d'Hélène ouverte");
             Assert.IsFalse(vus.Contains(new Vector2Int(100, 11)), "atelier ouvert");
-            Assert.IsTrue(vus.Contains(new Vector2Int(81, 35)), "penderie fermée");
+            Assert.IsTrue(vus.Contains(new Vector2Int(81, 41)), "dressing inaccessible");
+            Assert.IsFalse(vus.Contains(new Vector2Int(81, 35)), "on traverse les vêtements");
             racine.Find("Meubles/Porte d'Elias").gameObject.SetActive(false);
             racine.Find("Meubles/Porte d'Hélène").gameObject.SetActive(false);
             var fond = Object.FindAnyObjectByType<FondSecret>();
@@ -414,8 +415,12 @@ namespace Belhorizon
                 ("Ascenseur", new[] { "Ascenseur" }),
                 ("BureauAtelier", new[] { "Bureau de l'atelier" }), ("Ordinateur", new[] { "Ordinateur" }), ("MeubleAtelier", new[] { "Petit meuble de l'atelier" }),
             };
+            // Toutes les erreurs d'un coup, pas seulement la première.
+            var erreurs = new List<string>();
             foreach (var (modele, cubes) in paires)
             {
+                // Une porte retirée n'a plus de taille.
+                if (!Objet(modele).gameObject.activeInHierarchy) continue;
                 var place = racine.Find("Meubles/" + cubes[0]).GetComponent<Collider>().bounds;
                 foreach (string cube in cubes)
                 {
@@ -427,10 +432,11 @@ namespace Belhorizon
                 if (modele == "Ordinateur") place.max += Vector3.up * 0.25f;
                 var vu = Objet(modele).GetComponentInChildren<Renderer>().bounds;
                 Debug.Log($"DIAG {modele} : {vu.size:F2} dans {place.size:F2}");
-                Assert.AreEqual(place.min.y, vu.min.y, 0.02f, modele + " ne touche pas son support");
+                if (Mathf.Abs(place.min.y - vu.min.y) > 0.02f) erreurs.Add($"{modele} ne touche pas son support : {vu.min.y - place.min.y:F3}");
                 place.Expand(0.04f);
-                Assert.IsTrue(place.Contains(vu.min) && place.Contains(vu.max), $"{modele} dépasse : {vu} hors de {place}");
+                if (!place.Contains(vu.min) || !place.Contains(vu.max)) erreurs.Add($"{modele} dépasse : {vu.min - place.min:F3} {place.max - vu.max:F3}");
             }
+            Assert.IsEmpty(erreurs, string.Join("\n", erreurs));
             foreach (var rendu in racine.GetComponentsInChildren<MeshRenderer>())
                 if (rendu.GetComponentInParent<Transform>().parent.name.EndsWith("objets"))
                     foreach (var mat in rendu.sharedMaterials) StringAssert.Contains("Universal Render Pipeline", mat.shader.name, rendu.name);
@@ -1610,11 +1616,11 @@ namespace Belhorizon
             var interfaces = Object.FindAnyObjectByType<Interfaces>();
             var fond = Object.FindAnyObjectByType<FondSecret>();
 
-            elias.Placer(Monde(8.1f, 0.05f, 3.6f), 180, false);
+            elias.Placer(Monde(8.1f, 0.05f, 4), 180, false);
             yield return Attendre(4);
             Assert.IsNull(Invite, "il faut d'abord le téléphone");
             Object.FindAnyObjectByType<TelephonePose>().Utiliser();
-            elias.Placer(Monde(8.1f, 0.05f, 4.4f), 180, false);
+            elias.Placer(Monde(8.1f, 0.05f, 4.95f), 180, false);
             yield return Attendre(4);
             Assert.IsNull(Invite, "rien d'affiché avant d'être tout près");
             // Fermé, on ne passe pas.
@@ -1622,16 +1628,21 @@ namespace Belhorizon
             yield return Attendre(90);
             InputSystem.QueueStateEvent(clavier, new KeyboardState());
             yield return Attendre(3);
-            Assert.Greater(Place.z, 3.3f, "traverse le fond fermé");
-            Assert.AreEqual("E pousser", Invite);
-            // Sur un côté du fond aussi, mais pas en tournant le dos.
-            elias.Placer(Monde(7.85f, 0.05f, 3.5f), 180, false);
+            Assert.Greater(Place.z, 3.8f, "traverse les vêtements");
+            Assert.AreEqual("E écarter les vêtements", Invite);
+            // Le fond, sous les vêtements, ne répond plus.
+            elias.Placer(Monde(8.1f, 0.05f, 4.3f), 180, false);
+            yield return Baisser(60);
             yield return Attendre(3);
-            Assert.AreEqual("E pousser", Invite);
-            elias.Placer(Monde(8.1f, 0.05f, 3.5f), 0, false);
+            Assert.IsNull(Invite, "le fond répond encore");
+            // Sur un côté des vêtements aussi, mais pas en tournant le dos.
+            elias.Placer(Monde(7.75f, 0.05f, 4), 180, false);
+            yield return Attendre(3);
+            Assert.AreEqual("E écarter les vêtements", Invite);
+            elias.Placer(Monde(8.1f, 0.05f, 4), 0, false);
             yield return Attendre(3);
             Assert.IsNull(Invite);
-            elias.Placer(Monde(8.1f, 0.05f, 3.5f), 180, false);
+            elias.Placer(Monde(8.1f, 0.05f, 4), 180, false);
             yield return Attendre(3);
             yield return Appuyer(Key.E);
             yield return Jusqua(() => fond.Ouvert, 3, "fond ouvert");
@@ -1640,8 +1651,16 @@ namespace Belhorizon
             // Ouvert, il est entièrement caché dans le mur, et on passe.
             var planche = racine.InverseTransformPoint(Objet("FondPenderie").GetComponentInChildren<Renderer>().bounds.min);
             Assert.GreaterOrEqual(planche.x, 8.595f);
+            // Les vêtements laissent un vrai passage au milieu.
+            for (int i = 1; i <= 8; i++)
+            {
+                var place = Objet("Vetement" + i).GetComponentInChildren<Renderer>().bounds;
+                float a = racine.InverseTransformPoint(place.min).x, b = racine.InverseTransformPoint(place.max).x;
+                Assert.IsTrue(b < 7.82f || a > 8.38f, $"vêtement {i} au milieu : {a:F2} à {b:F2}");
+                Assert.IsTrue(a > 7.4f && b < 8.8f, $"vêtement {i} hors du dressing : {a:F2} à {b:F2}");
+            }
             InputSystem.QueueStateEvent(clavier, new KeyboardState(Key.W));
-            yield return Attendre(70);
+            yield return Attendre(95);
             InputSystem.QueueStateEvent(clavier, new KeyboardState());
             yield return Attendre(3);
             Assert.Less(Place.z, 1.5f, "bloqué dans la penderie");
@@ -1814,6 +1833,31 @@ namespace Belhorizon
             Assert.AreEqual(4f, racine.InverseTransformPoint(collision.bounds.center).x, 0.01f, "la porte pousse Elias");
             elias.Placer(Monde(2.4f, 0.05f, 5), 90, false);
             yield return Jusqua(() => racine.InverseTransformPoint(collision.bounds.center).x < 3.6f, 6, "ouverte une fois la place libre");
+        }
+
+        [UnityTest]
+        public IEnumerator Images_Du_Dressing()
+        {
+            if (string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("BELHORIZON_CAPTURES"))) Assert.Ignore("seulement pendant les contrôles");
+            Object.FindAnyObjectByType<TelephonePose>().Utiliser();
+            IEnumerator Voir(string nom, float x, float z, float angle, float bas)
+            {
+                elias.Placer(Monde(x, 0.05f, z), angle, false);
+                yield return Baisser(bas);
+                yield return Attendre(20);
+                yield return PrendreAvecTexte(nom);
+            }
+            Groupe("Lampes de l'entrée").Allumer(true, true);
+            yield return Voir("entree-coin", 6.3f, 4.6f, 248, 10);
+            yield return Voir("entree-tableaux", 7.5f, 4, 35, 4);
+            yield return Voir("dressing-ferme", 7.9f, 4.95f, 176, 10);
+            yield return Voir("dressing-pres", 8.1f, 4.05f, 180, 4);
+            var fond = Object.FindAnyObjectByType<FondSecret>();
+            fond.Utiliser();
+            yield return Attendre(40);
+            yield return PrendreAvecTexte("dressing-glisse");
+            yield return Jusqua(() => fond.Ouvert, 4, "fond ouvert");
+            yield return Voir("dressing-ouvert", 7.9f, 4.95f, 176, 10);
         }
 
         [UnityTest, Timeout(170000)]

@@ -161,6 +161,8 @@ Repères, centres approximatifs : Moka (6,2 ; 11,4), lampe (4,4 ; 5,8), radio (6
 ## Style
 
 - Low poly : nuit bleutée, béton clair, lumières chaudes. Orange = habitants, blanc froid = Altéa, vert = piratable, rouge = verrouillé. Toujours doubler la couleur d'une icône ou d'une forme.
+- **Objets : toujours au bruit de Perlin et à facettes**, jamais lisses. Le bruit sert aux bosses et aux nuances de couleur de chaque facette (outils communs : `Blender/perlin.py`).
+- **Toujours 2 propositions, A et B**, pour chaque nouvel objet ou objet refait. Les montrer en photos Blender, et attendre le choix d'Arthur avant d'importer dans Unity.
 - Interface : nuit `#07112a`, plan `#0b1a3e`, fiche `#11244f`, traits `#a9c3f2`, texte `#eef3ff`, vert `#5fe39a`, orange `#ff9a45`, rouge `#ff6f61`, gris `#7484a8`.
 - Moka est au masculin : une vieille tour crème jaunie, écran orange, étiquette manuscrite, textes courts.
 

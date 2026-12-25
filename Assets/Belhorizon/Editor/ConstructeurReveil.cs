@@ -177,11 +177,21 @@ namespace Belhorizon
             foreach (var morceau in fond.GetComponentsInChildren<Transform>()) morceau.gameObject.isStatic = false;
             var collisionFond = meubles.Find("Penderie, fond");
             collisionFond.gameObject.isStatic = false;
-            var pousser = new GameObject("Fond de la penderie, à pousser").transform;
+            var vetements = new Object[Vetements];
+            for (int i = 0; i < Vetements; i++)
+            {
+                var vetement = entree.Find("Vetement" + (i + 1));
+                foreach (var morceau in vetement.GetComponentsInChildren<Transform>()) morceau.gameObject.isStatic = false;
+                vetements[i] = vetement;
+            }
+            var pousser = new GameObject("Vêtements du dressing, à écarter").transform;
             pousser.SetParent(entree, false);
-            pousser.localPosition = new Vector3(8.1f, 1.35f, 3.12f);
+            pousser.localPosition = new Vector3(8.1f, 1.4f, 3.425f);
+            var zoneVetements = pousser.gameObject.AddComponent<BoxCollider>();
+            zoneVetements.size = new Vector3(1.24f, 1.2f, 0.4f);
             Haut(pousser, 1, 10).volume = 1;
-            Regler(pousser.gameObject.AddComponent<FondSecret>(), ("piratage", piratage), ("fond", fond), ("collision", collisionFond), ("distance", 0.9f));
+            Regler(pousser.gameObject.AddComponent<FondSecret>(), ("piratage", piratage), ("fond", fond), ("collision", collisionFond),
+                ("vetements", vetements), ("zone", zoneVetements), ("distance", 1.1f));
 
             var atelier = racine.Find("Atelier, objets");
             Regler(atelier.Find("Ordinateur").gameObject.AddComponent<OrdinateurPose>(), ("piratage", piratage), ("collision", meubles.Find("Ordinateur").gameObject),
@@ -210,6 +220,10 @@ namespace Belhorizon
             Regler(racine.Find("Cuisine, objets/PhotoAnniversaire").gameObject.AddComponent<NoteCode>(), ("porte", serrure), ("piratage", piratage), ("apres", message), ("origine", "photo.journal"));
 
             // ---------- Chambre d'Hélène : fermée jusqu'à la fin de la mission 2. ----------
+            // Ouverte pour l'instant, le temps de refaire la chambre : remettre true pour la refermer.
+            bool heleneFermee = false;
+            salon.Find("PorteHelene").gameObject.SetActive(heleneFermee);
+            meubles.Find("Porte d'Hélène").gameObject.SetActive(heleneFermee);
             var poignee = new GameObject("Poignée").transform;
             poignee.SetParent(salon.Find("PorteHelene"), false);
             poignee.position = racine.TransformPoint(new Vector3(8.9f, 1.45f, 9.9f));

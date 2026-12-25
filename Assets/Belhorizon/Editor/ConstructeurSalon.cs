@@ -49,7 +49,7 @@ namespace Belhorizon
             ("EntreeObjets", 0, 0, 0, new string[0]),
             ("PorteEntree", 6.55f, 0, 3.165f, new[] { "Porte d'entrée" }),
             ("Applique", 4.75f, 1.85f, 5.292f, new string[0]),
-            ("Manteaux", 8.1f, 0, 3.425f, new string[0]),
+            ("DressingObjets", 8.1f, 0, 3.425f, new string[0]),
             ("Penderie", 8.1f, 0, 3.425f, new[] { "Penderie, côté gauche", "Penderie, côté droit", "Penderie, dessus" }),
             ("FondPenderie", 8.1f, 0, 3.07f, new[] { "Penderie, fond" }),
             ("MeubleEntree", 4.425f, 0, 3.325f, new[] { "Meuble de l'entrée" }),
@@ -66,9 +66,17 @@ namespace Belhorizon
             Ampoule("Lueur de la radio", parent, new Vector3(6.49f, 0.6f, 7.78f), new Color32(0xff, 0xb8, 0x60, 255), 0.12f, 1.2f, LightShadows.None);
         }
 
+        const int Vetements = 8;
+
         static void HabillerEntree(Transform racine, Transform meubles, Dictionary<string, Material> couleurs)
         {
             var parent = Piece("Entrée, objets", racine, meubles, ObjetsEntree, couleurs);
+            // Vêtements en biais au milieu de la tringle : ils cachent le fond.
+            for (int i = 0; i < Vetements; i++)
+            {
+                var vetement = Modele("Vetement" + (i + 1), parent, new Vector3(8.5375f - 0.125f * i, 2.02f, 3.425f), couleurs).transform;
+                vetement.localRotation = Quaternion.Euler(0, 36 - 4 * Mathf.Sin(i * 2.3f), 0) * vetement.localRotation;
+            }
             Ampoule("Lumière de l'applique", parent, new Vector3(4.75f, 1.95f, 5.12f), new Color32(0xff, 0xb4, 0x70, 255), 1.6f, 6, LightShadows.Soft);
             Ampoule("Rebond de l'applique", parent, new Vector3(6.6f, 1.9f, 4.3f), new Color32(0xff, 0xba, 0x84, 255), 0.7f, 3.2f, LightShadows.None);
         }

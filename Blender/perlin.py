@@ -6,6 +6,8 @@ from mathutils import noise
 def perlin(v): return noise.noise(v, noise_basis="PERLIN_ORIGINAL")
 def lisse(t): t = max(0, min(1, t)); return t * t * (3 - 2 * t)
 def ton(p, tons, f=3.0, g=0.0, seuil=0.14):
+    """Couleur d'une facette : le bruit choisit dans tons (normal, sombre, clair). tons peut aussi être une fonction du centre."""
+    if callable(tons): return tons(p)
     b = perlin(p * f + Vector((g, g * 1.7, 3.1))); return tons[2] if b > seuil else tons[1] if b < -seuil else tons[0]
 def maille(o, som, faces):
     """faces : (matière, indices). Rendu à facettes."""
@@ -37,9 +39,9 @@ def boucle(o, pts, r, mat, n=4):
         som += [p + (c * math.cos(q * 2 * math.pi / n) + a * math.sin(q * 2 * math.pi / n)) * r for q in range(n)]
     maille(o, som, [(mat, (i * n + k, i * n + (k + 1) % n, (i + 1) % N * n + (k + 1) % n, (i + 1) % N * n + k)) for i in range(N) for k in range(n)])
 
-def mou(o, x1, y1, z1, x2, y2, z2, rad, tons, g, gonfle=(0, 0, 0), bosse=0.008, pli=0.0, creux=(), tourne=0, axe="Y", passepoil=None):
+def mou(o, x1, y1, z1, x2, y2, z2, rad, tons, g, gonfle=(0, 0, 0), bosse=0.008, pli=0.0, creux=(), tourne=0, axe="Y", passepoil=None, pas=0.085, f=3.2):
     """Volume rembourré : bords ronds, faces gonflées, bosses et plis au bruit de Perlin."""
-    h = Vector((x2 - x1, y2 - y1, z2 - z1)) / 2; c = Vector((x1 + x2, y1 + y2, z1 + z2)) / 2; pas = 0.085; R = Matrix.Rotation(math.radians(tourne), 3, axe)
+    h = Vector((x2 - x1, y2 - y1, z2 - z1)) / 2; c = Vector((x1 + x2, y1 + y2, z1 + z2)) / 2; R = Matrix.Rotation(math.radians(tourne), 3, axe)
     def pos(p):
         q = Vector([p[k] * h[k] for k in range(3)]); i = Vector([max(-(h[k] - rad), min(h[k] - rad, q[k])) for k in range(3)]); n = (q - i).normalized(); q = i + n * rad
         for k in range(3):
@@ -64,7 +66,7 @@ def mou(o, x1, y1, z1, x2, y2, z2, rad, tons, g, gonfle=(0, 0, 0), bosse=0.008, 
                 for j in range(len(K[b]) - 1):
                     q = (P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)); q = q if s > 0 else q[::-1]
                     for t in (((q[0], q[1], q[2]), (q[0], q[2], q[3])) if (i + j) % 2 else ((q[0], q[1], q[3]), (q[1], q[2], q[3]))):
-                        F.append((ton((som[t[0]] + som[t[1]] + som[t[2]]) / 3, tons, 3.2, g), t))
+                        F.append((ton((som[t[0]] + som[t[1]] + som[t[2]]) / 3, tons, f, g), t))
     maille(o, som, F)
     if passepoil:
         k, s, mat = passepoil; a, b = (k + 1) % 3, (k + 2) % 3; L = []

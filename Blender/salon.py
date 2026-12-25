@@ -7,7 +7,7 @@ sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from mathutils import Vector
 from outils import *
 from perlin import *
-from main import ecrit, plan, traits
+from salon_objets import *
 
 random.seed(7)
 
@@ -120,68 +120,23 @@ for v in o.bm.verts:  # accoudoirs et plaid serrés, pour tenir dans la place du
     if abs(v.co.y) > 0.5: v.co.y = math.copysign(0.5 + (abs(v.co.y) - 0.5) * 0.7, v.co.y)
 o.fini()
 
-o = Objet("TableBasse", (6.6, 8.2, 0))
-for i in range(5): o.boite(-0.6 + i * 0.24 + 0.002, -0.6, 0.405, -0.6 + (i + 1) * 0.24 - 0.002, 0.6, 0.45, "BoisClair", 0.006)
-for x in (-0.52, 0.52):
-    for y in (-0.52, 0.52): o.boite(x - 0.035, y - 0.035, 0, x + 0.035, y + 0.035, 0.41, "BoisFonce")
-o.boite(-0.5, -0.5, 0.13, 0.5, 0.5, 0.155, "BoisFonce", 0.004)
-z = 0.155
-for l, m, t in ((0.3, "LivreBleu", 4), (0.27, "LivreRouge", -9), (0.24, "Papier", 6)): o.boite(0.05, -0.36, z, 0.05 + l, -0.36 + l * 0.72, z + 0.032, m, 0.004, t); z += 0.033
+o = Objet("TableBasse", (6.6, 8.2, 0)); tablebasse(o)
 o.fini()
 
-o = Objet("TableObjets", (6.6, 8.2, 0.45))
-o.rond(0.34, 0.25, 0, 0.09, 0.036, 0.042, "Papier", 10); o.rond(0.34, 0.25, 0.088, 0.0915, 0.034, 0.034, "Terreau", 10)
-o.tube([(0.378, 0.25, 0.07), (0.41, 0.25, 0.065), (0.412, 0.25, 0.035), (0.376, 0.25, 0.022)], 0.006, "Papier")
+o = Objet("TableObjets", (6.6, 8.2, 0.45)); tasse(o)
 o.boite(0.02, 0.22, 0, 0.23, 0.5, 0.004, "Papier", 0, 14); o.boite(0.05, 0.2, 0.004, 0.26, 0.48, 0.008, "Papier", 0, 4)
 o.tube([(0.1, 0.3, 0.014), (0.2, 0.41, 0.014)], 0.005, "LivreBleu")
 o.fini()
 
-o = Objet("BureauMoka", (6.5, 11.35, 0))
-o.boite(-1.3, -0.45, 0.705, 1.3, 0.45, 0.75, "BoisClair", 0.01)
-o.boite(-1.24, -0.38, 0.03, -0.7, 0.4, 0.705, "BoisFonce"); 
-for i in range(3):
-    z = 0.06 + i * 0.212
-    o.boite(-1.215, -0.4, z, -0.725, -0.37, z + 0.2, "BoisClair", 0.006); o.boite(-1.03, -0.415, z + 0.09, -0.91, -0.398, z + 0.108, "MetalFonce", 0.003)
-for y in (-0.38, 0.38): o.boite(1.17, y - 0.035, 0, 1.24, y + 0.035, 0.705, "BoisFonce")
-o.boite(-0.7, 0.34, 0.3, 1.2, 0.365, 0.66, "BoisFonce", 0.004); o.boite(1.185, -0.35, 0.12, 1.225, 0.35, 0.16, "BoisFonce", 0.004)
+o = Objet("BureauMoka", (6.5, 11.35, 0)); meuble(o)
 o.fini()
 
-o = Objet("BureauObjets", (6.5, 11.35, 0.75))
-o.boite(-0.55, -0.4, 0, 0.02, -0.2, 0.028, "MokaCreme", 0.008)  # clavier
-for l in range(4):
-    for k in range(11):
-        if l == 0 and 2 < k < 8: continue
-        o.boite(-0.53 + k * 0.049, -0.385 + l * 0.043, 0.026, -0.53 + k * 0.049 + 0.04, -0.385 + l * 0.043 + 0.035, 0.036, "MokaOmbre" if k in (0, 10) else "Papier", 0.003)
-o.boite(-0.383, -0.385, 0.026, -0.142, -0.35, 0.036, "Papier", 0.003)
-z = 0
-for l, m, t in ((0.3, "LivreVert", 3), (0.28, "LivreRouge", -6), (0.29, "LivreBleu", 8)): o.boite(-1.15, 0.02, z, -1.15 + l, 0.02 + l * 0.72, z + 0.04, m, 0.005, t); z += 0.041
-o.rond(1.05, 0.15, 0, 0.1, 0.04, 0.045, "TerreCuite", 8)
-for dx, dy, m in ((0.02, 0.01, "NoteJaune"), (-0.015, 0.015, "LivreBleu"), (0, -0.02, "FilRouge")): o.tube([(1.05 + dx * 0.4, 0.15 + dy * 0.4, 0.03), (1.05 + dx * 2, 0.15 + dy * 2, 0.17)], 0.004, m, 5)
+o = Objet("BureauObjets", (6.5, 11.35, 0.75)); clavier(o); cahiers(o); crayons(o)
 o.boite(0.72, -0.35, 0, 0.93, -0.06, 0.004, "Papier", 0, -7)
 o.boite(-0.95, -0.3, 0, -0.87, -0.22, 0.003, "NoteJaune", 0, 9)
 o.fini()
 
-o = Objet("Moka", (6.25, 11.4, 0.75))
-for x in (-0.28, 0.28):
-    for y in (-0.22, 0.22): o.rond(x, y, 0, 0.02, 0.025, 0.025, "PlastiqueNoir", 8)
-o.boite(-0.35, -0.28, 0.015, 0.35, 0.3, 0.65, "MokaCreme", 0.025)
-o.boite(-0.335, -0.3, 0.03, 0.335, -0.26, 0.635, "MokaCreme", 0.012)
-for x1, z1, x2, z2 in ((-0.29, 0.255, 0.15, 0.28), (-0.29, 0.58, 0.15, 0.605), (-0.29, 0.28, -0.265, 0.58), (0.125, 0.28, 0.15, 0.58)): o.boite(x1, -0.309, z1, x2, -0.29, z2, "MokaCadre", 0.003)  # tour de l'écran
-f = -0.3005
-o.boite(-0.265, f - 0.002, 0.28, 0.125, f + 0.004, 0.58, "PlastiqueNoir", 0)  # écran éteint : Unity affiche l'image juste devant
-for i in range(2):  # lecteurs de disquettes
-    z = 0.52 - i * 0.075
-    o.boite(0.175, f - 0.001, z, 0.32, f + 0.004, z + 0.055, "MokaOmbre", 0); o.boite(0.19, f - 0.003, z + 0.024, 0.305, f, z + 0.032, "PlastiqueNoir", 0)
-o.rond(0.215, 0.375, -0.309, -0.29, 0.024, 0.026, "MokaOmbre", 12, "Y"); o.rond(0.29, 0.375, -0.304, -0.29, 0.016, 0.017, "MokaCadre", 10, "Y")
-for i in range(6): o.boite(-0.29, f - 0.001, 0.07 + i * 0.025, -0.05, f + 0.004, 0.081 + i * 0.025, "MokaCadre", 0)
-for i in range(7):
-    for x in (-0.351, 0.349): o.boite(x, -0.05 + i * 0.04, 0.32, x + 0.002, -0.03 + i * 0.04, 0.54, "MokaOmbre", 0)
-o.faces([(0.0, f - 0.0015, 0.085), (0.31, f - 0.0015, 0.072), (0.314, f - 0.0015, 0.2), (0.004, f - 0.0015, 0.213)], [(0, 1, 2, 3)], "Papier")  # étiquette écrite à la main
-lettres = [[(0, 0), (0.05, 1), (0.42, 0.25), (0.85, 1.05), (0.95, 0)],
-           [(1.5, 0.55), (1.25, 0.4), (1.25, 0.1), (1.5, 0), (1.72, 0.2), (1.68, 0.5), (1.48, 0.56)],
-           [(2.0, 1.08), (2.05, 0)], [(2.45, 0.62), (2.06, 0.28), (2.5, -0.03)],
-           [(3.2, 0.5), (2.95, 0.58), (2.75, 0.3), (2.88, 0.03), (3.15, 0.2), (3.22, 0.52), (3.22, 0.1), (3.36, 0.0)]]
-for l in lettres: o.tube([(0.035 + a * 0.072, f - 0.003, 0.108 + b * 0.068 - a * 0.003) for a, b in l], 0.0042, "Encre", 4)
+o = Objet("Moka", (6.25, 11.4, 0.75)); moka(o)
 o.fini()
 
 # Voyant à part, pour qu'il puisse clignoter.
@@ -217,34 +172,13 @@ for nom, mat, leve, bout in (("CadenasFerme", "VoyantRouge", 0, 1.188), ("Cadena
     o.tube([(0.047, 0.374, 1.188), (0.047, 0.374, 1.213 + leve), (0.047, 0.381, 1.223 + leve), (0.047, 0.399, 1.223 + leve), (0.047, 0.406, 1.213 + leve), (0.047, 0.406, bout)], 0.0038, mat, 5)
     o.fini()
 
-o = Objet("PriseReseau", (8.615, 11.55, 0))
-o.boite(-0.265, -0.23, 0.03, 0.265, 0.25, 0.5, "MetalClair", 0.015); o.boite(-0.24, -0.2, 0, 0.24, 0.22, 0.03, "MetalFonce", 0)
-o.boite(-0.225, -0.245, 0.07, 0.225, -0.225, 0.46, "MetalClair", 0.008)
-o.boite(-0.17, -0.25, 0.25, 0.09, -0.24, 0.38, "PlastiqueNoir", 0.004)
-for i in range(3): o.boite(-0.15 + i * 0.08, -0.2505, 0.28, -0.095 + i * 0.08, -0.248, 0.33, "MetalClair", 0); o.boite(-0.142 + i * 0.08, -0.252, 0.286, -0.103 + i * 0.08, -0.25, 0.318, "PlastiqueNoir", 0)
-for i in range(3): o.boite(-0.133 + i * 0.08, -0.2525, 0.342, -0.112 + i * 0.08, -0.249, 0.356, "VoyantVert", 0)
-o.boite(0.14, -0.262, 0.3, 0.165, -0.24, 0.38, "MetalFonce", 0.004)
-for i in range(4): o.boite(-0.17, -0.247, 0.11 + i * 0.03, 0.17, -0.243, 0.122 + i * 0.03, "MetalFonce", 0)
+o = Objet("PriseReseau", (8.615, 11.55, 0)); boitier(o)
 o.fini()
 
-o = Objet("Radio", (6.35, 8.05, 0.45))
-o.boite(-0.25, -0.17, 0.01, 0.25, 0.17, 0.205, "BoisFonce", 0.025)
-for x in (-0.2, 0.2): o.boite(x - 0.03, -0.12, 0, x + 0.03, 0.12, 0.012, "PlastiqueNoir", 0)
-o.boite(-0.225, -0.178, 0.035, 0.03, -0.165, 0.18, "Plaid", 0.004)
-for i in range(6): o.boite(-0.21 + i * 0.04, -0.181, 0.045, -0.2 + i * 0.04, -0.176, 0.17, "BoisClair", 0)
-o.boite(0.05, -0.178, 0.12, 0.225, -0.165, 0.18, "RadioCadran", 0.004); o.boite(0.12, -0.181, 0.125, 0.124, -0.176, 0.175, "FilRouge", 0)
-for x in (0.09, 0.185): o.rond(x, 0.07, -0.192, -0.168, 0.026, 0.03, "Papier", 10, "Y")
-o.tube([(-0.16, 0, 0.2), (-0.15, 0, 0.24), (0.15, 0, 0.24), (0.16, 0, 0.2)], 0.008, "MetalClair")
+o = Objet("Radio", (6.35, 8.05, 0.45)); radio(o)
 o.fini()
 
-o = Objet("Lampe", (4.425, 5.825, 0))
-o.rond(0, 0, 0, 0.03, 0.12, 0.11, "BoisFonce", 12); o.rond(0, 0, 0.03, 0.13, 0.014, 0.014, "BoisFonce", 6)
-profil = [(0.12, 0.06), (0.17, 0.115), (0.24, 0.155), (0.32, 0.17), (0.41, 0.16), (0.49, 0.125), (0.55, 0.06)]
-N = 12
-som = [(r * math.cos(2 * math.pi * k / N), r * math.sin(2 * math.pi * k / N), z) for z, r in profil for k in range(N)]
-o.faces(som, [(a * N + k, a * N + (k + 1) % N, (a + 1) * N + (k + 1) % N, (a + 1) * N + k) for a in range(len(profil) - 1) for k in range(N)]
-        + [tuple(range(N))[::-1], tuple((len(profil) - 1) * N + k for k in range(N))], "LampePapier")
-o.rond(0, 0, 0.55, 0.57, 0.062, 0.062, "BoisFonce", 12); o.tube([(0, 0, 0.57), (0, 0, 0.6)], 0.012, "BoisFonce")
+o = Objet("Lampe", (4.425, 5.825, 0)); lampe(o)
 o.fini()
 
 def plante(o):
@@ -273,46 +207,7 @@ for v in o.bm.verts:  # bouts de feuilles rentrés, pour tenir dans la place de 
 o.fini()
 
 # Mur d'enquête : tableau de liège et meuble bas. La face regarde vers -X.
-o = Objet("MurEnquete", (8.775, 7.1, 0))
-o.boite(0.045, -1.17, 0.78, 0.09, 1.17, 1.97, "Liege", 0)
-for y1, z1, y2, z2 in ((-1.2, 0.75, 1.2, 0.79), (-1.2, 1.96, 1.2, 2.0), (-1.2, 0.75, -1.16, 2.0), (1.16, 0.75, 1.2, 2.0)): o.boite(0.03, y1, z1, 0.1, y2, z2, "BoisFonce", 0.005)
-fx = 0.044
-def fiche(y, z, l, h, mat, t=0, dedans=None):
-    o.boite(fx - 0.003, y - l / 2, z - h / 2, fx, y + l / 2, z + h / 2, mat, 0, t, "X")
-    if dedans: o.boite(fx - 0.0045, y - l * 0.42, z - h * 0.3, fx - 0.001, y + l * 0.42, z + h * 0.42, dedans, 0, t, "X")
-    epingle = (fx - 0.012, y, z + h * 0.43)
-    o.boite(fx - 0.016, y - 0.008, epingle[2] - 0.008, fx - 0.002, y + 0.008, epingle[2] + 0.008, "FilRouge", 0.002)
-    return epingle
-# Plan du quartier : un bloc de couleur par endroit, avec son nom. Les rues sont le blanc du papier.
-fiche(0.03, 1.47, 0.9, 0.74, "Papier", 1)
-carte = plan((fx - 0.004, 0.03, 1.455), "-X", 1)
-def bloc(points, mat, devant=0): o.faces([carte(*p) - Vector((devant, 0, 0)) for p in points], [tuple(range(len(points)))], mat)
-def nom(mots, u, v, haut=0.024, mat="Encre"): p = carte(u, v); o.texte(mots, p.x - 0.003, p.y, p.z, haut, mat, "-X", 1)
-bloc([(-0.42, 0.06), (-0.17, 0.09), (-0.17, 0.29), (-0.42, 0.29)], "CarreauBleu"); bloc([(-0.14, 0.09), (0.13, 0.07), (0.13, 0.29), (-0.14, 0.29)], "Poire"); bloc([(0.16, 0.07), (0.42, 0.04), (0.42, 0.29), (0.16, 0.29)], "CartePlan")
-bloc([(-0.42, -0.32), (-0.2, -0.32), (-0.17, 0.06), (-0.42, 0.03)], "AfficheOrange"); bloc([(-0.17, -0.32), (0.1, -0.32), (0.13, 0.04), (-0.14, 0.06)], "CouetteRoseClair"); bloc([(0.13, -0.32), (0.42, -0.32), (0.42, 0.01), (0.16, 0.04)], "CarreauVert")
-for mots, u, v in (("TOUR ALTÉA", -0.295, 0.255), ("LA PLACE", -0.005, 0.255), ("PASSERELLE", 0.29, 0.255), ("CHEZ NOUS", -0.305, -0.29), ("GALERIE", -0.035, -0.29), ("PARKING", 0.275, -0.29)): nom(mots, u, v, 0.022)
-# Petite maison : l'immeuble
-bloc([(-0.34, -0.2), (-0.26, -0.2), (-0.26, -0.1), (-0.34, -0.1)], "Papier", 0.003); bloc([(-0.36, -0.1), (-0.24, -0.1), (-0.3, -0.04)], "LivreRouge", 0.003)
-# Fermés par Altéa : hachurés et barrés au feutre rouge
-rouge = lambda u, v: carte(u, v) + Vector((-0.005, 0, 0))
-for u, v in ((-0.005, 0.158), (0.29, 0.146), (0.275, -0.13)):
-    traits(o, [[(u - 0.09, v - 0.06), (u, v + 0.003), (u + 0.092, v + 0.062)], [(u - 0.088, v + 0.06), (u + 0.004, v - 0.004), (u + 0.09, v - 0.062)]], rouge, 0.013, "FilRouge")
-    traits(o, [[(u + 0.118 * math.cos(t * 0.42 + 0.3) * (1 + t * 0.004), v + 0.072 * math.sin(t * 0.42 + 0.3) * (1 + t * 0.004)) for t in range(17)]], rouge, 0.006, "FilRouge")
-e = [fiche(-0.92, 1.72, 0.2, 0.25, "Papier", 5, "PhotoBleue"), fiche(-0.6, 1.5, 0.2, 0.25, "Papier", -4, "PhotoGrise"), fiche(-0.93, 1.12, 0.17, 0.17, "NoteJaune", -6),
-     fiche(0.62, 1.74, 0.2, 0.25, "Papier", -3, "PhotoGrise"), fiche(0.96, 1.58, 0.2, 0.25, "Papier", 6, "PhotoBleue"), fiche(0.68, 1.2, 0.17, 0.17, "NoteJaune", 4),
-     fiche(1.0, 1.05, 0.24, 0.32, "Papier", -3), fiche(-0.55, 1.02, 0.24, 0.3, "Papier", 3), fiche(0.02, 0.96, 0.3, 0.17, "NoteJaune", -3)]
-note = plan((fx - 0.0042, 0.02, 0.96), "-X", 3)
-ecrit(o, "Ce n'est pas", lambda u, v: note(u, v + 0.028), 0.021, 0.0036, "Encre", 2); ecrit(o, "une panne.", lambda u, v: note(u + 0.01, v - 0.032), 0.021, 0.0036, "Encre", 5)
-c = [(fx - 0.012, 0.03, 1.62), (fx - 0.012, 0.06, 1.36)]
-for a, b in ((e[0], e[1]), (e[1], c[0]), (e[2], c[0]), (c[0], c[1]), (c[1], e[3]), (e[3], e[4]), (c[1], e[5]), (e[8], c[1])): o.tube([a, b], 0.0032, "FilRouge", 4)
-for y, z, l in ((1.0, 1.05, 0.24), (-0.55, 1.02, 0.24)):
-    for i in range(5): o.boite(fx - 0.0045, y - l * 0.38, z + 0.06 - i * 0.035, fx - 0.002, y + l * (0.38 if i < 4 else 0.05), z + 0.066 - i * 0.035, "Encre", 0)
-o.boite(-0.105, -1.2, 0.56, 0.1, 1.2, 0.6, "BoisClair", 0.006); o.boite(-0.09, -1.18, 0, 0.1, 1.18, 0.04, "BoisClair", 0.004); o.boite(0.08, -1.18, 0.04, 0.1, 1.18, 0.56, "BoisFonce", 0)
-for y in (-1.2, -0.41, 0.38, 1.17): o.boite(-0.095, y, 0, 0.1, y + 0.03, 0.57, "BoisClair", 0.004)
-for debut, nb in ((-1.16, 9), (-0.37, 6), (0.42, 8)):
-    y = debut
-    for i in range(nb):
-        l = random.uniform(0.045, 0.075); o.boite(-0.07 + random.uniform(0, 0.02), y, 0.04, 0.08, y + l, random.uniform(0.33, 0.46), random.choice(["LivreBleu", "LivreVert", "LivreRouge", "Papier", "Plaid", "MokaOmbre"]), 0.004); y += l + 0.003
+o = Objet("MurEnquete", (8.775, 7.1, 0)); enquete(o); bibliotheque(o)
 o.fini()
 
 # Câble orange de Moka, jusqu'à la penderie. Le mou fait une boucle devant le bureau.

@@ -201,6 +201,7 @@ def fenetre(s, vertical, axe, dehors, a, b, montants=1, rideau="Rideau"):
         x = a + (b - a) * (i + 1) / (montants + 1); p(x - 0.022, -0.05, 0.93, x + 0.022, 0.04, 2.17, F)
     p(a - 0.07, -0.2, 0.87, b + 0.07, 0.02, 0.9, "BoisClair")
     pt = (lambda t, d, z: (axe + dehors * d, t, z)) if vertical else (lambda t, d, z: (t, axe + dehors * d, z))
+    if not rideau: return
     s.tube([pt(a - 0.25, -0.17, 2.36), pt(b + 0.25, -0.17, 2.36)], 0.012, "BoisFonce")
     for x1, x2 in ((a - 0.2, a + 0.12), (b - 0.12, b + 0.2)):
         n = 7
