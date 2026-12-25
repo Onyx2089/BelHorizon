@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Belhorizon
 {
-    public enum Reseau { Public, ARM, SRV, APP, RDC }
+    public enum Reseau { Public, ARM, SRV, APP, RDC, SER }
     public enum Icone { Distributeur, Lumiere, Camera, Porte, Serveur, Radio, Interphone, Ordinateur, Four, Hotte, Ascenseur, Compteur }
 
     /// <summary>Appareil piratable. Ses textes sont dans fr.txt, rangés par identifiant.</summary>

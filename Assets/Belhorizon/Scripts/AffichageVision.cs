@@ -72,7 +72,7 @@ namespace Belhorizon
         void Tranche(int i, int tranches)
         {
             float pas = observateur.Ouverture / tranches, angle = -observateur.Ouverture / 2f + (i + 0.5f) * pas;
-            Vector3 Direction(float a) => Quaternion.Euler(0f, a, 0f) * observateur.transform.forward;
+            Vector3 Direction(float a) => Quaternion.Euler(0f, a, 0f) * observateur.Regard;
             Vector3 centre = Direction(angle), gauche = Direction(angle - pas / 2f), droite = Direction(angle + pas / 2f);
             Vector3 origine = observateur.transform.position;
             Vector3 depart = origine + Vector3.up * HauteurRayon;

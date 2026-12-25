@@ -9,6 +9,7 @@ namespace Belhorizon
         [Serializable] public struct Mur { public Vector2 de, a; public bool interieur; }
         [Serializable] public struct Meuble { public Rect rect; public bool cachette, bureau; }
 
+        [Serializable] public struct Passage { public PorteCode porte; public Mur place; }
         [Serializable] public struct Nom { public string cle; public Vector2 place; }
 
         [Tooltip("Nom de l'étage (clé de fr.txt), sur le bouton qui change d'étage. Vide s'il n'y en a qu'un.")]
@@ -25,6 +26,8 @@ namespace Belhorizon
         public PorteCode porteCode;
         [Tooltip("Porte dessinée en rouge tant qu'elle est verrouillée.")]
         public Mur porte;
+        [Tooltip("Les autres portes du même genre, s'il y en a.")]
+        public Passage[] autresPortes = Array.Empty<Passage>();
         [Tooltip("Zone en pointillés tant qu'Elias n'y est pas entré.")]
         public Rect zoneInconnue;
         [Tooltip("Endroit absent du plan : quand Elias s'y trouve, son point disparaît aussi.")]

@@ -1485,7 +1485,7 @@ namespace Belhorizon
         }
 
         [UnityTest]
-        public IEnumerator Passer_La_Porte_De_Sortie_Finit_Le_Niveau_Puis_Recommence()
+        public IEnumerator Passer_La_Porte_De_Sortie_Charge_L_Agence()
         {
             var piratage = Object.FindAnyObjectByType<Piratage>();
             var sortie = Object.FindAnyObjectByType<SortieDuNiveau>();
@@ -1512,13 +1512,17 @@ namespace Belhorizon
             Assert.AreEqual(0, elias.transform.position.y, 0.06f);
             var voile = Affichage.Q("voile");
             Assert.AreEqual(1, voile.resolvedStyle.opacity, 0.01f);
-            Assert.AreEqual("Dehors", voile.Q<Label>("echecTitre").text);
-            yield return PrendreAvecTexte("sortie-1-dehors");
-            yield return Appuyer(Key.Enter);
-            yield return Attendre(20);
-            Assert.IsTrue(sortie == null, "la scène a recommencé");
+            Assert.AreEqual("Agence Altéa", voile.Q<Label>("echecTitre").text);
+            for (float fin = Time.realtimeSinceStartup + 5; !voile.Q<Label>("chargementTexte").text.Contains("5") && Time.realtimeSinceStartup < fin;) yield return null;
+            yield return PrendreAvecTexte("sortie-1-chargement");
+            for (float fin = Time.realtimeSinceStartup + 30; sortie != null && Time.realtimeSinceStartup < fin;) yield return null;
+            Assert.AreEqual("Agence", SceneManager.GetActiveScene().name);
+            var arrivee = Object.FindAnyObjectByType<ArriveeNiveau>();
+            for (float fin = Time.realtimeSinceStartup + 15; !arrivee.Finie && Time.realtimeSinceStartup < fin;) yield return null;
+            Assert.IsTrue(arrivee.Finie, "l'écran s'efface");
             Assert.AreEqual(DisplayStyle.None, Affichage.Q("voile").resolvedStyle.display);
-            Assert.IsFalse(Object.FindAnyObjectByType<Piratage>().ATelephone);
+            var ici = Object.FindAnyObjectByType<Piratage>();
+            Assert.IsTrue(ici.ATelephone && ici.AOrdinateur, "il a gardé ses outils");
         }
 
         [UnityTest]

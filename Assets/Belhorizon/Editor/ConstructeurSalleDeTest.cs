@@ -100,11 +100,11 @@ namespace Belhorizon
                 Cube(e.nom, obstacles, new Vector3(e.x, e.h / 2, e.z), new Vector3(e.tx, e.h, e.tz), e.gris == "Fonce" ? fonce : moyen);
 
             Lumiere();
-            Ombres();
+            Ombres(("Ombre, attente", 5, 6.6f, 9, 10.5f), ("Ombre, en bas à droite", 9.4f, 0, 13.6f, 1.2f));
             var elias = Elias(new Vector3(14.8f, 0.05f, 1f)).AddComponent<VisibiliteElias>();
             new GameObject("Navigation").AddComponent<Navigation>();
-            Garde(elias);
-            var camera = Camera01(elias);
+            Garde(elias, new Vector2(12.6f, 3.8f), new Vector2(4.2f, 3.8f), new Vector2(4.2f, 10));
+            var camera = Surveillance(elias, "CAM-01", new Vector2(0.3f, 13.7f), 110, 158, 9);
             Piratage(elias, camera, obstacles, Noir("Noir, moitié est", 8, 0, 16, 10.5f), Noir("Noir, coupure de courant", 0, 0, 16, 14));
 
             EditorSceneManager.SaveScene(scene, CheminScene);
@@ -113,7 +113,7 @@ namespace Belhorizon
             Debug.Log("Salle de test construite : " + CheminScene);
         }
 
-        static void ScenesDuJeu() => EditorBuildSettings.scenes = new[] { CheminScene, CheminAppartement }
+        static void ScenesDuJeu() => EditorBuildSettings.scenes = new[] { CheminScene, CheminAppartement, CheminAgence }
             .Where(File.Exists).Select(c => new EditorBuildSettingsScene(c, true)).ToArray();
 
         static void Mur(Transform parent, (string nom, float x1, float z1, float x2, float z2, bool debut, bool fin) m, Material mat)
@@ -183,12 +183,11 @@ namespace Belhorizon
         }
 
         // X min, Z min, X max, Z max
-        static void Ombres()
+        static void Ombres(params (string nom, float x1, float z1, float x2, float z2)[] zones)
         {
             var parent = new GameObject("Zones d'ombre").transform;
             var mat = Transparent("Ombre", new Color(0.01f, 0.02f, 0.06f, 0.6f));
-            Ombre("Ombre, attente", 5, 6.6f, 9, 10.5f);
-            Ombre("Ombre, en bas à droite", 9.4f, 0, 13.6f, 1.2f);
+            foreach (var z in zones) Ombre(z.nom, z.x1, z.z1, z.x2, z.z2);
 
             void Ombre(string nom, float x1, float z1, float x2, float z2)
             {
@@ -219,10 +218,10 @@ namespace Belhorizon
             return noir;
         }
 
-        static void Garde(VisibiliteElias elias)
+        static Garde Garde(VisibiliteElias elias, params Vector2[] points)
         {
             var garde = new GameObject("Garde");
-            garde.transform.SetPositionAndRotation(new Vector3(12.6f, 0, 3.8f), Quaternion.Euler(0, -90, 0));
+            garde.transform.SetPositionAndRotation(new Vector3(points[0].x, 0, points[0].y), Quaternion.LookRotation(new Vector3(points[1].x - points[0].x, 0, points[1].y - points[0].y)));
             var corps = garde.AddComponent<CapsuleCollider>();
             corps.radius = 0.3f;
             corps.height = 1.8f;
@@ -233,13 +232,17 @@ namespace Belhorizon
             var fonce = Gris("GrisFonce", 0.25f);
             var clair = Gris("GrisClair", 0.72f);
             Piece("Corps", garde.transform, new Vector3(0, 0.72f, 0), new Vector3(0.5f, 1.44f, 0.32f), fonce);
-            Piece("Tête", garde.transform, new Vector3(0, 1.59f, 0), new Vector3(0.28f, 0.3f, 0.28f), clair);
-            Piece("Casquette", garde.transform, new Vector3(0, 1.77f, 0), new Vector3(0.32f, 0.08f, 0.32f), fonce);
-            Piece("Visière", garde.transform, new Vector3(0, 1.745f, 0.24f), new Vector3(0.3f, 0.03f, 0.18f), fonce);
+            // Tout ce qui tourne avec la tête, autour du cou.
+            const float cou = 1.45f;
+            var tete = new GameObject("Cou").transform;
+            tete.SetParent(garde.transform, false);
+            tete.localPosition = Vector3.up * cou;
+            Piece("Tête", tete, new Vector3(0, 1.59f - cou, 0), new Vector3(0.28f, 0.3f, 0.28f), clair);
+            Piece("Casquette", tete, new Vector3(0, 1.77f - cou, 0), new Vector3(0.32f, 0.08f, 0.32f), fonce);
+            Piece("Visière", tete, new Vector3(0, 1.745f - cou, 0.24f), new Vector3(0.3f, 0.03f, 0.18f), fonce);
 
             var script = garde.AddComponent<Garde>();
             var so = new SerializedObject(script);
-            var points = new[] { new Vector2(12.6f, 3.8f), new Vector2(4.2f, 3.8f), new Vector2(4.2f, 10) };
             var ronde = so.FindProperty("ronde");
             ronde.arraySize = points.Length;
             for (int i = 0; i < points.Length; i++) ronde.GetArrayElementAtIndex(i).vector2Value = points[i];
@@ -247,14 +250,16 @@ namespace Belhorizon
             so.ApplyModifiedPropertiesWithoutUndo();
 
             Vision(script, "Vision du garde, aide de test", 2.05f);
+            return script;
         }
 
-        static CameraSurveillance Camera01(VisibiliteElias elias)
+        // Les deux directions : rotation Y dans Unity.
+        static CameraSurveillance Surveillance(VisibiliteElias elias, string id, Vector2 place, float directionA, float directionB, float portee)
         {
             // L'objet est au sol, comme le garde : la hauteur de l'œil est un réglage de la vision.
             const float hauteur = 2.6f;
-            var camera = new GameObject("Caméra CAM-01");
-            camera.transform.SetPositionAndRotation(new Vector3(0.3f, 0, 13.7f), Quaternion.Euler(0, 110, 0));
+            var camera = new GameObject("Caméra " + id);
+            camera.transform.SetPositionAndRotation(new Vector3(place.x, 0, place.y), Quaternion.Euler(0, directionA, 0));
 
             var fonce = Gris("GrisFonce", 0.25f);
             var clair = Gris("GrisClair", 0.72f);
@@ -268,13 +273,15 @@ namespace Belhorizon
 
             var script = camera.AddComponent<CameraSurveillance>();
             var so = new SerializedObject(script);
-            so.FindProperty("portee").floatValue = 9;
+            so.FindProperty("directionA").floatValue = directionA;
+            so.FindProperty("directionB").floatValue = directionB;
+            so.FindProperty("portee").floatValue = portee;
             so.FindProperty("ouverture").floatValue = 40;
             so.FindProperty("hauteurYeux").floatValue = hauteur;
             so.FindProperty("elias").objectReferenceValue = elias;
             so.ApplyModifiedPropertiesWithoutUndo();
 
-            Vision(script, "Vision de CAM-01", 3.05f);
+            Vision(script, "Vision de " + id, 3.05f);
             return script;
         }
 

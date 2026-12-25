@@ -29,6 +29,9 @@ namespace Belhorizon
         public float Ouverture => ouverture;
         public Vector3 Yeux => transform.position + Vector3.up * hauteurYeux;
 
+        /// <summary>Où il regarde. Pour un garde, sa tête peut tourner sans son corps.</summary>
+        public virtual Vector3 Regard => transform.forward;
+
         /// <summary>Déplacement ou rotation de l'image en cours, avant de regarder.</summary>
         protected abstract void Bouger();
 
@@ -36,7 +39,7 @@ namespace Belhorizon
         {
             if (!EnService) { Oublier(); return; }
             Bouger();
-            Signaler(elias.EstVuDepuis(Yeux, transform.forward, portee, ouverture, porteeDansOmbre));
+            Signaler(elias.EstVuDepuis(Yeux, Regard, portee, ouverture, porteeDansOmbre));
         }
 
         /// <summary>Cesse de voir Elias, jusqu'à la prochaine image.</summary>

@@ -155,7 +155,8 @@ namespace Belhorizon
             sortie.transform.SetParent(rez, false);
             sortie.transform.localPosition = new Vector3(-1.65f, 0, 3.6f);
             sortie.transform.localScale = new Vector3(2.7f, 1, 4.4f);
-            Regler(sortie, ("elias", elias.transform), ("interfaces", interfaces), ("piratage", piratage), ("affichage", affichage));
+            Regler(sortie, ("elias", elias.transform), ("interfaces", interfaces), ("piratage", piratage), ("affichage", affichage),
+                ("scene", "Agence"), ("titre", "agence.titre"), ("sousTitre", "agence.mission"));
         }
     }
 }

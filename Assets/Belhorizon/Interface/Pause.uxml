@@ -16,6 +16,10 @@
   <ui:VisualElement name="voile" class="voile" picking-mode="Ignore">
     <ui:Label name="echecTitre" class="echec-titre" picking-mode="Ignore" />
     <ui:Label name="echecInfo" class="echec-info" picking-mode="Ignore" />
+    <ui:VisualElement class="chargement" picking-mode="Ignore">
+      <ui:VisualElement class="chargement-barre" picking-mode="Ignore"><ui:VisualElement name="chargementNiveau" class="chargement-niveau" picking-mode="Ignore" /></ui:VisualElement>
+      <ui:Label name="chargementTexte" class="chargement-texte" picking-mode="Ignore" />
+    </ui:VisualElement>
   </ui:VisualElement>
   <ui:VisualElement class="pause-fond" picking-mode="Ignore"><ui:Label name="pause" class="pause" picking-mode="Ignore" /></ui:VisualElement>
   <ui:VisualElement name="voixFond" class="voix-fond" picking-mode="Ignore">

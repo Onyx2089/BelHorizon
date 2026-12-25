@@ -33,6 +33,7 @@ namespace Belhorizon
     public class Piratage : MonoBehaviour
     {
         const int TailleJournal = 9;
+        const float HauteurMurs = 2.1f;
 
         [Tooltip("Distance à laquelle le téléphone commande un appareil public, en mètres. scan, lui, trouve tout l'étage.")]
         [SerializeField, Min(0)] float porteeTelephone = 12f;
@@ -113,7 +114,7 @@ namespace Belhorizon
         void Update()
         {
             EtageElias.Visiter(transform.position);
-            if (PriseBranchee != null && Distance(PriseBranchee) > longueurCable) Debrancher();
+            if (PriseBranchee != null && (Distance(PriseBranchee) > longueurCable || MurDevant(PriseBranchee))) Debrancher();
         }
 
         // ---------- Accès ----------
@@ -140,12 +141,24 @@ namespace Belhorizon
         /// <summary>Vrai si le câble est branché sur le réseau de cet appareil. Une liaison link ne compte pas.</summary>
         public bool ParCable(Appareil appareil) => PriseBranchee != null && PriseBranchee.Reseau == appareil.Reseau;
 
+        /// <summary>Vrai si link garde ce réseau ouvert.</summary>
+        public bool EstRelie(Reseau reseau) => liaisons.Contains(reseau);
+
         public bool EstTrouve(Appareil appareil) => trouves.Contains(appareil);
 
         // Le plus haut étage dont le sol est sous cette hauteur.
         PlanNiveau EtageA(float y) => Plans.Where(p => p.hauteur <= y + 0.05f).OrderByDescending(p => p.hauteur).FirstOrDefault() ?? Plans.OrderBy(p => p.hauteur).First();
 
         public PlanNiveau EtageDe(Component objet) => EtageA(objet.transform.position.y);
+
+        // Le câble ne traverse ni un mur ni une porte fermée. On regarde juste sous le haut des portes :
+        // au-dessus des meubles, que le câble contourne.
+        bool MurDevant(Prise prise)
+        {
+            Vector3 depuis = transform.position + Vector3.up * HauteurMurs, vers = prise.transform.position;
+            vers.y = depuis.y;
+            return Physics.Linecast(depuis, vers, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+        }
 
         float Distance(Component objet)
         {
@@ -231,7 +244,7 @@ namespace Belhorizon
         // ---------- Câble ----------
 
         public Prise PriseProche() => prises
-            .Where(p => EtageDe(p) == EtageElias && Distance(p) <= distanceBranchement && SignalPasse(p))
+            .Where(p => EtageDe(p) == EtageElias && Distance(p) <= distanceBranchement && SignalPasse(p) && !MurDevant(p))
             .OrderBy(Distance).FirstOrDefault();
 
         public void Brancher()
@@ -241,6 +254,8 @@ namespace Belhorizon
             Noter(new Reponse(Textes["cable.journal"], Textes[Branchement != null ? "cable.sauvegarde" : "cable.branche"], true));
             Branchement?.Invoke();
             Apprendre("cable");
+            // Un branchement précis peut apprendre une commande, par exemple « cable SRV:copy ».
+            Apprendre("cable " + PriseBranchee.Reseau);
         }
 
         public void Debrancher()

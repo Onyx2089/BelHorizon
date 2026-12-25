@@ -43,7 +43,7 @@ namespace Belhorizon
             Regler(cle, ("nom", "cle-01.key"));
             Regler(elias.gameObject.AddComponent<RetourAuDepart>(), ("piratage", piratage), ("cle", cle));
             plan.porteCode = serrure;
-            plan.note = Note(serrure, piratage);
+            plan.note = Note(serrure, piratage, new Vector3(6.8f, 0.85f, 5.2f), "P-01", CodePorte);
 
             var vue = elias.GetComponentInChildren<Camera>();
             var video = Video(camera);
@@ -193,14 +193,14 @@ namespace Belhorizon
         const string CodePorte = "4719";
 
         // Post-it sur le bureau, lisible depuis le bas de la salle.
-        static NoteCode Note(PorteCode porte, Piratage piratage)
+        static NoteCode Note(PorteCode porte, Piratage piratage, Vector3 place, string nom, string code)
         {
             var note = new GameObject("Post-it du code").transform;
-            note.SetPositionAndRotation(new Vector3(6.8f, 0.85f, 5.2f), Quaternion.Euler(0, -6, 0));
+            note.SetPositionAndRotation(place, Quaternion.Euler(0, -6, 0));
             Piece("Papier", note, new Vector3(0, 0.004f, 0), new Vector3(0.3f, 0.008f, 0.3f), CouleurUnie("PostIt", new Color32(0xff, 0xd8, 0x4d, 255)));
             var encre = CouleurUnie("Encre", new Color32(0x23, 0x26, 0x2d, 255));
-            Ecrire(note, "P-01", new Vector2(0, 0.085f), 0.05f, encre);
-            Ecrire(note, CodePorte, new Vector2(0, -0.04f), 0.11f, encre);
+            Ecrire(note, nom, new Vector2(0, 0.085f), 0.05f, encre);
+            Ecrire(note, code, new Vector2(0, -0.04f), 0.11f, encre);
             var script = note.gameObject.AddComponent<NoteCode>();
             Regler(script, ("porte", porte), ("piratage", piratage));
             return script;
@@ -392,6 +392,10 @@ namespace Belhorizon
                     case string s: p.stringValue = s; break;
                     case Vector2 v: p.vector2Value = v; break;
                     case Vector3 v: p.vector3Value = v; break;
+                    case int[] nombres:
+                        p.arraySize = nombres.Length;
+                        for (int n = 0; n < nombres.Length; n++) p.GetArrayElementAtIndex(n).intValue = nombres[n];
+                        break;
                     case string[] mots:
                         p.arraySize = mots.Length;
                         for (int i = 0; i < mots.Length; i++) p.GetArrayElementAtIndex(i).stringValue = mots[i];

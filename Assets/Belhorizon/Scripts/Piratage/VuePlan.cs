@@ -235,14 +235,16 @@ namespace Belhorizon
             }
             p.lineCap = LineCap.Butt;
             foreach (var m in plan.murs) Ligne(m.de, m.a, Trait, m.interieur ? 0.14f : 0.2f);
-            if (plan.porteCode == null) { }
-            else if (!plan.porteCode.Ouverte) Ligne(plan.porte.de, plan.porte.a, Rouge, 0.26f);
-            else
+            void Porte(PorteCode porte, PlanNiveau.Mur place)
             {
+                if (porte == null) return;
+                if (!porte.Ouverte) { Ligne(place.de, place.a, Rouge, 0.26f); return; }
                 // Ouverte : vert, et un passage libre entre les deux montants.
-                Ligne(plan.porte.de, Vector2.MoveTowards(plan.porte.de, plan.porte.a, 0.15f), Vert, 0.26f);
-                Ligne(plan.porte.a, Vector2.MoveTowards(plan.porte.a, plan.porte.de, 0.15f), Vert, 0.26f);
+                Ligne(place.de, Vector2.MoveTowards(place.de, place.a, 0.15f), Vert, 0.26f);
+                Ligne(place.a, Vector2.MoveTowards(place.a, place.de, 0.15f), Vert, 0.26f);
             }
+            Porte(plan.porteCode, plan.porte);
+            foreach (var autre in plan.autresPortes) Porte(autre.porte, autre.place);
             if (NoteALire)
             {
                 p.fillColor = Hex(0xffd84d);

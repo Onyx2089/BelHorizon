@@ -66,6 +66,12 @@ plan.escalier = Escalier
 plan.velos = Vélos
 plan.poubelles = Poubelles
 plan.local = Local\ntechnique
+plan.accueil = Accueil
+plan.archives = Archives
+plan.bureaux = Bureaux
+plan.pause = Pause
+plan.entretien = Entretien
+plan.chef = Bureau\ndu chef
 plan.serveur = Salle serveur
 plan.note = note
 
@@ -250,6 +256,7 @@ armoire.retour = Le courant revient dans {0} s.
 
 prise.ARM = sur l’armoire réseau
 prise.APP = sur la prise réseau
+prise.SER = sur le boîtier de service
 prise.RDC = sur l’armoire du local
 prise.SRV = sur le serveur
 
@@ -289,6 +296,17 @@ LAM-14.liens = CPT-01, les compteurs
 CPT-01.nom = compteurs
 CPT-01.info = Ils comptent le courant de l’immeuble.
 CPT-01.liens = P-03, la sortie, et LAM-14, le néon
+P-04.nom = porte de service
+CAM-02.nom = caméra de l’accueil
+CAM-02.info = Surveille les banquettes, puis l’entrée.
+CAM-03.nom = caméra des bureaux
+CAM-03.info = Surveille les bureaux, puis le passage vers l’accueil.
+CAM-03.liens = P-05, la porte du serveur
+P-05.nom = porte du serveur
+P-05.liens = CAM-03, qui surveille les bureaux
+SRV-02.nom = serveur
+CAF-01.nom = machine à café
+CAF-01.info = Elle attire le garde en salle de pause.
 P-03.nom = porte de sortie
 P-03.liens = CPT-01, les compteurs
 RAD-01.nom = radio
@@ -361,9 +379,24 @@ mot.cartes = Quinze cartes d’anniversaire pour Elias.\n\nUne par an. Jamais en
 mot.dessin = Le quartier, dessiné par Elias enfant.\n\nAu dos, d’Hélène :\n« Il voit déjà les failles. »
 mot.ascenseur = Merci à Altéa pour la salle de sport gratuite.\n\nElle s’appelle l’escalier.
 
-# Fin provisoire du rez-de-chaussée.
-sortie.titre = Dehors
-sortie.info = La suite n’est pas encore construite.\n\n{0} recommencer
+# Écran de chargement entre deux lieux.
+chargement = Chargement… {0} %
+
+# Agence Altéa, mission 1.
+agence.titre = Agence Altéa
+agence.mission = Mission 1
+agence.enseigne = AGENCE ALTÉA
+agence.porteAuto = Porte automatique
+agence.service = Porte de service
+objectif.entrerAgence = Entre dans l’agence. Fais le tour : il y a deux passages.
+objectif.armoire = Branche l’ordinateur sur l’armoire réseau, en haut à gauche des bureaux, et lance link.
+objectif.codeServeur = Trouve le code de la salle serveur, dans le bureau du chef.
+objectif.ouvrirServeur = Ouvre la salle serveur, P-05, avec ton téléphone.
+objectif.copierCle = Branche l’ordinateur sur le serveur, choisis-le sur le plan et copie la clé.
+objectif.sortirAgence = Tu as la clé. Sors de l’agence.
+fin.titre = Première clé récupérée
+fin.info = Mission 1 réussie.
+fin.rejouer = {0} rejouer la mission
 
 # Écran de Moka pendant qu'il s'allume : une ligne après l'autre.
 moka.demarrage = MOKA\nAssemblé par Hélène\n\nMémoire : ok\nDisque : ok, un peu lent\nHorloge : à régler\nClavier : ok\n\nLampes de l’appartement :
