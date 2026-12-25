@@ -5,7 +5,7 @@ using UnityEngine.UIElements;
 
 namespace Belhorizon
 {
-    /// <summary>Écran du téléphone ou de l'ordinateur : plan, fiche, bouton et ligne de commande.</summary>
+    /// <summary>Écran du téléphone ou de l'ordinateur : plan, fiche, bouton et commandes proposées.</summary>
     [RequireComponent(typeof(UIDocument))]
     public class EcranPiratage : MonoBehaviour
     {
@@ -19,9 +19,8 @@ namespace Belhorizon
         [SerializeField] Camera video;
         [SerializeField] Appareil appareilVideo;
 
-        VisualElement racine, agir, progres, ligneSaisie, suggestions, point, signal, journal, cable, videoCadre, feuille;
+        VisualElement racine, agir, progres, suggestions, point, signal, journal, cable, videoCadre, feuille;
         Label nom, etat, info, agirTexte, agirCommande, puce, reponse, liaisons, sousTitre, cableTexte, videoVide, videoNom, documentNom, documentTexte;
-        TextField saisie;
         VuePlan plan;
         readonly List<(PlanNiveau etage, VisualElement onglet, VisualElement ici)> onglets = new();
         Camera vueElias;
@@ -29,7 +28,6 @@ namespace Belhorizon
 
         string commandePrincipale, enCours;
         float avancement;
-        int finSaisie = -10;
         string cleSuggestions, cleJournal;
         Reponse derniere;
 
@@ -38,10 +36,7 @@ namespace Belhorizon
         public VisualElement Racine => racine;
         public Reponse DerniereReponse => derniere;
         public bool Ouvert { get; private set; }
-        public bool Saisie { get; private set; }
         public bool Occupe => enCours != null;
-        /// <summary>Vrai aussi juste après la frappe : la touche qui la termine ne doit rien déclencher d'autre.</summary>
-        public bool SaisieRecente => Saisie || Time.frameCount - finSaisie <= 1;
 
         void Start()
         {
@@ -57,10 +52,9 @@ namespace Belhorizon
             sousTitre = Trouver<Label>("sousTitre"); cableTexte = Trouver<Label>("cableTexte");
             videoVide = Trouver<Label>("videoVide"); videoNom = Trouver<Label>("videoNom");
             agir = Trouver<VisualElement>("agir"); progres = Trouver<VisualElement>("progres");
-            ligneSaisie = Trouver<VisualElement>("ligneSaisie"); suggestions = Trouver<VisualElement>("suggestions");
+            suggestions = Trouver<VisualElement>("suggestions");
             point = Trouver<VisualElement>("point"); signal = Trouver<VisualElement>("signal");
             journal = Trouver<VisualElement>("journal"); cable = Trouver<VisualElement>("cable"); videoCadre = Trouver<VisualElement>("video");
-            saisie = Trouver<TextField>("saisie");
 
             plan = new VuePlan(piratage, outil);
             Trouver<VisualElement>("plan").Add(plan);
@@ -85,7 +79,8 @@ namespace Belhorizon
                     videoNom.text = Textes.Avec("ui.camera", appareilVideo.Id);
                 }
             }
-            PreparerSaisie();
+            // ZQSD et les flèches servent à marcher, pas à changer de bouton.
+            racine.RegisterCallback<NavigationMoveEvent>(e => { e.StopPropagation(); racine.focusController.IgnoreEvent(e); }, TrickleDown.TrickleDown);
             Ouvrir(false);
         }
 
@@ -120,7 +115,6 @@ namespace Belhorizon
         {
             Ouvert = ouvert;
             if (ouvert) plan.Voir(piratage.EtageElias);
-            if (!ouvert) TerminerSaisie();
             if (video != null) video.enabled = false;
         }
 
@@ -137,88 +131,24 @@ namespace Belhorizon
             return new Vector2((local.x + 0.5f) * image.width, (0.5f - local.y) * image.height);
         }
 
-        // ---------- Ligne de commande ----------
-
-        void PreparerSaisie()
-        {
-            saisie.focusable = false;
-            saisie.textEdition.placeholder = Textes[outil == Outil.Telephone ? "ui.saisieTel" : "ui.saisieOrdi"];
-            saisie.selectAllOnFocus = false;
-            saisie.selectAllOnMouseUp = false;
-            ligneSaisie.RegisterCallback<PointerDownEvent>(_ => Ecrire(), TrickleDown.TrickleDown);
-            saisie.RegisterCallback<BlurEvent>(_ => TerminerSaisie());
-            // « ² » est la touche de pause : elle ne doit rien écrire.
-            saisie.RegisterValueChangedCallback(e =>
-            {
-                string propre = e.newValue.Replace("²", "").Replace("`", "");
-                if (propre != e.newValue) saisie.SetValueWithoutNotify(propre);
-            });
-            saisie.RegisterCallback<KeyDownEvent>(ToucheSaisie, TrickleDown.TrickleDown);
-            saisie.RegisterCallback<NavigationSubmitEvent>(e => e.StopPropagation(), TrickleDown.TrickleDown);
-            saisie.RegisterCallback<NavigationCancelEvent>(e => e.StopPropagation(), TrickleDown.TrickleDown);
-            // ZQSD et les flèches servent à marcher, pas à changer de bouton.
-            racine.RegisterCallback<NavigationMoveEvent>(e => { e.StopPropagation(); racine.focusController.IgnoreEvent(e); }, TrickleDown.TrickleDown);
-        }
-
-        void ToucheSaisie(KeyDownEvent e)
-        {
-            bool tab = e.keyCode == KeyCode.Tab || e.character == '\t';
-            bool entree = e.keyCode is KeyCode.Return or KeyCode.KeypadEnter;
-            if (!tab && !entree && e.keyCode != KeyCode.Escape) return;
-            e.StopPropagation();
-            racine.focusController.IgnoreEvent(e);
-            // Entrée et Échap sont gérées par Interfaces, avec les touches choisies par le joueur.
-            if (e.keyCode == KeyCode.Tab && Actions().FirstOrDefault(Correspond) is { } premiere) Remplir(premiere);
-        }
-
-        public void Ecrire()
-        {
-            if (Saisie || !Ouvert) return;
-            Saisie = true;
-            saisie.focusable = true;
-            saisie.Focus();
-        }
-
-        public void TerminerSaisie()
-        {
-            if (!Saisie) return;
-            Saisie = false;
-            finSaisie = Time.frameCount;
-            saisie.Blur();
-            saisie.focusable = false;
-        }
-
-        void Remplir(string texte)
-        {
-            saisie.value = texte;
-            saisie.SelectRange(texte.Length, texte.Length);
-        }
-
-        public void ValiderSaisie() => Valider(saisie.value);
-
-        void Valider(string commande)
-        {
-            saisie.value = "";
-            TerminerSaisie();
-            Proposer(commande);
-        }
+        // ---------- Commandes ----------
 
         public void Proposer(string commande)
         {
             if (enCours != null || string.IsNullOrWhiteSpace(commande)) return;
-            if (commande.EndsWith(' '))
-            {
-                // Commande à compléter. Attend la fin du clic, qui retire la frappe.
-                saisie.schedule.Execute(() => { Ecrire(); Remplir(commande); });
-                return;
-            }
             enCours = commande.Trim();
             avancement = 0;
         }
 
         void Terminer()
         {
+            bool annonce = false;
+            void Vu(string _) => annonce = true;
+            piratage.Annonce += Vu;
             derniere = piratage.Executer(enCours, outil);
+            piratage.Annonce -= Vu;
+            // Rangé avant la fin : la réponse s'affiche à l'écran, sauf si une annonce plus utile y est déjà.
+            if (!Ouvert && !annonce) piratage.Annoncer(derniere.Texte);
             // scan ne regarde que l'étage d'Elias : on le montre.
             if (enCours.Trim().ToLowerInvariant() == "scan") plan.Voir(piratage.EtageElias);
             enCours = null;
@@ -232,17 +162,30 @@ namespace Belhorizon
         }
 
         // Commandes proposées, de la plus utile à la moins utile.
-        IEnumerable<string> Actions() => ToutesLesActions().Where(piratage.Connait);
+        IEnumerable<string> Actions() => ToutesLesActions().Where(piratage.Connait).Distinct();
 
         IEnumerable<string> ToutesLesActions()
         {
+            // link garde l'accès à tout ce que montre la prise, l'appareil choisi compris.
             if (outil == Outil.Ordinateur && piratage.PeutRelier) yield return "link";
+            if (plan.Selection is { } choisi)
+            {
+                // Seulement les commandes de cet appareil.
+                if (piratage.AccesA(choisi, outil).Utilisable)
+                {
+                    if (Action(choisi).commande is { } commande) yield return commande;
+                    if (FichierDePorte(choisi) is { } lire) yield return lire;
+                }
+                yield return "info " + choisi.Id;
+                yield break;
+            }
             if (CourantACouper) yield return "power off";
             yield return "scan";
-            foreach (var appareil in piratage.Appareils)
-                if (piratage.EtageDe(appareil) == plan.Etage && piratage.AccesA(appareil, outil).Utilisable && Action(appareil).commande is { } commande) yield return commande;
-            if (plan.Selection != null) yield return "info " + plan.Selection.Id;
         }
+
+        // Le bouton d'une porte sert à l'ouvrir : son fichier se lit avec une suggestion.
+        string FichierDePorte(Appareil appareil) =>
+            outil == Outil.Ordinateur && appareil.TryGetComponent(out PorteCode _) && appareil.TryGetComponent(out Document document) ? "read " + document.Nom : null;
 
         bool CourantACouper => piratage.ArmoireProche is { } armoire && armoire.Restante <= 0f;
 
@@ -253,12 +196,14 @@ namespace Belhorizon
                 return porte.SansCourant ? default
                     : porte.CodeAccepte ? Porte(porte.OuvertureRestante > 0f, appareil.Id[(appareil.Id.IndexOf('-') + 1)..])
                     : piratage.ConnaitCode(porte) ? ("action.login", $"login {appareil.Id} {porte.Code}")
-                    : ("action.code", $"login {appareil.Id} ");
+                    // Il faut d'abord trouver le code dans le décor.
+                    : default;
             if (outil == Outil.Ordinateur && appareil.TryGetComponent(out Fichier fichier) && !fichier.Copie && piratage.ParCable(appareil))
                 return ("action.copier", "copy " + fichier.Nom);
             if (outil == Outil.Ordinateur && appareil.TryGetComponent(out Document message)) return ("action.lire", "read " + message.Nom);
             if (appareil.TryGetComponent(out Sonnerie _)) return ("action.ring", "ring " + appareil.Id);
             if (appareil.TryGetComponent(out Radio radio)) return (radio.Allumee ? "action.radio.off" : "action.radio.on", "ring " + appareil.Id);
+            if (appareil.TryGetComponent(out Ventilateur ventilateur)) return (ventilateur.Allume ? "action.arret" : "action.marche", "ring " + appareil.Id);
             if (appareil.TryGetComponent(out Eclairage lumiere) && !lumiere.SansCourant)
                 return !lumiere.Allume ? (lumiere.SansDuree ? "action.allumer" : "action.rallumer", $"light {lumiere.Zone} on") : ("action.eteindre", $"light {lumiere.Zone} off");
             if (appareil.TryGetComponent(out CameraSurveillance camera) && !camera.SansCourant)
@@ -280,20 +225,19 @@ namespace Belhorizon
         static (string, string) Porte(bool ouverte, string numero) =>
             ouverte ? ("action.fermer", $"door {numero} close") : ("action.ouvrir", $"door {numero} open");
 
-        bool Correspond(string commande) => commande.StartsWith(saisie.value.TrimStart(), System.StringComparison.OrdinalIgnoreCase);
-
         // ---------- Affichage ----------
 
         void LateUpdate()
         {
             // Reste dessiné pendant que l'objet redescend.
             racine.style.display = Ouvert || surface.gameObject.activeInHierarchy ? DisplayStyle.Flex : DisplayStyle.None;
-            if (!Ouvert) return;
+            // Une commande lancée va jusqu'au bout, même si Elias range l'appareil.
             if (enCours != null)
             {
                 avancement += Time.unscaledDeltaTime;
                 if (avancement >= dureeCommande) Terminer();
             }
+            if (!Ouvert) return;
             plan.Rafraichir();
             AfficherEtages();
             AfficherFiche();
@@ -314,7 +258,7 @@ namespace Belhorizon
             {
                 Acces acces = piratage.AccesA(choisi, outil);
                 Fiche(Textes.Avec("fiche.nom", choisi.Id, Textes[choisi.Id + ".nom"]), acces.Etat, acces.Utilisable ? "#5fe39a" : "#93a3c7",
-                    piratage.Description(choisi) + (plan.HaloVisible && piratage.Liens(choisi) is { } liens ? " " + Textes.Avec("fiche.relie", liens) : ""));
+                    piratage.Description(choisi) + (acces.Utilisable && FichierDePorte(choisi) != null && piratage.Connait("read") ? " " + Textes.Avec("fiche.fichier", choisi.GetComponent<Document>().Nom) : "") + (plan.HaloVisible && piratage.Liens(choisi) is { } liens ? " " + Textes.Avec("fiche.relie", liens) : ""));
                 (bouton, commandePrincipale) = acces.Utilisable ? ActionConnue(choisi)
                     : outil == Outil.Telephone && !piratage.EstTrouve(choisi) ? (piratage.EtageDe(choisi) == piratage.EtageElias ? ("action.scan", "scan") : ("action.etage", null))
                     : (outil == Outil.Telephone && piratage.SansSignal ? "action.sansSignal" : "action.loin", null);
@@ -367,16 +311,15 @@ namespace Belhorizon
 
         void AfficherSuggestions()
         {
-            ligneSaisie.EnableInClassList("saisie-active", Saisie);
-            var liste = Actions().Where(Correspond).ToList();
+            var liste = Actions().ToList();
             string cle = string.Join("|", liste);
             if (cle == cleSuggestions) return;
             cleSuggestions = cle;
             suggestions.Clear();
             foreach (string commande in liste)
             {
-                var label = new Label(commande.EndsWith(' ') ? commande + "…" : commande);
-                label.RegisterCallback<PointerDownEvent>(_ => Valider(commande));
+                var label = new Label(commande);
+                label.RegisterCallback<PointerDownEvent>(_ => Proposer(commande));
                 suggestions.Add(label);
             }
         }

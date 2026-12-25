@@ -15,6 +15,8 @@ namespace Belhorizon
         const string CheminAppartement = Dossier + "/Scenes/Appartement.unity";
         const float Plafond = 2.6f, BasEscalier = -3f;
         static readonly Vector3 PlaceAppartement = new(2.3f, 3f, 4.9f);
+        // Il vient d'entrer dans l'immeuble, dos à la porte de sortie.
+        static readonly Vector3 DepartHall = new(1.1f, 0.05f, 3.6f);
 
         // Murs, d'axe en axe. « bas » : 0 pour l'étage, -3 pour la cage d'escalier.
         static readonly (string nom, float x1, float z1, float x2, float z2, float bas)[] MursAppartement =
@@ -94,6 +96,7 @@ namespace Belhorizon
             ("Penderie, côté droit", 8.74f, 3.1f, 8.8f, 3.75f, 0, 2.2f, true),
             ("Penderie, dessus", 7.4f, 3.1f, 8.8f, 3.75f, 2.2f, 2.26f, true),
             ("Penderie, fond", 7.6f, 3.05f, 8.6f, 3.09f, 0, 2.2f, true),
+            ("Porte d'entrée", 5, 2.95f, 6, 3.1f, 0, 2.2f, true),
             ("Porte d'Elias", 3.925f, 6, 4.075f, 7, 0, 2.2f, true),
             ("Porte d'Hélène", 8.925f, 9.4f, 9.075f, 10.4f, 0, 2.2f, true),
             ("Bibliothèque", 9.12f, 10.8f, 9.5f, 11.8f, 0, 1.9f, true),
@@ -195,7 +198,8 @@ namespace Belhorizon
             HabillerAutresPieces(racine, meubles, couleurs);
             racine.position = PlaceAppartement;
             RezDeChaussee(clair, moyen, fonce, couleurs);
-            var elias = Elias(PlaceAppartement + new Vector3(5.5f, 0.05f, 2.2f));
+            var elias = Elias(DepartHall);
+            elias.transform.rotation = Quaternion.Euler(0, 90, 0);
             Nuit(elias.GetComponentInChildren<Camera>());
             ReveilDeMoka(racine, meubles, elias);
 

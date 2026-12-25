@@ -16,6 +16,8 @@ namespace Belhorizon
     public class AppartementTests
     {
         Transform racine;
+        Vector3 depart;
+        float directionDepart;
         DeplacementElias elias;
         CharacterController corps;
         Keyboard clavier;
@@ -38,6 +40,10 @@ namespace Belhorizon
             elias = Object.FindAnyObjectByType<DeplacementElias>();
             corps = elias.GetComponent<CharacterController>();
             for (int i = 0; i < 10; i++) yield return null;
+            // Le jeu commence dans le hall. Les autres tests partent du palier, devant la porte.
+            (depart, directionDepart) = (elias.transform.position, elias.transform.eulerAngles.y);
+            elias.Placer(Monde(5.5f, 0.05f, 2.2f), 0, false);
+            yield return null;
         }
 
         [TearDown]
@@ -124,7 +130,12 @@ namespace Belhorizon
                     if (!vus.Contains(c + d) && Libre(c + d)) { vus.Add(c + d); file.Enqueue(c + d); }
             }
             }
-            // Au départ : la chambre d'Elias est verrouillée et l'atelier caché.
+            // Sans la clé, on reste sur le palier.
+            Parcourir();
+            Assert.IsFalse(vus.Contains(new Vector2Int(55, 42)), "appartement ouvert sans la clé");
+            racine.Find("Meubles/Porte d'entrée").gameObject.SetActive(false);
+            Physics.SyncTransforms();
+            // Ensuite : la chambre d'Elias est verrouillée et l'atelier caché.
             Parcourir();
             Assert.IsFalse(vus.Contains(new Vector2Int(26, 53)), "chambre d'Elias ouverte");
             Assert.IsFalse(vus.Contains(new Vector2Int(110, 94)), "chambre d'Hélène ouverte");
@@ -285,7 +296,7 @@ namespace Belhorizon
         {
             var rez = GameObject.Find("Rez-de-chaussée").transform;
             foreach (var (modele, cube) in new[] { ("PorteSortie", "Porte de sortie"), ("BorneSortie", "Interphone de la sortie"), ("BoitesLettres", "Boîtes aux lettres"), ("AscenseurBas", "Ascenseur du bas"),
-                ("VeloGauche", "Vélo, gauche"), ("VeloDroite", "Vélo, droite"), ("BacGauche", "Poubelle, gauche"), ("BacMilieu", "Poubelle, milieu"), ("BacDroite", "Poubelle, droite"),
+                ("VeloPetit", "Petit vélo"), ("CartonLettres", "Carton de lettres"), ("VeloGauche", "Vélo, gauche"), ("VeloDroite", "Vélo, droite"), ("BacGauche", "Poubelle, gauche"), ("BacMilieu", "Poubelle, milieu"), ("BacDroite", "Poubelle, droite"),
                 ("Compteurs", "Compteurs"), ("EtabliLocal", "Meuble du local"), ("ArmoireRez", "Armoire réseau du local") })
             {
                 var objet = rez.Find("Meubles/" + cube);
@@ -703,34 +714,7 @@ namespace Belhorizon
                 yield return null;
                 Assert.AreEqual(phrase, Texte());
             }
-            // Le bandeau n'est pas vu par la caméra : on dessine l'affichage à part, puis on l'ajoute à l'image.
-            IEnumerator Prendre(string nom)
-            {
-                if (string.IsNullOrEmpty(dossier)) yield break;
-                var image = new RenderTexture(1600, 900, 24);
-                var vue = Camera.main;
-                void Garder(string fin)
-                {
-                    RenderTexture.active = image;
-                    var texture = new Texture2D(1600, 900, TextureFormat.RGBA32, false);
-                    texture.ReadPixels(new Rect(0, 0, 1600, 900), 0, 0);
-                    File.WriteAllBytes(Path.Combine(dossier, nom + fin + ".png"), texture.EncodeToPNG());
-                    RenderTexture.active = null;
-                }
-                vue.targetTexture = image;
-                yield return Attendre(2);
-                vue.Render();
-                Garder("-fond");
-                vue.targetTexture = null;
-                var panneau = GameObject.Find("Affichage de la pause").GetComponent<UIDocument>().panelSettings;
-                panneau.targetTexture = image;
-                panneau.clearColor = true;
-                yield return Attendre(4);
-                Garder("-texte");
-                panneau.targetTexture = null;
-                panneau.clearColor = false;
-                yield return Attendre(2);
-            }
+            IEnumerator Prendre(string nom) => PrendreAvecTexte(nom);
 
             // Éteint, il ne dit rien et n'aide pas.
             yield return Appuyer(Key.H);
@@ -753,7 +737,7 @@ namespace Belhorizon
             yield return Jusqua(() => !elias.EstAssis, 3, "debout");
 
             Object.FindAnyObjectByType<TelephonePose>().Utiliser();
-            yield return Dit("Tape scan : il trouve les appareils autour de toi.");
+            yield return Dit("Lance scan : il trouve les appareils autour de toi.");
             yield return Prendre("moka-telephone");
             yield return Silence();
             // La pause l'arrête, et H ne marche pas.
@@ -765,14 +749,7 @@ namespace Belhorizon
             elias.Placer(Monde(6.6f, 0.05f, 7), 0, false);
             yield return null;
             yield return Appuyer(Key.T);
-            // Pendant la frappe, H écrit un h.
             yield return Silence();
-            interfaces.Ouvert.Ecrire();
-            yield return Attendre(3);
-            yield return Appuyer(Key.H);
-            Assert.IsNull(Texte());
-            interfaces.Ouvert.TerminerSaisie();
-            yield return Attendre(3);
             piratage.Executer("scan", Outil.Telephone);
             yield return Dit("light allume et éteint. Essaie la lampe du salon.");
             yield return Attendre(30);
@@ -813,10 +790,14 @@ namespace Belhorizon
             yield return Indice("Tu as le code. Rebranche-toi et choisis ta porte.");
             piratage.Executer("login p-02 1406", Outil.Ordinateur);
             yield return Dit("door ouvre la porte.");
-            yield return Indice("Tape door 02 open.");
+            yield return Indice("Lance door 02 open.");
             piratage.Executer("door 02 open", Outil.Ordinateur);
             yield return Dit("Ta chambre. Rien n’a bougé.");
             StringAssert.DoesNotContain("indice", Aide());
+            yield return Silence();
+            yield return Reel(() => Texte() != null, 6);
+            yield return Dit("Je capte un signal. C’est Hélène. Il vient du Cœur.");
+            yield return Prendre("moka-signal");
             yield return Silence();
         }
 
@@ -1059,15 +1040,309 @@ namespace Belhorizon
             Dire("door 3 open", Outil.Telephone, true, "P-03 ouverte, 3 s");
             yield return Attendre(60);
             Assert.AreEqual(270, battant.eulerAngles.y, 1, "elle s'ouvre même si Elias est tout près");
-            // Dehors n'est pas fait : on s'arrête sur le seuil.
-            InputSystem.QueueStateEvent(clavier, new KeyboardState(Key.W));
-            yield return Attendre(90);
-            InputSystem.QueueStateEvent(clavier, new KeyboardState());
-            Assert.Greater(elias.transform.position.x, 0);
             elias.Placer(new Vector3(2, 0.05f, 3.6f), 270, false);
             yield return Attendre(300);
             Assert.IsFalse(porte.Ouverte);
             Assert.AreEqual(0, Mathf.DeltaAngle(0, battant.eulerAngles.y), 0.1f);
+        }
+
+        // Le bandeau n'est pas vu par la caméra : on dessine l'affichage à part, puis on l'ajoute à l'image.
+        IEnumerator PrendreAvecTexte(string nom)
+        {
+            string dossier = System.Environment.GetEnvironmentVariable("BELHORIZON_CAPTURES");
+            if (string.IsNullOrEmpty(dossier)) yield break;
+            var image = new RenderTexture(1600, 900, 24);
+            var vue = Camera.main;
+            void Garder(string fin)
+            {
+                RenderTexture.active = image;
+                var texture = new Texture2D(1600, 900, TextureFormat.RGBA32, false);
+                texture.ReadPixels(new Rect(0, 0, 1600, 900), 0, 0);
+                File.WriteAllBytes(Path.Combine(dossier, nom + fin + ".png"), texture.EncodeToPNG());
+                RenderTexture.active = null;
+            }
+            vue.targetTexture = image;
+            yield return Attendre(2);
+            vue.Render();
+            Garder("-fond");
+            vue.targetTexture = null;
+            var panneau = GameObject.Find("Affichage de la pause").GetComponent<UIDocument>().panelSettings;
+            panneau.targetTexture = image;
+            panneau.clearColor = true;
+            yield return Attendre(4);
+            Garder("-texte");
+            panneau.targetTexture = null;
+            panneau.clearColor = false;
+            yield return Attendre(2);
+        }
+
+        [UnityTest]
+        public IEnumerator Le_Four_Et_La_Hotte_Ventilent_Sans_Sonner()
+        {
+            var piratage = Object.FindAnyObjectByType<Piratage>();
+            Object.FindAnyObjectByType<TelephonePose>().Utiliser();
+            var four = Appareil("FOU-01").GetComponent<Ventilateur>();
+            var hotte = Appareil("HOT-01").GetComponent<Ventilateur>();
+            var lumiere = Groupe("Lumière du four allumée");
+            elias.Placer(Monde(2.54f, 0.05f, 9.9f), 0, true);
+            yield return Attendre(5);
+            piratage.Executer("scan", Outil.Telephone);
+            yield return PrendreAvecTexte("four-0-eteint");
+            Assert.IsNull(racine.Find("Four et hotte/HotteVentilateur"), "la hotte n'a pas d'hélice");
+            foreach (var (appareil, pales) in new[] { (four, "FourVentilateur"), (hotte, null) })
+            {
+                string id = appareil.GetComponent<Appareil>().Id;
+                Assert.IsNull(appareil.GetComponent<Sonnerie>(), id + " ne sonne pas");
+                var objet = pales != null ? racine.Find("Four et hotte/" + pales) : null;
+                var son = appareil.GetComponent<AudioSource>();
+                Quaternion avant = objet != null ? objet.rotation : default;
+                yield return Attendre(20);
+                Assert.IsTrue((objet == null || avant == objet.rotation) && !son.isPlaying, id + " arrêté au départ");
+                Assert.AreEqual(id + " en marche", piratage.Executer("ring " + id, Outil.Telephone).Texte);
+                yield return Attendre(90);
+                Assert.AreEqual(1, appareil.Regime, 0.001f);
+                if (objet != null)
+                {
+                    avant = objet.rotation;
+                    yield return Attendre(3);
+                    Assert.Greater(Quaternion.Angle(avant, objet.rotation), 20, id + " tourne");
+                    Assert.IsFalse(son.isPlaying, id + " est muet");
+                }
+                else Assert.IsTrue(son.isPlaying && son.loop && son.volume > 0.02f && son.volume < 0.15f, id + " souffle doucement : " + son.volume);
+                StringAssert.DoesNotContain("rrêt", piratage.Description(Appareil(id)));
+            }
+            Assert.Greater(lumiere.Puissance, 0);
+            yield return PrendreAvecTexte("four-1-allume");
+            elias.Placer(Monde(2.54f, 0.05f, 10.75f), 0, true);
+            yield return Fixer(Monde(2.54f, 0.05f, 10.75f), Monde(2.54f, 0.42f, 11.7f));
+            yield return PrendreAvecTexte("four-2-pres");
+            Assert.AreEqual("FOU-01 à l’arrêt", piratage.Executer("ring FOU-01", Outil.Telephone).Texte);
+            yield return Attendre(90);
+            Assert.AreEqual(0, lumiere.Puissance);
+            Assert.AreEqual(0, four.Regime);
+            Assert.IsFalse(four.GetComponent<AudioSource>().isPlaying);
+            Assert.IsTrue(hotte.Allume, "la hotte continue");
+            // L'ascenseur a son propre son.
+            Assert.AreNotEqual(Appareil("INT-02").GetComponent<AudioSource>().clip.name, Appareil("ASC-01").GetComponent<AudioSource>().clip.name);
+        }
+
+        // ---------- Départ dans le hall, clé et traces d'Hélène ----------
+
+        string Pensee => Affichage.Q("pensee").resolvedStyle.display == DisplayStyle.None ? null : Affichage.Q<Label>("pensee").text;
+        string But => Affichage.Q("objectif").resolvedStyle.display == DisplayStyle.None ? null : Affichage.Q<Label>("objectifTexte").text;
+
+        // Elias debout ici, les yeux vers la cible, avec la vraie souris.
+        IEnumerator Fixer(Vector3 pieds, Vector3 cible)
+        {
+            Vector3 vers = cible - (pieds + Vector3.up * 1.6f);
+            elias.Placer(pieds, Quaternion.LookRotation(Vector3.ProjectOnPlane(vers, Vector3.up)).eulerAngles.y, false);
+            yield return Baisser(-Mathf.Atan2(vers.y, new Vector2(vers.x, vers.z).magnitude) * Mathf.Rad2Deg);
+            yield return Attendre(3);
+        }
+
+        IEnumerator Reel(System.Func<bool> condition, float max)
+        {
+            for (float fin = Time.realtimeSinceStartup + max; !condition() && Time.realtimeSinceStartup < fin;) yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator On_Part_Du_Hall_On_Trouve_La_Cle_Et_On_Ouvre_L_Appartement()
+        {
+            Assert.Less(Vector3.Distance(depart, new Vector3(1.1f, 0, 3.6f)), 0.1f, "départ dans le hall");
+            Assert.AreEqual(90, directionDepart, 1, "dos à la sortie");
+            elias.Placer(depart, directionDepart, false);
+            yield return Attendre(5);
+            Assert.IsFalse(Object.FindAnyObjectByType<Interfaces>().Bloquees, "départ dans la zone de sortie");
+            Assert.AreEqual("Trouve l’appartement. Il est à l’étage.", But);
+            yield return PrendreAvecTexte("hist-01-depart");
+
+            // Sans la clé, la porte ne s'ouvre pas.
+            var porte = Object.FindAnyObjectByType<PorteACle>();
+            elias.Placer(Monde(5.5f, 0.05f, 2), 0, false);
+            yield return Attendre(5);
+            Assert.AreEqual("E ouvrir", Invite);
+            yield return Appuyer(Key.E);
+            Assert.AreEqual("Fermée à clé", Invite);
+            StringAssert.Contains("boîtes aux lettres", But);
+            yield return PrendreAvecTexte("hist-02-porte-fermee");
+            IEnumerator Avance(int images)
+            {
+                InputSystem.QueueStateEvent(clavier, new KeyboardState(Key.W));
+                yield return Attendre(images);
+                InputSystem.QueueStateEvent(clavier, new KeyboardState());
+                yield return Attendre(2);
+            }
+            yield return Avance(70);
+            Assert.Less(Place.z, 2.95f, "traverse la porte fermée");
+
+            // La clé, puis l'avis de colis au même endroit.
+            var cle = Object.FindAnyObjectByType<CleAppartement>();
+            yield return Fixer(new Vector3(3.12f, 0.05f, 4), cle.transform.position);
+            Assert.AreEqual("E prendre la clé", Invite);
+            yield return PrendreAvecTexte("hist-03-cle");
+            yield return Appuyer(Key.E);
+            Assert.IsFalse(cle.gameObject.activeInHierarchy);
+            Assert.AreEqual("Ouvre la porte de l’appartement, à l’étage.", But);
+            yield return Reel(() => Pensee != null, 3);
+            Assert.AreEqual("Tout ce courrier… Et personne ne s’est inquiété ?", Pensee);
+            yield return PrendreAvecTexte("hist-04-pensee");
+            Assert.AreEqual("E lire", Invite);
+            yield return Reel(() => Pensee == null, 10);
+            Assert.IsNull(Pensee, "la pensée reste affichée");
+            yield return Appuyer(Key.E);
+            StringAssert.Contains("Troisième passage", Affichage.Q<Label>("motTexte").text);
+            yield return PrendreAvecTexte("hist-05-colis");
+            yield return Appuyer(Key.E);
+
+            // La porte s'ouvre et reste ouverte.
+            elias.Placer(Monde(5.5f, 0.05f, 2), 0, false);
+            yield return Attendre(5);
+            Assert.AreEqual("E ouvrir avec la clé", Invite);
+            yield return Appuyer(Key.E);
+            yield return Attendre(65);
+            yield return PrendreAvecTexte("hist-06-porte-mi-ouverte");
+            yield return Jusqua(() => porte.Ouverte, 4, "porte ouverte");
+            yield return Attendre(3);
+            Assert.IsNull(Invite);
+            Assert.IsNull(But);
+            var battant = Object.FindObjectsByType<Transform>().Single(t => t.name == "PorteEntree").GetComponentInChildren<Renderer>().bounds;
+            Assert.IsTrue(battant.min.x > Monde(6, 0, 0).x - 0.02f && battant.max.z < Monde(0, 0, 3.3f).z, "à plat contre le mur : " + battant);
+            yield return PrendreAvecTexte("hist-07-porte-ouverte");
+            yield return Avance(70);
+            Assert.Greater(Place.z, 4, "on n'entre pas");
+        }
+
+        [UnityTest]
+        public IEnumerator Les_Traces_D_Helene_Se_Lisent_Et_Elias_Y_Pense_Une_Fois()
+        {
+            racine.Find("Meubles/Porte d'Elias").gameObject.SetActive(false);
+            foreach (var lampes in racine.GetComponentsInChildren<Lampes>()) lampes.Allumer(true, true);
+            foreach (var (nom, pieds, extrait) in new[]
+            {
+                ("travaux", new Vector3(7.4f, 0.05f, 5.5f), "Reprise : bientôt"), ("velo", new Vector3(11.9f, 0.05f, 5.75f), "Ne pas jeter"), ("lettres", new Vector3(9.3f, 0.05f, 1.6f), "Classé sans suite"),
+                ("enquete", Monde(7.6f, 0.05f, 7.1f), "Ce n’est pas une panne"), ("cartes", Monde(1.85f, 0.05f, 4.4f), "Quinze cartes"), ("dessin", Monde(2.95f, 0.05f, 4.4f), "Il voit déjà les failles"), ("carnet", Monde(10.75f, 0.05f, 1), "Quatre clés"),
+            })
+            {
+                var papier = GameObject.Find("Papier, " + nom).GetComponent<MotAffiche>();
+                yield return Fixer(pieds, papier.transform.position);
+                Assert.AreEqual("E lire", Invite, nom);
+                yield return PrendreAvecTexte("trace-" + nom + "-0");
+                yield return Appuyer(Key.E);
+                Assert.IsTrue(papier.Ouvert, nom);
+                var texte = Affichage.Q<Label>("motTexte");
+                StringAssert.Contains(extrait, texte.text);
+                yield return PrendreAvecTexte("trace-" + nom + "-1");
+                Assert.Less(Affichage.Q("mot").worldBound.yMax, Affichage.worldBound.yMax * 0.86f, nom + " : papier trop grand");
+                yield return Appuyer(Key.E);
+                Assert.IsFalse(papier.Ouvert, nom);
+                if (nom != "velo") continue;
+                yield return Reel(() => Pensee != null, 3);
+                Assert.AreEqual("Mon vélo. Elle l’a gardé.", Pensee);
+                yield return Reel(() => Pensee == null, 10);
+                yield return Reel(() => Pensee != null, 1.5f);
+                Assert.IsNull(Pensee, "il le pense deux fois");
+            }
+            foreach (var (nom, pieds, phrase) in new[]
+            {
+                ("fenetre", Monde(7.1f, 0.05f, 10.5f), "Il y avait plus de lumières, avant."), ("plante", Monde(4.9f, 0.05f, 10.3f), "Elle ne l’aurait jamais oubliée."), ("porte", Monde(8.2f, 0.05f, 9.9f), "Fermée à clé. Elle ne fermait jamais."),
+            })
+            {
+                yield return Fixer(pieds, GameObject.Find("Pensée, " + nom).transform.position);
+                yield return Reel(() => Pensee != null, 3);
+                Assert.AreEqual(phrase, Pensee);
+                yield return PrendreAvecTexte("trace-" + nom);
+                yield return Reel(() => Pensee == null, 10);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator Les_Compteurs_Et_La_Sortie_Gardent_Un_Fichier()
+        {
+            var piratage = Object.FindAnyObjectByType<Piratage>();
+            yield return Apprendre(piratage);
+            elias.Placer(new Vector3(16.6f, 0.05f, 3.6f), 270, false);
+            yield return Attendre(3);
+            yield return Appuyer(Key.O);
+            var ecran = Object.FindAnyObjectByType<Interfaces>().Ouvert;
+            piratage.Brancher();
+            ecran.Plan.Choisir(piratage.Appareils.Single(a => a.Id == "P-03"), false);
+            yield return Attendre(3);
+            StringAssert.Contains("regle7.txt", ecran.Racine.Q<Label>("info").text);
+            Assert.AreEqual("door 03 open", ecran.Racine.Q<Label>("agirCommande").text);
+            Assert.IsTrue(piratage.Executer("read compteurs.txt", Outil.Ordinateur).Reussie);
+            StringAssert.Contains("Alerte classée", piratage.Textes[piratage.DocumentOuvert.Texte]);
+            Assert.IsTrue(piratage.Executer("read regle7.txt", Outil.Ordinateur).Reussie);
+            yield return Attendre(3);
+            var texte = ecran.Racine.Q<Label>("documentTexte");
+            StringAssert.Contains("règle 7", texte.text);
+            Assert.LessOrEqual(texte.layout.yMax, ecran.Racine.Q("document").layout.height - 5, "le fichier dépasse");
+            yield return Reel(() => false, 1);
+            Assert.IsNull(Pensee, "il pense par-dessus l'ordinateur");
+            yield return Appuyer(Key.O);
+            yield return Reel(() => Pensee != null, 3);
+            Assert.AreEqual("H. Morel… Maman ?", Pensee);
+        }
+
+        [UnityTest]
+        public IEnumerator On_Lit_Le_Mot_De_L_Ascenseur_Et_On_Le_Repose()
+        {
+            var mot = GameObject.Find("Mot de l'ascenseur").GetComponent<MotAffiche>();
+            bool Vu() => Affichage.Q("mot").resolvedStyle.display == DisplayStyle.Flex;
+            elias.Placer(new Vector3(7.4f, 0.05f, 6.04f), 90, false);
+            yield return Attendre(5);
+            Assert.AreEqual("E lire", Invite);
+            Assert.IsFalse(Vu());
+            yield return PrendreAvecTexte("mot-0-mur");
+            yield return Appuyer(Key.E);
+            Assert.IsTrue(Vu());
+            StringAssert.Contains("salle de sport gratuite", Affichage.Q<Label>("motTexte").text);
+            Assert.AreEqual("E reposer", Invite);
+            yield return PrendreAvecTexte("mot-1-lu");
+            yield return Appuyer(Key.E);
+            Assert.IsFalse(Vu());
+            // S'éloigner le repose aussi.
+            yield return Appuyer(Key.E);
+            Assert.IsTrue(Vu());
+            elias.Placer(new Vector3(5, 0.05f, 3.6f), 90, false);
+            yield return Attendre(5);
+            Assert.IsFalse(Vu() || mot.Ouvert);
+        }
+
+        [UnityTest]
+        public IEnumerator Passer_La_Porte_De_Sortie_Finit_Le_Niveau_Puis_Recommence()
+        {
+            var piratage = Object.FindAnyObjectByType<Piratage>();
+            var sortie = Object.FindAnyObjectByType<SortieDuNiveau>();
+            var interfaces = Object.FindAnyObjectByType<Interfaces>();
+            yield return Apprendre(piratage);
+            elias.Placer(new Vector3(16.6f, 0.05f, 3.6f), 270, false);
+            yield return Attendre(3);
+            piratage.Brancher();
+            Assert.IsTrue(piratage.Executer("door 3 open", Outil.Ordinateur).Reussie);
+            Assert.IsTrue(piratage.Executer("link", Outil.Ordinateur).Reussie);
+            piratage.Debrancher();
+            elias.Placer(new Vector3(0.9f, 0.05f, 3.6f), 270, false);
+            yield return Attendre(240);
+            Assert.IsFalse(sortie.Finie);
+            Assert.IsTrue(piratage.Executer("door 3 open", Outil.Telephone).Reussie);
+            yield return Attendre(50);
+            InputSystem.QueueStateEvent(clavier, new KeyboardState(Key.W));
+            yield return Jusqua(() => interfaces.Bloquees, 3, "un pas dehors");
+            // Le passage au noir dure en secondes réelles.
+            for (float fin = Time.realtimeSinceStartup + 5; !sortie.Finie && Time.realtimeSinceStartup < fin;) yield return null;
+            Assert.IsTrue(sortie.Finie, "écran noir");
+            InputSystem.QueueStateEvent(clavier, new KeyboardState());
+            Assert.Greater(elias.transform.position.x, -2.9f, "arrêté avant le bord");
+            Assert.AreEqual(0, elias.transform.position.y, 0.06f);
+            var voile = Affichage.Q("voile");
+            Assert.AreEqual(1, voile.resolvedStyle.opacity, 0.01f);
+            Assert.AreEqual("Dehors", voile.Q<Label>("echecTitre").text);
+            yield return PrendreAvecTexte("sortie-1-dehors");
+            yield return Appuyer(Key.Enter);
+            yield return Attendre(20);
+            Assert.IsTrue(sortie == null, "la scène a recommencé");
+            Assert.AreEqual(DisplayStyle.None, Affichage.Q("voile").resolvedStyle.display);
+            Assert.IsFalse(Object.FindAnyObjectByType<Piratage>().ATelephone);
         }
 
         [UnityTest]
@@ -1121,33 +1396,166 @@ namespace Belhorizon
 
         // Éteinte, l'émission avance quand même. Les trois morceaux s'enchaînent, puis recommencent.
         [UnityTest]
-        public IEnumerator La_Radio_Tourne_En_Boucle_Meme_Eteinte()
+        public IEnumerator La_Radio_Commence_Au_Premier_Allumage_Puis_Melange_Les_Morceaux()
         {
             var radio = Object.FindAnyObjectByType<Radio>();
-            Assert.IsFalse(radio.Allumee);
+            object Champ(string nom) => typeof(Radio).GetField(nom, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(radio);
+            var clips = (AudioClip[])Champ("morceaux");
+            float fondu = (float)Champ("fondu");
+            var sources = radio.GetComponents<AudioSource>();
+            Assert.AreEqual(3, clips.Length);
+            Assert.AreEqual(2, sources.Length);
+            elias.Placer(Monde(6.6f, 0.05f, 7), 0, false);
+            yield return Attendre(60);
+            Assert.AreEqual(-1, radio.Morceau, "rien ne tourne avant le premier allumage");
+            Assert.AreEqual(0, radio.Position);
+
+            radio.Basculer();
+            yield return Attendre(3);
+            Assert.Less(radio.Position, 1, "le premier morceau part du début");
+            Assert.IsTrue(sources.Any(s => s.isPlaying));
+            radio.Basculer();
             double avant = radio.Position;
             float debut = Time.unscaledTime;
-            for (int i = 0; i < 60; i++) yield return null;
-            Assert.AreEqual(Time.unscaledTime - debut, radio.Position - avant, 0.1, "elle avance éteinte");
-
+            yield return Attendre(60);
+            Assert.AreEqual(Time.unscaledTime - debut, radio.Position - avant, 0.1, "ensuite elle avance éteinte");
+            Assert.IsFalse(sources.Any(s => s.isPlaying));
             yield return Appuyer(Key.Backquote);
             yield return null;
             avant = radio.Position;
-            for (int i = 0; i < 30; i++) yield return null;
+            yield return Attendre(30);
             Assert.AreEqual(avant, radio.Position, "la pause l'arrête");
             yield return Appuyer(Key.Backquote);
+            radio.Basculer();
 
+            // Neuf passages : trois tours complets, sans jamais répéter.
             var poste = typeof(Radio).GetProperty("Position");
-            foreach (int attendu in new[] { 1, 2, 0, 1 })
+            var ordre = new List<int> { radio.Morceau };
+            for (int k = 0; k < 8; k++)
             {
-                var clips = (AudioClip[])typeof(Radio).GetField("morceaux", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(radio);
-                Assert.AreEqual(3, clips.Length);
-                poste.SetValue(radio, (double)clips[radio.Morceau].length - 0.01);
-                float fin = Time.unscaledTime + 1;
-                while (radio.Morceau != attendu && Time.unscaledTime < fin) yield return null;
-                Assert.AreEqual(attendu, radio.Morceau);
-                Assert.Less(radio.Position, 3);
+                int ancien = radio.Morceau;
+                poste.SetValue(radio, (double)clips[ancien].length - fondu + 0.01);
+                yield return Attendre(2);
+                Assert.AreEqual(ancien, radio.Precedent, "l'ancien finit pendant le fondu");
+                Assert.AreNotEqual(ancien, radio.Morceau, "deux fois de suite");
+                poste.SetValue(radio, fondu / 2.0);
+                yield return Attendre(3);
+                Assert.IsTrue(sources.All(s => s.isPlaying && s.volume > 0.01f), "les deux se croisent");
+                Assert.IsTrue(sources.Any(s => s.clip == clips[ancien]) && sources.Any(s => s.clip == clips[radio.Morceau]));
+                poste.SetValue(radio, fondu + 0.01);
+                yield return Attendre(3);
+                Assert.AreEqual(-1, radio.Precedent);
+                Assert.AreEqual(1, sources.Count(s => s.isPlaying), "l'ancien s'est tu");
+                ordre.Add(radio.Morceau);
             }
+            for (int k = 0; k < 9; k += 3) CollectionAssert.AreEquivalent(new[] { 0, 1, 2 }, ordre.Skip(k).Take(3), "chacun son tour : " + string.Join(" ", ordre));
+        }
+
+        [UnityTest]
+        public IEnumerator Chaque_Son_S_Entend_Dans_Ses_Pieces()
+        {
+            var moka = Object.FindAnyObjectByType<Moka>().GetComponent<Ecoute>();
+            var radio = Object.FindAnyObjectByType<Radio>().GetComponent<Ecoute>();
+            var hotte = Appareil("HOT-01").GetComponent<Ecoute>();
+            Object.FindAnyObjectByType<Radio>().Basculer();
+            foreach (var (nom, place, appartement, musique) in new[]
+            {
+                ("hall", new Vector3(1.1f, 0.05f, 3.6f), false, false), ("sous le salon", new Vector3(8.5f, 0.05f, 3.6f), false, false), ("palier", Monde(5.5f, 0.05f, 2.2f), false, false),
+                ("entrée", Monde(5.5f, 0.05f, 4), true, false), ("entrée, au bord du salon", Monde(6.5f, 0.05f, 5.2f), true, false), ("salle de bain", Monde(11, 0.05f, 4.4f), true, false),
+                ("salon", Monde(6.6f, 0.05f, 7), true, true), ("cuisine", Monde(2.2f, 0.05f, 10.6f), true, true), ("chambre d'Elias", Monde(2.5f, 0.05f, 5.5f), true, true),
+            })
+            {
+                elias.Placer(place, 0, false);
+                yield return Reel(() => false, 0.8f);
+                Assert.AreEqual(appartement ? 1 : 0, moka.Niveau, "Moka, " + nom);
+                Assert.AreEqual(appartement ? 1 : 0, hotte.Niveau, "hotte, " + nom);
+                Assert.AreEqual(musique ? 1 : 0, radio.Niveau, "radio, " + nom);
+                Assert.AreEqual(musique, radio.GetComponents<AudioSource>().Any(s => s.isPlaying && s.volume > 0.01f), "musique, " + nom);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator Une_Commande_Lancee_Finit_Meme_Si_On_Range_Le_Telephone()
+        {
+            var piratage = Object.FindAnyObjectByType<Piratage>();
+            var interfaces = Object.FindAnyObjectByType<Interfaces>();
+            var lampe = Groupe("Lampe du salon");
+            Object.FindAnyObjectByType<TelephonePose>().Utiliser();
+            elias.Placer(Monde(6.6f, 0.05f, 7), 0, false);
+            yield return Appuyer(Key.T);
+            var ecran = interfaces.Ouvert;
+            string[] Proposees() => ecran.Racine.Q("suggestions").Query<Label>().ToList().Select(l => l.text).ToArray();
+            piratage.Executer("scan", Outil.Telephone);
+            yield return Attendre(3);
+            CollectionAssert.AreEqual(new[] { "scan" }, Proposees(), "sans cible, rien que scan");
+            ecran.Plan.Choisir(Appareil("LAM-01"), false);
+            yield return Attendre(3);
+            CollectionAssert.AreEqual(new[] { "light salon on" }, Proposees().Take(1));
+            Assert.IsTrue(Proposees().Skip(1).All(c => c == "info LAM-01"), string.Join(", ", Proposees()));
+
+            ecran.Proposer("light salon on");
+            yield return Appuyer(Key.T);
+            Assert.IsNull(interfaces.Ouvert);
+            Assert.AreEqual(0, lampe.Puissance, "pas encore finie");
+            yield return Reel(() => lampe.Puissance > 0, 3);
+            Assert.AreEqual(1, lampe.Puissance, "allumée d'un coup");
+            yield return null;
+            Assert.AreEqual("zone salon allumée", Affichage.Q<Label>("annonce").text);
+            Assert.AreEqual(DisplayStyle.Flex, Affichage.Q("annonce").resolvedStyle.display);
+            piratage.Executer("light salon off", Outil.Telephone);
+            Assert.AreEqual(0, lampe.Puissance, "éteinte d'un coup");
+
+            // Un clic à côté enlève la cible.
+            yield return Appuyer(Key.T);
+            ecran.Plan.Choisir(Appareil("LAM-01"), false);
+            typeof(VuePlan).GetMethod("Toucher", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(ecran.Plan, new object[] { new Vector2(-500, -500) });
+            Assert.IsNull(ecran.Plan.Selection);
+        }
+
+        [UnityTest]
+        public IEnumerator Images_Des_Ecrans_Sans_Frappe()
+        {
+            var piratage = Object.FindAnyObjectByType<Piratage>();
+            yield return Apprendre(piratage);
+            foreach (var lampes in racine.GetComponentsInChildren<Lampes>()) lampes.Allumer(true, true);
+            elias.Placer(new Vector3(13.6f, 0.05f, 3.6f), 90, false);
+            yield return Baisser(38);
+            yield return PrendreAvecTexte("sol-1");
+            elias.Placer(new Vector3(14.6f, 0.05f, 2.6f), 45, false);
+            yield return Baisser(55);
+            yield return PrendreAvecTexte("sol-2");
+            yield return Fixer(Monde(3.15f, 0.05f, 9.85f), Monde(2.62f, 0.8f, 9.28f));
+            yield return PrendreAvecTexte("pommes");
+            yield return Fixer(Monde(7.75f, 0.05f, 6.9f), Monde(5.5f, 0.35f, 8.5f));
+            yield return PrendreAvecTexte("salon-canape");
+            yield return Fixer(Monde(7.1f, 0.05f, 9.3f), Monde(5.3f, 1.05f, 11.8f));
+            yield return PrendreAvecTexte("salon-plante");
+            yield return Fixer(Monde(7.2f, 0.05f, 8.3f), Monde(8.05f, 0, 10));
+            yield return PrendreAvecTexte("cable-salon");
+            GameObject.Find("FondPenderie")?.SetActive(false);
+            yield return Fixer(Monde(8.5f, 0.05f, 1.2f), Monde(8.6f, 0, 2.7f));
+            yield return PrendreAvecTexte("cable-atelier");
+            elias.Placer(Monde(6.6f, 0.05f, 7), 0, false);
+            yield return Baisser(0);
+            yield return Appuyer(Key.T);
+            piratage.Executer("scan", Outil.Telephone);
+            var ecran = Object.FindAnyObjectByType<Interfaces>().Ouvert;
+            Assert.IsNull(ecran.Racine.Q<TextField>(), "plus rien à taper");
+            ecran.Plan.Choisir(Appareil("RAD-01"), false);
+            yield return Attendre(60);
+            Assert.AreEqual("ring RAD-01", ecran.Racine.Q("suggestions").Q<Label>().text, "l'appareil choisi d'abord");
+            CollectionAssert.AreEqual(new[] { "ring RAD-01", "info RAD-01" }, ecran.Racine.Q("suggestions").Query<Label>().ToList().Select(l => l.text));
+            yield return PrendreAvecTexte("ecran-tel");
+            yield return Appuyer(Key.T);
+            elias.Placer(Monde(8.5f, 0.05f, 10.8f), 0, false);
+            yield return Attendre(30);
+            yield return Appuyer(Key.O);
+            piratage.Brancher();
+            ecran = Object.FindAnyObjectByType<Interfaces>().Ouvert;
+            Assert.IsNull(ecran.Racine.Q<TextField>(), "plus rien à taper");
+            ecran.Plan.Choisir(Appareil("MOK-01"), false);
+            yield return Attendre(90);
+            yield return PrendreAvecTexte("ecran-ordi");
         }
 
         // ---------- Pièce secrète ----------
@@ -1350,7 +1758,7 @@ namespace Belhorizon
             Dire("door 02 open", false, "door : pas encore disponible");
             ecran.Plan.Choisir(piratage.Appareils.Single(a => a.Id == "P-02"), false);
             yield return Attendre(3);
-            Assert.AreEqual("login P-02 ", Bouton());
+            Assert.AreEqual("info P-02", Bouton());
             Dire("login p-02 0000", false, "code refusé, encore 2 essais");
             yield return Attendre(3);
             Assert.AreEqual(DisplayStyle.None, document.resolvedStyle.display, "le message se ferme avec la commande suivante");

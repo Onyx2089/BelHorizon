@@ -89,7 +89,8 @@ namespace Belhorizon
                 min = distance;
                 proche = appareil;
             }
-            if (proche != null) Choisir(proche == Selection ? null : proche, false);
+            // Un clic à côté, ou sur le même, enlève le choix.
+            if (proche != Selection || proche != null) Choisir(proche == Selection ? null : proche, false);
         }
 
         bool Affiche(Appareil appareil, out Acces acces)
@@ -300,7 +301,8 @@ namespace Belhorizon
         }
 
         static bool FaitDuBruit(Appareil appareil) =>
-            appareil.TryGetComponent(out Sonnerie sonnerie) && sonnerie.Restante > 0f || appareil.TryGetComponent(out Radio radio) && radio.Allumee;
+            appareil.TryGetComponent(out Sonnerie sonnerie) && sonnerie.Restante > 0f || appareil.TryGetComponent(out Radio radio) && radio.Allumee
+            || appareil.TryGetComponent(out Ventilateur ventilateur) && ventilateur.Allume;
 
         static bool EstEteint(Appareil appareil) =>
             appareil.TryGetComponent(out CameraSurveillance camera) && !camera.EnService

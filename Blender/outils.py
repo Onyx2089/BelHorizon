@@ -76,6 +76,22 @@ class Objet:
             for f in faces: bm.faces.new([v[i] for i in (f[::-1] if tour else f)])
         self._ajoute(bm, mat)
 
+    def texte(self, mots, x, y, z, haut, mat, face, tourne=0):
+        """Mots écrits dans le décor, centrés. haut : taille des lettres. face : côté d'où on les lit, « -X », « +Y »… ou « Z » au sol."""
+        courbe = bpy.data.curves.new("t", "FONT")
+        courbe.body, courbe.size, courbe.resolution_u, courbe.extrude = mots, haut * 1.4, 2, 0.0004
+        courbe.align_x, courbe.align_y = "CENTER", "CENTER"
+        ob = bpy.data.objects.new("t", courbe)
+        bpy.context.scene.collection.objects.link(ob)
+        bpy.context.view_layer.update()
+        me = bpy.data.meshes.new_from_object(ob.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+        bm = bmesh.new(); bm.from_mesh(me)
+        bpy.data.objects.remove(ob); bpy.data.curves.remove(courbe); bpy.data.meshes.remove(me)
+        droite = Vector({"+Y": (-1, 0, 0), "-Y": (1, 0, 0), "-X": (0, -1, 0), "+X": (0, 1, 0), "Z": (1, 0, 0)}[face])
+        haute = Vector((0, 1, 0) if face == "Z" else (0, 0, 1))
+        m = Matrix((droite, haute, droite.cross(haute))).transposed().to_4x4()
+        self._ajoute(bm, mat, Matrix.Translation((x, y, z)) @ m @ Matrix.Rotation(math.radians(tourne), 4, "Z"))
+
     def fini(self):
         me = bpy.data.meshes.new(self.nom)
         self.bm.to_mesh(me); self.bm.free()

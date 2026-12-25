@@ -48,6 +48,8 @@ namespace Belhorizon
 
         [Header("Sons")]
         [SerializeField] AudioSource son;
+        [Tooltip("D'où on entend le bip du voyant.")]
+        [SerializeField] Ecoute ecoute;
         [SerializeField, Range(0, 1)] float volumeVoyant = 0.12f;
         [SerializeField, Range(0, 1)] float volumeLigne = 0.2f;
 
@@ -108,7 +110,7 @@ namespace Belhorizon
                 if (brille != voyant.Puissance > 0f)
                 {
                     voyant.Allumer(brille, true);
-                    if (brille) son.PlayOneShot(bipVoyant, volumeVoyant);
+                    if (brille && ecoute.Niveau > 0f) son.PlayOneShot(bipVoyant, volumeVoyant * ecoute.Niveau);
                 }
             }
 

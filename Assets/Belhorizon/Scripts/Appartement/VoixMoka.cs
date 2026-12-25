@@ -12,7 +12,7 @@ namespace Belhorizon
     public class VoixMoka : MonoBehaviour
     {
         // Avancée d'Elias dans l'appartement. Textes : « voix.scan » et « indice.scan », par exemple. Sans texte : Moka se tait.
-        static readonly string[] Etapes = { "allume", "telephone", "scan", "lampe", "ordinateur", "cable", "info", "message", "photo", "code", "porte" };
+        static readonly string[] Etapes = { "allume", "telephone", "scan", "lampe", "ordinateur", "cable", "info", "message", "photo", "code", "porte", "signal" };
 
         [SerializeField] Moka moka;
         [SerializeField] Piratage piratage;
@@ -28,6 +28,9 @@ namespace Belhorizon
         [SerializeField, Min(0)] float duree = 3f;
         [SerializeField, Min(0)] float dureeParLettre = 0.07f;
 
+        [Tooltip("Silence entre la chambre d'Elias ouverte et le signal d'Hélène, en secondes réelles.")]
+        [SerializeField, Min(0)] float avantSignal = 3f;
+
         [Header("Bips")]
         [SerializeField, Range(0, 1)] float volume = 0.12f;
         [SerializeField, Min(1)] int nombreBips = 3;
@@ -38,7 +41,7 @@ namespace Belhorizon
         VisualElement bandeau;
         Label texte;
         int etape = -1, bips;
-        float attente, reste, prochainBip;
+        float attente, reste, prochainBip, silence;
 
         string Cle(string genre) => etape < 0 ? null : genre + "." + Etapes[etape];
         /// <summary>Phrase affichée, ou null.</summary>
@@ -75,6 +78,7 @@ namespace Belhorizon
             "photo" => piratage.ConnaitCode(porte),
             "code" => porte.CodeAccepte,
             "porte" => porte.Ouverte,
+            "signal" => silence >= avantSignal,
             _ => false,
         };
 
@@ -108,6 +112,7 @@ namespace Belhorizon
 
             float pas = Time.unscaledDeltaTime;
             reste = Mathf.Max(0f, reste - pas);
+            if (etape >= 0 && Etapes[etape] == "porte" && attente <= 0f && reste <= 0f) silence += pas;
             if (attente > 0f && (attente -= pas) <= 0f) Dire(piratage.Textes[Cle("voix")]);
             if (bips > 0 && (prochainBip -= pas) <= 0f)
             {

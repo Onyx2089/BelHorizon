@@ -1,6 +1,7 @@
 """Crée les objets : la cuisine.
 Lancer : blender -b --factory-startup -P Blender/cuisine.py"""
 import math, os, random, sys
+from mathutils import Matrix, Vector, noise
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from mathutils import Vector
 from outils import *
@@ -27,16 +28,47 @@ def porte(o, vertical, face, vers, a1, z1, a2, z2, mat="MeubleCuisine"):
 
 # Plan de travail du haut : tiroirs, évier, plaque et four
 o = Objet("PlanTravailHaut", (1.66, 11.565, 0))
-o.boite(-1.5, -0.24, 0, 1.5, 0.3, 0.09, "MetalFonce", 0); o.boite(-1.52, -0.285, 0.09, 1.52, 0.31, 0.86, "MeubleCuisine", 0.003); o.boite(-1.54, -0.315, 0.86, 1.54, 0.31, 0.9, "BoisClair", 0.006)
+o.boite(-1.5, -0.24, 0, 1.5, 0.3, 0.09, "MetalFonce", 0)
+# Le corps du meuble laisse un creux derrière la vitre du four.
+for a, b, c, d in ((-1.52, 0.09, 0.64, 0.86), (1.12, 0.09, 1.52, 0.86), (0.64, 0.09, 1.12, 0.22), (0.64, 0.62, 1.12, 0.86)): o.boite(a, -0.285, b, c, 0.31, d, "MeubleCuisine", 0.003 if c - a > 1 else 0)
+# Au fond : une niche ronde pour l'hélice, et sa grille devant.
+o.boite(0.64, 0.19, 0.22, 1.12, 0.31, 0.62, "MetalFonce", 0)
+FX, FZ, FR = 0.88, 0.42, 0.14
+def cercle(r, y, angles): return [(FX + math.cos(a) * r, y, FZ + math.sin(a) * r) for a in angles]
+tours = sorted([k * math.pi / 12 for k in range(24)] + [math.atan2(s * 0.2, c * 0.24) % (2 * math.pi) for s in (-1, 1) for c in (-1, 1)])
+bord = [(FX + math.cos(a) * t, 0.13, FZ + math.sin(a) * t) for a in tours for t in [min(0.24 / max(abs(math.cos(a)), 1e-9), 0.2 / max(abs(math.sin(a)), 1e-9))]]
+n = len(tours); suite = [(k, (k + 1) % n, n + (k + 1) % n, n + k) for k in range(n)]
+o.faces(bord + cercle(FR, 0.13, tours), suite, "MetalFonce", True)
+o.faces(cercle(FR, 0.13, tours) + cercle(FR, 0.19, tours), suite, "PlastiqueNoir", True)
+for r in (0.035, 0.07, 0.105, 0.14): o.tube(cercle(r, 0.126, [k * math.pi / 12 for k in range(25)]), 0.0028, "MetalClair", 4)
+for k in range(8): o.tube(cercle(0.02, 0.126, [k * math.pi / 4]) + cercle(0.14, 0.126, [k * math.pi / 4]), 0.0028, "MetalClair", 4)
+o.rond(FX, FZ, 0.12, 0.13, 0.022, 0.022, "MetalClair", 10, "Y")
+for x in (0.64, 1.115): o.boite(x, -0.28, 0.22, x + 0.005, 0.13, 0.62, "MetalFonce", 0)
+for z in (0.22, 0.615): o.boite(0.64, -0.28, z, 1.12, 0.13, z + 0.005, "MetalFonce", 0)
+for k in range(9): o.tube([(0.665 + k * 0.054, -0.25, 0.33), (0.665 + k * 0.054, 0.09, 0.33)], 0.0035, "MetalClair", 4)
+for y in (-0.25, 0.09): o.tube([(0.645, y, 0.33), (1.115, y, 0.33)], 0.005, "MetalClair", 4)
+o.boite(-1.54, -0.315, 0.86, 1.54, 0.31, 0.9, "BoisClair", 0.006)
 f = -0.285
 for a, b in ((-0.9, -0.42), (-0.42, 0.06)): porte(o, False, f, -1, a, 0.1, b, 0.85)
 for z in (0.1, 0.35, 0.6): porte(o, False, f, -1, 0.06, z, 0.56, z + 0.25)
 porte(o, False, f, -1, 1.2, 0.1, 1.51, 0.85)
-o.boite(0.58, f - 0.014, 0.12, 1.18, f, 0.84, "MetalFonce", 0.004); o.boite(0.64, f - 0.018, 0.22, 1.12, f, 0.62, "PlastiqueNoir", 0.004); o.boite(0.66, f - 0.022, 0.67, 1.1, f - 0.01, 0.685, "MetalClair", 0.003)
+for a, b, c, d in ((0.58, 0.12, 0.64, 0.84), (1.12, 0.12, 1.18, 0.84), (0.64, 0.12, 1.12, 0.22), (0.64, 0.62, 1.12, 0.84)): o.boite(a, f - 0.014, b, c, f, d, "MetalFonce", 0)
+for a, b, c, d in ((0.625, 0.205, 0.655, 0.635), (1.105, 0.205, 1.135, 0.635), (0.655, 0.205, 1.105, 0.235), (0.655, 0.605, 1.105, 0.635)): o.boite(a, f - 0.018, b, c, f, d, "PlastiqueNoir", 0)
+o.boite(0.66, f - 0.022, 0.67, 1.1, f - 0.01, 0.685, "MetalClair", 0.003)
 for i in range(4): o.rond(0.7 + i * 0.12, 0.76, f - 0.03, f - 0.01, 0.016, 0.018, "MetalClair", 8, "Y")
 o.boite(0.6, -0.24, 0.899, 1.16, 0.24, 0.905, "PlastiqueNoir", 0)
 o.boite(-0.72, -0.2, 0.892, -0.12, 0.2, 0.903, "MetalClair", 0.003); o.boite(-0.68, -0.165, 0.896, -0.16, 0.13, 0.9045, "MetalFonce", 0)
 o.fini()
+
+def helice(o, r):
+    """Cinq pales autour d'un moyeu, au fond du four."""
+    def p(a, d, h): return (math.cos(a) * d, h, math.sin(a) * d)
+    for k in range(5):
+        a = k * 2 * math.pi / 5
+        o.faces([p(a, 0.02, -0.006), p(a - 0.18, r, -0.012), p(a + 0.42, r, 0.012), p(a + 0.5, 0.02, 0.006)], [(0, 1, 2, 3)], "MetalClair", True)
+    o.rond(0, 0, -0.018, 0.012, 0.028, 0.028, "MetalFonce", 10, "Y")
+o = Objet("FourVentilateur", (2.54, 11.727, 0.42)); helice(o, 0.125); o.fini()
+o = Objet("FourLampe", (2.54, 11.565, 0.6)); o.rond(0, 0, -0.012, 0.012, 0.03, 0.036, "LampePapier", 10); o.fini()
 
 o = Objet("PlanTravailGauche", (0.435, 10.425, 0))
 o.boite(-0.3, -0.8, 0, 0.23, 0.82, 0.09, "MetalFonce", 0); o.boite(-0.31, -0.81, 0.09, 0.285, 0.82, 0.86, "MeubleCuisine", 0.003); o.boite(-0.315, -0.825, 0.86, 0.315, 0.825, 0.9, "BoisClair", 0.006)
@@ -96,9 +128,56 @@ for signe, pas in (("1", 0.55), ("4", 0.82), ("/", 0.62), ("0", 0.8), ("6", 0.6)
 o.fini()
 
 # Fruits, tasse.
+def fruit(o, place, graine, r, tons, poire=False, penche=(0, 0), feuille=False, seg=14, tours=11):
+    """Pomme ou poire à facettes. Le bruit de Perlin la bosselle un peu et choisit la couleur de chaque facette."""
+    g = Vector((graine * 7.3, graine * 3.1, graine * 5.7)); som, faces = [], {}
+    def perlin(v): return noise.noise(v, noise_basis="PERLIN_ORIGINAL")
+    def lisse(t): return t * t * (3 - 2 * t)
+    def point(t, a):
+        s, z = math.sin(math.pi * t), math.cos(math.pi * t)
+        if poire: d, z = s * (0.98 - 0.42 * lisse(max(0, min(1, (0.62 - t) / 0.5)))), z * 1.18
+        else:
+            # Creuse en haut et en bas, cinq bosses dessous.
+            d, z = s ** 0.8 * (1 + 0.07 * z), z * 0.9
+            z -= 0.36 * math.exp(-(d / 0.3) ** 2) * (1 if t < 0.5 else -0.75)
+            d *= 1 + 0.045 * math.cos(5 * a) * lisse(max(0, t - 0.35) / 0.65)
+        v = Vector((math.cos(a) * d, math.sin(a) * d, z))
+        return v * (1 + perlin(v * 0.9 + g) * 0.2 + perlin(v * 2.3 + g * 2) * 0.055) * r
+    def ajoute(points): som.extend(points); return list(range(len(som) - len(points), len(som)))
+    def face(mat, *f): faces.setdefault(mat, []).append(f)
+    def peau(*f):
+        c = sum((som[i] for i in f), Vector()) / 3 / r; b = perlin(c * 1.5 + g * 3)
+        face(tons[3] if not poire and c.z > 0 and math.hypot(c.x, c.y) < 0.3 + 0.08 * b else tons[2] if b > 0.16 else tons[1] if b < -0.18 else tons[0], *f)
+    haut, bas = ajoute([point(0, 0), point(1, 0)])
+    A = [ajoute([point(i / tours, 2 * math.pi * (k + i % 2 * 0.5) / seg) for k in range(seg)]) for i in range(1, tours)]
+    for k in range(seg):
+        n = (k + 1) % seg; peau(haut, A[0][k], A[0][n]); peau(bas, A[-1][n], A[-1][k])
+        for i, (P, Q) in enumerate(zip(A, A[1:])):
+            if i % 2: peau(P[k], Q[k], P[n]); peau(P[n], Q[k], Q[n])
+            else: peau(P[k], Q[k], Q[n]); peau(P[k], Q[n], P[n])
+    z = 1.1 if poire else 0.45; axe = [Vector((0, 0, z)), Vector((0.03, 0.02, z + 0.35)), Vector((0.16, 0.07, z + 0.72))]
+    an = [ajoute([(p + Vector((math.cos(q * math.pi * 0.4), math.sin(q * math.pi * 0.4), 0)) * e) * r for q in range(5)]) for p, e in zip(axe, (0.05, 0.045, 0.075))]
+    for P, Q in zip(an, an[1:]):
+        for k in range(5): face("BoisFonce", P[k], P[(k + 1) % 5], Q[(k + 1) % 5], Q[k])
+    face("BoisFonce", *an[-1])
+    if feuille:
+        L = ajoute([(axe[1] + Vector(p)) * r for p in ((0, 0, 0), (-0.28, 0.2, 0.2), (-0.75, 0.22, 0.12), (-0.5, -0.12, 0.18), (-0.4, 0.06, 0.06))])
+        for k in range(4): face("Feuille2", L[k], L[(k + 1) % 4], L[4]); face("Feuille2", L[4], L[(k + 1) % 4], L[k])
+    m = Matrix.Translation(place) @ Matrix.Rotation(math.radians(penche[0]), 4, "X") @ Matrix.Rotation(math.radians(penche[1]), 4, "Y") @ Matrix.Rotation(graine, 4, "Z")
+    pose = [m @ p for p in som]
+    for mat, liste in faces.items():
+        # Une face garde ses points à elle : facettes nettes.
+        o.faces([pose[i] for f in liste for i in f], [tuple(range(d, d + len(f))) for f, d in zip(liste, debuts(liste))], mat)
+
+def debuts(liste):
+    d = 0
+    for f in liste: yield d; d += len(f)
+
 o = Objet("TableCuisineObjets", (2.2, 9.1, 0.75))
 creux(o, 0.42, 0.18, 0, 0.07, 0.08, 0.15, "Email", n=14)
-for x, y, m in ((0.37, 0.15, "Pomme"), (0.47, 0.17, "Poire"), (0.42, 0.25, "Pomme")): abat_jour(o, x, y, 0.02, [(0, 0.02), (0.02, 0.043), (0.055, 0.043), (0.08, 0.015)], m, 8)
+fruit(o, (0.368, 0.15, 0.043), 1, 0.043, ("Pomme", "PommeSombre", "PommeClaire", "PommeJaune"), penche=(12, -14), feuille=True)
+fruit(o, (0.426, 0.234, 0.042), 4, 0.041, ("Pomme", "PommeSombre", "PommeClaire", "PommeJaune"), penche=(-20, 10))
+fruit(o, (0.47, 0.154, 0.05), 3, 0.0395, ("Poire", "PoireSombre", "PoireClaire", "Poire"), poire=True, penche=(14, 24))
 creux(o, -0.45, -0.2, 0, 0.085, 0.034, 0.04, "CarreauBleu", "Email"); o.rond(-0.45, -0.2, 0.055, 0.065, 0.032, 0.033, "Terreau", 12); o.tube([(-0.415, -0.2, 0.065), (-0.385, -0.2, 0.06), (-0.385, -0.2, 0.03), (-0.417, -0.2, 0.02)], 0.006, "CarreauBleu")
 o.fini()
 suspension("SuspensionCuisine", 2.2, 9.1, 1.72)

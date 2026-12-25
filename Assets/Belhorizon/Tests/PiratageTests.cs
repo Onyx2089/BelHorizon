@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
@@ -144,7 +145,7 @@ namespace Belhorizon
             Assert.IsTrue(piratage.SansSignal);
             Assert.AreEqual("signal bloqué par le béton", Acces("LUM-01", Outil.Telephone).Etat);
             Verifier("scan", Outil.Telephone, false, "aucun appareil détecté");
-            Verifier("link", Outil.Telephone, false, "link se tape sur l’ordinateur");
+            Verifier("link", Outil.Telephone, false, "link se lance sur l’ordinateur");
             Verifier("read note.txt", Outil.Telephone, false, "read : pas encore disponible");
             Verifier("danse", Outil.Telephone, false, "commande inconnue : danse");
         }
@@ -226,11 +227,7 @@ namespace Belhorizon
             yield return Appuyer(Key.C);
             StringAssert.Contains("C se relever", Texte());
             yield return Appuyer(Key.T);
-            StringAssert.StartsWith("Entrée écrire", Texte());
-            StringAssert.Contains("Clic droit tourner la tête", Texte());
-            yield return Appuyer(Key.Enter);
-            Assert.AreEqual("Entrée valider  ·  Tab compléter  ·  Échap arrêter d’écrire", Texte());
-            yield return Appuyer(Key.Escape);
+            StringAssert.StartsWith("Clic droit tourner la tête", Texte());
             yield return Appuyer(Key.O);
             StringAssert.DoesNotContain("tourner la tête", Texte());
             yield return Appuyer(Key.Backquote);
@@ -381,7 +378,7 @@ namespace Belhorizon
             piratage.Brancher();
             Assert.AreEqual(Reseau.SRV, piratage.PriseBranchee.Reseau);
             ordi.Plan.Choisir(piratage.Appareils.First(a => a.Id == "SRV-01"), false);
-            Verifier("copy cle-01.key", Outil.Telephone, false, "copy se tape sur l’ordinateur");
+            Verifier("copy cle-01.key", Outil.Telephone, false, "copy se lance sur l’ordinateur");
             // Avec link seulement, on voit le serveur mais on ne copie pas.
             Verifier("link", Outil.Ordinateur, true, "liaison gardée, tu peux débrancher");
             piratage.Debrancher();
@@ -404,20 +401,23 @@ namespace Belhorizon
         }
 
         [UnityTest]
-        public IEnumerator Sans_Le_Code_Le_Bouton_Commence_La_Frappe()
+        public IEnumerator Sans_Le_Code_Rien_Ne_Propose_D_Entrer()
         {
             yield return Relier();
             yield return Appuyer(Key.T);
             var tel = interfaces.Ouvert;
+            IEnumerable<string> Proposees() => tel.Racine.Q("suggestions").Query<Label>().ToList().Select(l => l.text);
             tel.Plan.Choisir(piratage.Appareils.First(a => a.Id == "P-01"), false);
             yield return Images(3);
-            yield return Cliquer(tel, tel.Racine.Q("agir").worldBound.center);
-            yield return Images(5);
-            Assert.IsTrue(tel.Saisie);
-            Assert.AreEqual("login P-01 ", tel.Racine.Q<TextField>("saisie").value);
+            Assert.AreEqual("info P-01", tel.Racine.Q<Label>("agirCommande").text);
+            Assert.IsFalse(Proposees().Any(c => c.StartsWith("login")), string.Join(", ", Proposees()));
+            StringAssert.Contains("Il faut un code", tel.Racine.Q<Label>("info").text);
             Capturer("tel-code");
-            tel.Racine.Q<TextField>("saisie").value += "4719";
-            yield return Appuyer(Key.Enter);
+            piratage.RetenirCode(Object.FindAnyObjectByType<PorteCode>());
+            yield return Images(3);
+            Assert.AreEqual("login P-01 4719", tel.Racine.Q<Label>("agirCommande").text);
+            Assert.AreEqual("login P-01 4719", Proposees().First());
+            yield return Cliquer(tel, tel.Racine.Q("agir").worldBound.center);
             yield return FinCommande();
             Assert.AreEqual("code accepté, tu peux ouvrir", tel.DerniereReponse.Texte);
         }
@@ -456,17 +456,12 @@ namespace Belhorizon
             yield return Cliquer(tel, tel.Plan.LocalToWorld(tel.Plan.Ecran(dis.SurLePlan)));
             Assert.AreEqual(dis, tel.Plan.Selection, "clic sur l'appareil");
 
-            yield return Cliquer(tel, tel.Racine.Q("ligneSaisie").worldBound.center);
-            Assert.IsTrue(tel.Saisie);
-            yield return Appuyer(Key.O);
-            Assert.IsTrue(tel.Ouvert, "O écrit une lettre, il n'ouvre pas l'ordinateur");
-            yield return Appuyer(Key.Escape);
-            Assert.IsTrue(!tel.Saisie && tel.Ouvert, "Échap quitte d'abord la frappe");
-            yield return Appuyer(Key.Enter);
-            Assert.IsTrue(tel.Saisie, "Entrée commence la frappe");
-            tel.Racine.Q<TextField>("saisie").value = "info lum-01";
-            yield return Appuyer(Key.Enter);
-            Assert.IsFalse(tel.Saisie, "Entrée valide");
+            // Une commande proposée se lance au clic.
+            var lum = piratage.Appareils.First(a => a.Id == "LUM-01");
+            tel.Plan.Choisir(lum, false);
+            yield return Images(5);
+            var info = tel.Racine.Q("suggestions").Query<Label>().ToList().First(l => l.text == "info LUM-01");
+            yield return Cliquer(tel, info.worldBound.center);
             yield return FinCommande();
             Assert.AreEqual("relié à : toute la moitié est", tel.DerniereReponse.Texte);
             Capturer("tel-info");

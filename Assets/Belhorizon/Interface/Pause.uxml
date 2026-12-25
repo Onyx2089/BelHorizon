@@ -8,6 +8,11 @@
       </ui:VisualElement>
     </ui:VisualElement>
   </ui:VisualElement>
+  <ui:VisualElement class="mot-fond" picking-mode="Ignore">
+    <ui:VisualElement name="mot" class="mot" picking-mode="Ignore"><ui:VisualElement class="mot-scotch" picking-mode="Ignore" /><ui:Label name="motTexte" picking-mode="Ignore" /></ui:VisualElement>
+  </ui:VisualElement>
+  <ui:VisualElement name="objectif" class="objectif" picking-mode="Ignore"><ui:Label name="objectifIcone" class="objectif-icone" text="›" picking-mode="Ignore" /><ui:Label name="objectifTexte" picking-mode="Ignore" /></ui:VisualElement>
+  <ui:VisualElement class="pensee-fond" picking-mode="Ignore"><ui:Label name="pensee" class="pensee" picking-mode="Ignore" /></ui:VisualElement>
   <ui:VisualElement name="voile" class="voile" picking-mode="Ignore">
     <ui:Label name="echecTitre" class="echec-titre" picking-mode="Ignore" />
     <ui:Label name="echecInfo" class="echec-info" picking-mode="Ignore" />

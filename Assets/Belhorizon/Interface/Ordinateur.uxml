@@ -11,7 +11,6 @@
         <ui:VisualElement class="session">
           <ui:VisualElement name="journal" class="journal" />
           <ui:VisualElement name="suggestions" class="suggestions" />
-          <ui:VisualElement name="ligneSaisie" class="ligne saisie"><ui:Label text="›" /><ui:TextField name="saisie" /></ui:VisualElement>
         </ui:VisualElement>
       </ui:VisualElement>
     </ui:VisualElement>

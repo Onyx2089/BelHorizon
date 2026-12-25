@@ -15,6 +15,9 @@ namespace Belhorizon
         [Tooltip("Vide s'il n'y a pas de garde.")]
         [SerializeField] Alerte alerte;
 
+        public enum Timbre { Bips, Carillon }
+        [SerializeField] Timbre timbre;
+
         const int Frequence = 22050;
 
         AudioSource source;
@@ -27,7 +30,7 @@ namespace Belhorizon
         void Awake()
         {
             source = GetComponent<AudioSource>();
-            source.clip = son = Son();
+            source.clip = son = timbre == Timbre.Carillon ? Carillon() : Son();
             if (signe != null) signe.SetActive(false);
         }
 
@@ -49,6 +52,26 @@ namespace Belhorizon
             if (!sonne) { if (source.isPlaying) source.Stop(); return; }
             // Muet pendant la pause.
             source.mute = Time.timeScale == 0f;
+        }
+
+        // Son provisoire de l'ascenseur : « ding, dong », deux notes de cloche qui s'éteignent doucement.
+        static AudioClip Carillon()
+        {
+            var donnees = new float[Frequence * 3 / 2];
+            for (int i = 0; i < donnees.Length; i++)
+            {
+                float t = (float)i / Frequence;
+                float Cloche(float note, float debut)
+                {
+                    float d = t - debut;
+                    if (d < 0f) return 0f;
+                    return Mathf.Clamp01(d * 200f) * (Mathf.Sin(2f * Mathf.PI * note * d) * Mathf.Exp(-3.5f * d) + 0.25f * Mathf.Sin(2f * Mathf.PI * note * 2.76f * d) * Mathf.Exp(-9f * d));
+                }
+                donnees[i] = (Cloche(659f, 0f) + Cloche(523f, 0.5f)) * 0.45f * Mathf.Clamp01((1.5f - t) * 20f);
+            }
+            var clip = AudioClip.Create("Carillon provisoire", donnees.Length, 1, Frequence, false);
+            clip.SetData(donnees, 0);
+            return clip;
         }
 
         // Son provisoire, fabriqué ici : deux notes qui alternent, puis un silence.

@@ -54,6 +54,8 @@ namespace Belhorizon
             ("Ascenseur du bas", 8.6f, 5.1f, 9.4f, 6.5f, 2.4f, true),
             ("Vélo, gauche", 9.8f, 7.15f, 11.5f, 7.45f, 1, false),
             ("Vélo, droite", 11.7f, 7.15f, 13.4f, 7.45f, 1, false),
+            ("Petit vélo", 13, 5.4f, 13.4f, 6.5f, 0.65f, false),
+            ("Carton de lettres", 9.08f, 0.3f, 9.62f, 0.7f, 0.31f, false),
             ("Poubelle, gauche", 5.2f, 0.15f, 6.2f, 1.1f, 1.1f, true),
             ("Poubelle, milieu", 6.5f, 0.15f, 7.5f, 1.1f, 1.1f, true),
             ("Poubelle, droite", 7.8f, 0.15f, 8.8f, 1.1f, 1.1f, true),
@@ -79,6 +81,11 @@ namespace Belhorizon
             ("AscenseurBas", 9, 0, 5.8f, new[] { "Ascenseur du bas" }),
             ("VeloGauche", 10.65f, 0, 7.3f, new[] { "Vélo, gauche" }),
             ("VeloDroite", 12.55f, 0, 7.3f, new[] { "Vélo, droite" }),
+            ("VeloPetit", 13.17f, 0, 5.95f, new[] { "Petit vélo" }),
+            ("CartonLettres", 9.35f, 0, 0.5f, new[] { "Carton de lettres" }),
+            ("LettreAuSol", 9.45f, 0, 0.8f, new string[0]),
+            ("CourrierMorel", 2.5f, 0, 2.7f, new string[0]),
+            ("CleMorel", 3.11f, 1.06f, 2.89f, new string[0]),
             ("BacGauche", 5.7f, 0, 0.625f, new[] { "Poubelle, gauche" }),
             ("BacMilieu", 7, 0, 0.625f, new[] { "Poubelle, milieu" }),
             ("BacDroite", 8.3f, 0, 0.625f, new[] { "Poubelle, droite" }),
@@ -120,10 +127,8 @@ namespace Belhorizon
             SolEtPlafond("Poubelles", 5, 0, 10, 2.4f);
             SolEtPlafond("Local", 13.5f, 1, 18, 6);
 
-            // Dehors n'est pas encore fait : un bout de sol, et un mur invisible au ras de la porte.
+            // Dehors n'est pas encore fait : un bout de sol, et le niveau finit dès qu'Elias y pose le pied.
             Bloc("Sol, dehors", sols, -3, 1.4f, 0, 5.8f, -0.1f, 0, fonce);
-            Bloc("Limite, dehors", murs, -0.14f, 3, -0.12f, 4.2f, 0, HauteurPorte, clair);
-            Invisible(murs.Find("Limite, dehors"));
 
             Piece("Rez-de-chaussée, objets", rez, meubles, ObjetsRez, couleurs);
 

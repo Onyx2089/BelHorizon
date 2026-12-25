@@ -4,6 +4,7 @@ import math, os, random, sys
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from mathutils import Vector
 from outils import *
+from perlin import *
 
 random.seed(26)
 
@@ -54,7 +55,13 @@ o.boite(9.35, 1.7, 0.75, 9.62, 1.95, 0.757, "Feuille1", 0, 8)
 for x, y, m in ((9.42, 1.78, "PlastiqueNoir"), (9.5, 1.85, "PlastiqueNoir"), (9.55, 1.76, "MetalClair"), (9.42, 1.88, "Cuivre")): o.boite(x, y, 0.756, x + 0.045, y + 0.035, 0.768, m, 0.001, 8)
 o.boite(9.3, 2.05, 0.75, 9.42, 2.17, 0.81, "MetalFonce", 0.005); o.tube([(9.36, 2.1, 0.8), (9.42, 2.0, 0.86), (9.47, 1.92, 0.9)], 0.009, "LivreRouge"); 
 for i, m in enumerate(("CableOrange", "LivreBleu", "LivreVert")): o.rond(10.5 + i * 0.13, 2.13, 0.75, 0.81, 0.05, 0.05, m, 10); o.rond(10.5 + i * 0.13, 2.13, 0.808, 0.813, 0.02, 0.02, "BoisClair", 8)
-o.boite(10.5, 1.65, 0.75, 10.72, 1.92, 0.754, "Papier", 0, -6); o.boite(10.74, 1.68, 0.75, 10.92, 1.94, 0.79, "LivreVert", 0.004, 5)
+o.boite(10.5, 1.65, 0.75, 10.72, 1.92, 0.754, "Papier", 0, -6)
+# Carnet d'Hélène, ouvert : un cercle, et quatre clés autour
+o.boite(10.735, 1.695, 0.75, 11.005, 1.885, 0.757, "LivreRouge", 0.002, 5)
+for x in (10.805, 10.935): o.boite(x - 0.061, 1.7, 0.757, x + 0.061, 1.88, 0.764, "Papier", 0.001, 5)
+o.tube([(10.935 + 0.022 * math.cos(k * math.pi / 8), 1.8 + 0.022 * math.sin(k * math.pi / 8), 0.7645) for k in range(17)], 0.0016, "FilRouge", 4)
+for k in range(4): a = k * math.pi / 2 + 0.8; o.boite(10.935 + 0.043 * math.cos(a) - 0.006, 1.8 + 0.043 * math.sin(a) - 0.006, 0.764, 10.935 + 0.043 * math.cos(a) + 0.006, 1.8 + 0.043 * math.sin(a) + 0.006, 0.7655, "Encre", 0)
+for k in range(6): o.boite(10.76, 1.735 + k * 0.022, 0.764, 10.85 - (k % 3) * 0.012, 1.739 + k * 0.022, 0.765, "Encre", 0, 5)
 # Panneau d'outils sur le mur du bas
 o.boite(8.6, 0.209, 1.0, 10.6, 0.226, 1.75, "BoisClair", 0.004)
 for i in range(12):
@@ -75,15 +82,10 @@ for y, z, m, t in ((1.65, 1.5, "Papier", 3), (1.98, 1.42, "CartePlan", -4), (2.2
     for i in range(4): o.boite(11.0835, y - 0.09, z + 0.08 - i * 0.05, 11.0875, y + (0.09 if i % 2 else 0.03), z + 0.088 - i * 0.05, "Encre", 0, t, "X")
 o.fini()
 
-# Fin du câble de Moka : de la penderie à l'établi
-pts = [Vector(p) for p in ((8.3, 3.62, 0.02), (8.3, 3.0, 0.024), (8.32, 2.65, 0.02), (8.5, 2.48, 0.02), (8.95, 2.45, 0.02), (9.2, 2.38, 0.03), (9.26, 2.29, 0.2), (9.28, 2.27, 0.68), (9.32, 2.22, 0.775), (9.55, 2.13, 0.763), (9.8, 2.08, 0.763), (9.87, 2.0, 0.765))]
-doux = []
-for i in range(len(pts) - 1):
-    p0, p1, p2, p3 = pts[max(i - 1, 0)], pts[i], pts[i + 1], pts[min(i + 2, len(pts) - 1)]
-    for j in range(4):
-        t = j / 4; doux.append(0.5 * ((2 * p1) + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t ** 3))
-doux.append(pts[-1])
-for p in doux: p.z = max(p.z, 0.02)
-o = Objet("CableAtelier"); o.tube(doux, 0.013, "CableOrange", 6); o.fini()
+# Fin du câble de Moka : de la penderie à l'établi. Il passe droit dans l'encoche, puis serpente un peu.
+o = Objet("CableAtelier")
+cable(o, [(8.3, 3.58, 0.02), (8.3, 3.0, 0.024), (8.32, 2.65, 0.02), (8.5, 2.48, 0.02), (8.95, 2.45, 0.02), (9.2, 2.38, 0.03), (9.26, 2.29, 0.2), (9.28, 2.27, 0.68), (9.32, 2.22, 0.775), (9.55, 2.13, 0.765), (9.8, 2.08, 0.765), (9.87, 2.0, 0.767)],
+    lambda p: lisse((2.85 - p.y) / 0.25) * lisse((9.15 - p.x) / 0.2), (0.38,))
+o.fini()
 suspension("SuspensionAtelier", 9.7, 1.75, 1.95)
 enregistre("atelier")

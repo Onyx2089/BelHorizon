@@ -36,6 +36,7 @@ namespace Belhorizon
         [SerializeField] InputActionReference accroupir;
         [SerializeField] InputActionReference telephone;
         [SerializeField] InputActionReference ordinateur;
+        [Tooltip("Entrée : allumer Moka, passer, recommencer.")]
         [SerializeField] InputActionReference ecrire;
         [SerializeField] InputActionReference fermer;
         [Tooltip("Prendre un objet, ou utiliser un clavier.")]
@@ -99,7 +100,7 @@ namespace Belhorizon
         Label textePause, aide, annonce, invite;
         VisualElement voix;
         float finAnnonce;
-        (EcranPiratage, bool, bool, bool, bool, bool, bool, bool, string) situationAide;
+        (EcranPiratage, bool, bool, bool, bool, bool, bool, string) situationAide;
 
         void Start()
         {
@@ -122,22 +123,13 @@ namespace Belhorizon
         {
             if (pause.action.WasPressedThisFrame()) EnPause = !EnPause;
 
-            var ecran = Ouvert;
-            if (bloquees) { }
-            else if (ecran != null && ecran.Saisie)
-            {
-                if (ecrire.action.WasPressedThisFrame()) ecran.ValiderSaisie();
-                else if (fermer.action.WasPressedThisFrame()) ecran.TerminerSaisie();
-            }
-            else if (elias.EstAssis) { }
-            else if (ecran == null || !ecran.SaisieRecente)
+            if (!bloquees && !elias.EstAssis)
             {
                 if (telephone.action.WasPressedThisFrame() && piratage.ATelephone) Basculer(ecranTelephone);
                 else if (ordinateur.action.WasPressedThisFrame() && piratage.AOrdinateur && ecranOrdinateur != null) Basculer(ecranOrdinateur);
                 else if (fermer.action.WasPressedThisFrame()) Basculer(null);
-                else if (ecrire.action.WasPressedThisFrame() && ecran != null) ecran.Ecrire();
             }
-            if (AIndice && !bloquees && !EnPause && (ecran == null || !ecran.SaisieRecente) && indice.action.WasPressedThisFrame()) moka.DonnerIndice();
+            if (AIndice && !bloquees && !EnPause && indice.action.WasPressedThisFrame()) moka.DonnerIndice();
             Interagir();
             Appliquer();
         }
@@ -150,7 +142,8 @@ namespace Belhorizon
             Interactif proche = null;
             if (!bloquees && !EnPause && Ouvert == null)
                 foreach (var objet in interactifs)
-                    if (objet.APortee) { proche = objet; break; }
+                    // Deux objets côte à côte : celui qu'il regarde le mieux.
+                    if (objet.APortee && (proche == null || objet.Ecart < proche.Ecart)) proche = objet;
             if (proche != null && proche.InviteValider != null && ecrire.action.WasPressedThisFrame()) { proche.Valider(); proche = null; }
             else if (proche != null && proche.Invite != null && prendre.action.WasPressedThisFrame()) { Utiliser(proche); proche = null; }
             invite.style.display = proche != null ? DisplayStyle.Flex : DisplayStyle.None;
@@ -190,7 +183,7 @@ namespace Belhorizon
             // L'ordinateur se pose sur les genoux : pas besoin de table.
             elias.AccroupiForce = OrdinateurOuvert;
             elias.PeutRegarder = !bloquees && (ouvert == null || tourne);
-            elias.PeutMarcher = !bloquees && (ouvert == null || (ouvert == ecranTelephone && !ouvert.Saisie));
+            elias.PeutMarcher = !bloquees && (ouvert == null || ouvert == ecranTelephone);
             UnityEngine.Cursor.lockState = ouvert == null || tourne ? CursorLockMode.Locked : CursorLockMode.None;
             textePause.style.display = EnPause ? DisplayStyle.Flex : DisplayStyle.None;
             annonce.style.display = Time.unscaledTime < finAnnonce ? DisplayStyle.Flex : DisplayStyle.None;
@@ -204,19 +197,17 @@ namespace Belhorizon
         void AfficherAide(EcranPiratage ouvert)
         {
             aide.style.display = afficherTouches && !bloquees ? DisplayStyle.Flex : DisplayStyle.None;
-            var situation = (ouvert, ouvert != null && ouvert.Saisie, elias.EstAccroupi, EnPause, elias.EstAssis, piratage.ATelephone, piratage.AOrdinateur, AIndice, Keyboard.current?.keyboardLayout);
+            var situation = (ouvert, elias.EstAccroupi, EnPause, elias.EstAssis, piratage.ATelephone, piratage.AOrdinateur, AIndice, Keyboard.current?.keyboardLayout);
             if (aide.text != "" && situation.Equals(situationAide)) return;
             situationAide = situation;
 
             string pauseOuReprendre = Aide(EnPause ? "aide.reprendre" : "aide.pause", pause);
             string aideMoka = AIndice ? Aide("aide.indice", indice) : null;
             string[] lignes;
-            if (ouvert != null && ouvert.Saisie)
-                lignes = new[] { Aide("aide.valider", ecrire), piratage.Textes["aide.completer"], Aide("aide.arreter", fermer) };
-            else if (ouvert == ecranTelephone)
-                lignes = new[] { Aide("aide.ecrire", ecrire), Aide("aide.pivoter", pivoter), Aide("aide.ranger", fermer), aideMoka, pauseOuReprendre };
+            if (ouvert == ecranTelephone)
+                lignes = new[] { Aide("aide.pivoter", pivoter), Aide("aide.ranger", fermer), aideMoka, pauseOuReprendre };
             else if (ouvert != null)
-                lignes = new[] { Aide("aide.ecrire", ecrire), Aide("aide.ranger", fermer), aideMoka, pauseOuReprendre };
+                lignes = new[] { Aide("aide.ranger", fermer), aideMoka, pauseOuReprendre };
             else if (elias.EstAssis)
                 lignes = new[] { aideMoka, pauseOuReprendre };
             else
@@ -227,6 +218,11 @@ namespace Belhorizon
                 };
             aide.text = string.Join("  ·  ", lignes.Where(l => l != null));
         }
+
+        /// <summary>La touche pour valider vient d'être appuyée.</summary>
+        public bool Valide => ecrire.action.WasPressedThisFrame();
+        /// <summary>Texte où {0} devient la touche pour valider.</summary>
+        public string AideValider(string cle) => Aide(cle, ecrire);
 
         string Aide(string cle, InputActionReference action) => piratage.Textes.Avec(cle, NomTouche(action.action));
 

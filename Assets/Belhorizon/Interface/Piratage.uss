@@ -1,5 +1,5 @@
 /* Couleurs de CLAUDE.md : nuit #07112a, plan #0b1a3e, fiche #11244f, texte #eef3ff, vert #5fe39a, orange #ff9a45, rouge #ff6f61, gris #7484a8 */
-.ecran, .pause, .aide, .voix, .annonce, .alerte, .voile, .moka { -unity-font-definition: url("Police.asset"); }
+.ecran, .pause, .aide, .objectif, .pensee, .mot, .voix, .annonce, .alerte, .voile, .moka { -unity-font-definition: url("Police.asset"); }
 .ecran { flex-grow: 1; background-color: #07112a; color: #eef3ff; font-size: 15px; }
 .ligne { flex-direction: row; align-items: center; }
 .entre { justify-content: space-between; }
@@ -27,13 +27,8 @@ Label { margin: 0; padding: 0; }
 .bouton-non { background-color: #2a3c69; }
 .bouton-non Label { color: #93a5cf; }
 .progres { position: absolute; left: 0; top: 0; bottom: 0; background-color: rgba(255, 255, 255, 0.33); }
-.saisie { background-color: #081531; border-radius: 10px; padding: 0 10px; height: 42px; }
-.saisie > Label { color: #5fe39a; margin-right: 8px; }
-.saisie TextField { flex-grow: 1; margin: 0; }
-.saisie .unity-base-text-field__input { background-color: rgba(0, 0, 0, 0); border-width: 0; color: #eef3ff; --unity-cursor-color: #ff9a45; }
-.saisie-active { border-width: 2px; border-color: #ff9a45; }
-.suggestions { flex-direction: row; flex-wrap: wrap; overflow: hidden; height: 34px; }
-.suggestions Label { height: 34px; background-color: #1b3268; color: #d5e2ff; border-radius: 8px; padding: 0 11px; margin-right: 6px; font-size: 14px; -unity-text-align: middle-center; flex-shrink: 0; }
+.suggestions { flex-direction: row; flex-wrap: wrap; overflow: hidden; height: 80px; }
+.suggestions Label { height: 34px; background-color: #1b3268; color: #d5e2ff; border-radius: 8px; padding: 0 11px; margin-right: 6px; margin-bottom: 6px; font-size: 14px; -unity-text-align: middle-center; flex-shrink: 0; }
 .ok { color: #5fe39a; }
 .erreur { color: #ff6f61; }
 .aide { position: absolute; left: 16px; bottom: 8px; padding: 3px 10px; border-radius: 6px; font-size: 14px; color: #c3d1f0; background-color: rgba(7, 17, 42, 0.7); }
@@ -55,6 +50,18 @@ Label { margin: 0; padding: 0; }
 .voix-nom { margin-right: 12px; padding: 2px 9px; border-radius: 3px; font-size: 16px; -unity-font-style: bold; color: #3a1500; background-color: #ff8a3c; }
 .voile { display: none; position: absolute; left: 0; right: 0; top: 0; bottom: 0; align-items: center; justify-content: center; color: #eef3ff; background-color: #050a18; }
 .echec-titre { font-size: 46px; -unity-font-style: bold; color: #ff6f61; margin-bottom: 14px; }
+.dehors .echec-titre { color: #eef3ff; }
+.mot-fond { position: absolute; left: 0; right: 0; top: 15%; align-items: center; }
+.mot { display: none; width: 600px; padding: 54px 48px 46px 48px; rotate: -1.5deg; border-radius: 3px; background-color: #f2dc82; }
+.mot Label { white-space: normal; font-size: 32px; color: #2b2a3a; -unity-text-align: middle-center; }
+.mot-scotch { position: absolute; left: 235px; top: -14px; width: 130px; height: 32px; background-color: rgba(255, 255, 255, 0.5); }
+.mot-altea { background-color: #eef2f6; border-top-width: 26px; border-top-color: #34466b; rotate: 0deg; }
+.mot-altea .mot-scotch, .mot-blanc .mot-scotch { display: none; }
+.mot-blanc { background-color: #f1ead8; rotate: 0.8deg; }
+.objectif { display: none; position: absolute; left: 16px; top: 14px; flex-direction: row; align-items: center; padding: 6px 16px 6px 8px; border-radius: 8px; font-size: 18px; color: #eef3ff; background-color: rgba(7, 17, 42, 0.85); border-left-width: 4px; border-left-color: #ff9a45; }
+.objectif-icone { margin-right: 9px; font-size: 22px; -unity-font-style: bold; color: #ff9a45; }
+.pensee-fond { position: absolute; left: 0; right: 0; bottom: 126px; align-items: center; }
+.pensee { display: none; font-size: 24px; -unity-font-style: italic; color: #eef3ff; padding: 6px 18px; border-radius: 8px; background-color: rgba(7, 17, 42, 0.6); }
 .echec-info { font-size: 20px; -unity-text-align: middle-center; }
 .moka { flex-grow: 1; justify-content: flex-end; overflow: hidden; -unity-overflow-clip-box: content-box; padding: 12px 18px 13px 18px; background-color: #1a0903; color: #ff8a3c; font-size: 20px; }
 .moka Label { height: 25px; flex-shrink: 0; }
@@ -72,6 +79,8 @@ Label { margin: 0; padding: 0; }
 .ordi .etages { margin-right: 14px; }
 .tel .plan { height: 337px; }
 .tel .fiche { flex-grow: 1; padding: 12px 16px; justify-content: space-between; }
+/* Le pouce d'Elias cache le coin droit. */
+.tel .suggestions { margin-right: 52px; }
 .tel .reponse { font-size: 14px; height: 20px; }
 
 .ordi { padding: 8px; }
@@ -86,9 +95,8 @@ Label { margin: 0; padding: 0; }
 .document Label { white-space: normal; font-size: 18px; }
 .document .doux { font-size: 14px; margin-bottom: 10px; }
 .session { flex-grow: 1; flex-basis: 0; background-color: #081531; border-radius: 8px; padding: 8px 12px; justify-content: space-between; }
-.session .saisie { background-color: #0f2350; }
 .journal { flex-grow: 1; flex-basis: 0; overflow: hidden; justify-content: flex-end; font-size: 13px; }
-.session .suggestions { margin: 6px 0; }
+.session .suggestions { margin: 6px 0 0 0; }
 .ordi .fiche { height: 104px; border-radius: 8px; flex-direction: row; align-items: center; padding: 0 16px; }
 .ordi .fiche .bloc { width: 230px; }
 .ordi .fiche .info { flex-grow: 1; flex-basis: 0; margin: 0 16px; }

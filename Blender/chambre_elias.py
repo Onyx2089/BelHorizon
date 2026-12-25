@@ -59,4 +59,22 @@ for i in range(3): o.boite(1.92, 7.482, 1.45 + i * 0.13, 2.68, 7.487, 1.463 + i 
 # Tapis rond et sac
 o.rond(2.45, 5.35, 0.006, 0.016, 0.85, 0.85, "CouetteBleueClair", 20); o.rond(2.45, 5.35, 0.01, 0.0185, 0.74, 0.74, "CouetteBleue", 20)
 o.fini()
+
+# Quinze cartes d'anniversaire dans une boîte, sur le lit : une par an, jamais envoyées
+o = Objet("CartesElias", (0.95, 4.2, 0.5))
+o.boite(-0.17, -0.1, 0.002, 0.17, 0.1, 0.012, "ManteauBleu", 0.002)
+for a, b, c, d in ((-0.17, -0.1, 0.17, -0.093), (-0.17, 0.093, 0.17, 0.1), (-0.17, -0.1, -0.163, 0.1), (0.163, -0.1, 0.17, 0.1)): o.boite(a, b, 0.002, c, d, 0.09, "ManteauBleu", 0)
+teintes = ("Papier", "DrapBlanc", "Plaid", "Papier", "CouetteRoseClair")
+for i in range(12): x = -0.145 + i * 0.026; o.boite(x, -0.085, 0.012, x + 0.004, 0.085, 0.125 + 0.012 * (i % 3), teintes[i % 5], 0, 7, "Y")
+for i, (x, y, t) in enumerate(((0.27, 0.06, 20), (0.24, -0.09, -14), (-0.02, -0.21, 8))):
+    o.boite(x - 0.08, y - 0.055, 0.003 + i * 0.002, x + 0.08, y + 0.055, 0.006 + i * 0.002, teintes[i], 0, t)
+    o.boite(x - 0.02, y - 0.012, 0.0055 + i * 0.002, x + 0.02, y + 0.012, 0.0068 + i * 0.002, ("AfficheOrange", "CouetteBleue", "LivreRouge")[i], 0, t + 45)
+o.fini()
+# Dessin d'enfant : le quartier vu d'en haut
+o = Objet("DessinElias", (2.92, 3.71, 0.75))
+o.boite(-0.17, -0.12, 0.001, 0.17, 0.12, 0.003, "DrapBlanc", 0, 4)
+for x, y, l, h, m in ((-0.1, 0.05, 0.05, 0.05, "CouetteBleue"), (-0.02, 0.06, 0.04, 0.07, "AfficheOrange"), (0.07, 0.04, 0.06, 0.04, "CouetteBleue"), (-0.09, -0.05, 0.07, 0.04, "AfficheOrange"), (0.04, -0.06, 0.04, 0.05, "LivreVert"), (0.12, -0.04, 0.03, 0.06, "CouetteBleue")): o.boite(x - l / 2, y - h / 2, 0.003, x + l / 2, y + h / 2, 0.004, m, 0, 4)
+o.tube([(-0.15, 0, 0.004), (-0.05, 0.005, 0.004), (0.02, -0.005, 0.004), (0.15, 0.01, 0.004)], 0.0022, "FilRouge", 4)
+o.tube([(0.0, 0.1, 0.004), (0.015, 0, 0.004), (-0.01, -0.1, 0.004)], 0.0022, "FilRouge", 4)
+o.fini()
 enregistre("chambre_elias")

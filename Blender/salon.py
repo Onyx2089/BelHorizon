@@ -6,6 +6,8 @@ import math, os, random, sys
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from mathutils import Vector
 from outils import *
+from perlin import *
+from main import ecrit, plan, traits
 
 random.seed(7)
 
@@ -27,31 +29,95 @@ s.boite(5.15, 11.93, 2.14, 7.85, 12.05, 2.2, F); s.boite(5.15, 11.93, 0.9, 7.85,
 for x in (6.05, 6.95): s.boite(x - 0.022, 11.95, 0.93, x + 0.022, 12.04, 2.17, F)
 s.boite(5.08, 11.8, 0.87, 7.92, 12.02, 0.9, "BoisClair")
 s.tube([(4.85, 11.83, 2.36), (8.15, 11.83, 2.36)], 0.012, "BoisFonce")
-for x1, x2 in ((4.92, 5.3), (7.7, 8.08)):
-    plis = 9
-    haut = [(x1 + (x2 - x1) * i / plis, 11.8 + (0.05 if i % 2 else 0), 2.35) for i in range(plis + 1)]
-    bas = [(x, y, 0.93) for x, y, z in haut]
-    s.faces(haut + bas, [(i, i + 1, i + plis + 2, i + plis + 1) for i in range(plis)], "Rideau", True)
+def rideaux(o):
+    nu, nv = 28, 14; T = ("Rideau", "RideauSombre", "RideauClair")
+    for cote, ext in ((1, 4.92), (-1, 8.08)):
+        g = 3 if cote > 0 else 11
+        def largeur(z): return 0.37 + 0.025 * lisse((1.9 - z) / 0.9)
+        def P(i, j):
+            u, t = i / nu, j / nv; z = 2.345 - 1.41 * t; l = largeur(z); ph = (u * 4.5 + 0.55 * perlin(Vector((u * 3, z * 0.8, g))) * lisse(t * 3)) * 2 * math.pi
+            amp = 0.026 + 0.014 * perlin(Vector((u * 2, z * 1.3, g + 5))) - 0.008 * math.exp(-((z - 1.32) / 0.12) ** 2)
+            x = u * l + 0.012 * perlin(Vector((z * 2, u * 2, g + 2))); y = 11.828 + math.cos(ph) * amp + 0.012 * perlin(Vector((u * 4, z * 3.5, g + 8)))
+            return Vector((ext + cote * x, min(y, 11.875), z + (0.012 * perlin(Vector((u * 5, 1, g))) if j == nv else 0)))
+        # Le creux des plis est plus sombre, l'ourlet aussi.
+        def couleur(i, j, m):
+            c = (m.y - 11.828) / 0.026 + 0.7 * perlin(m * 6)
+            if j in (nv - 2, nv - 4): return "Coussin" if c < 0.3 else "CoussinSombre"
+            return "RideauSombre" if c > 0.55 or j == nv - 1 else "RideauClair" if c < -0.75 else "Rideau"
+        grille(o, P, nu, nv, couleur)
+        # Anneaux
+        for k in range(7): x = ext + cote * (0.02 + 0.36 * k / 6); boucle(o, [Vector((x, 11.83 + 0.021 * math.cos(a), 2.352 + 0.021 * math.sin(a))) for a in (2 * math.pi * q / (8) for q in range(8))], 0.0035, "BoisClair", 5)
+rideaux(s)
 # Goulotte du réseau, du coffret au plafond
 s.boite(8.8, 11.84, 0.4, 8.86, 11.892, H - 0.006, "MetalClair")
 s.fini()
 
 # ---------- Meubles ----------
-o = Objet("Tapis", (6.3, 8.2, 0))
-o.boite(-1.35, -1.05, 0.006, 1.35, 1.05, 0.014, "TapisBord", 0); o.boite(-1.24, -0.94, 0.01, 1.24, 0.94, 0.017, "TapisFond", 0)
-for y in (-0.8, 0.8): o.boite(-1.24, y - 0.02, 0.012, 1.24, y + 0.02, 0.0185, "TapisBord", 0)
-o.fini()
+def tapis(o):
+    # Cases carrées : les losanges tombent juste sur les diagonales.
+    c = 0.0925; NX, NY = 24, 18; bx, by = NX * c / 2, NY * c / 2
+    X = [-1.33, -1.27] + [-bx - 0.05] + [-bx + c * i for i in range(NX + 1)] + [bx + 0.05, 1.27, 1.33]; Y = [-1.03, -0.97] + [-by - 0.05] + [-by + c * i for i in range(NY + 1)] + [by + 0.05, 0.97, 1.03]
+    def P(x, y, z=0):
+        bord = max(abs(x) / 1.33, abs(y) / 1.03); v = Vector((x, y, 0)); w = lisse((bord - 0.55) / 0.45)
+        return Vector((x + 0.03 * perlin(v * 1.7 + Vector((0, 0, 3))) * w, y + 0.03 * perlin(v * 1.7 + Vector((0, 0, 8))) * w, 0.0145 + z + 0.013 * max(0, perlin(v * 1.9 + Vector((4, 0, 0)))) + 0.012 * w * max(0, perlin(v * 2.4 + Vector((0, 7, 1)))) + 0.0025 * perlin(v * 11)))
+    n, m = len(X), len(Y); som = [P(x, y) for x in X for y in Y]; F = []
+    def couleur(q):
+        x, y = q.x, q.y; u = perlin(Vector((x * 1.8, y * 1.8, 5))) + 0.5 * perlin(Vector((x * 6, y * 6, 2)))
+        if abs(x) > 1.27 or abs(y) > 0.97: return "TapisBord" if u < 0.3 else "TapisUse"
+        if abs(x) > bx + 0.05 or abs(y) > by + 0.05: return "TapisFond" if u < 0.25 else "TapisClair"
+        if abs(x) > bx or abs(y) > by: return "TapisCreme"
+        i, j = (x + bx) / c, abs(y / c); d = min(abs(i - k) + j for k in (4, 12, 20)); e = min(abs(i - k) + abs(j - 9) for k in (0, 8, 16, 24))
+        if d < 1: return "TapisCreme"
+        if d < 2: return "Tissu"
+        if d < 3: return "TapisBord" if u < 0.3 else "TapisUse"
+        if d < 4: return "TapisFond"
+        if d < 5: return "TapisCreme" if u < 0.35 else "TapisUse"
+        if e < 1: return "TapisBord"
+        if e < 2: return "Tissu"
+        return "TapisClair" if u > 0.2 else "TapisFond"
+    for i in range(n - 1):
+        for j in range(m - 1):
+            a, b, k, d = i * m + j, (i + 1) * m + j, (i + 1) * m + j + 1, i * m + j + 1; x, y = (X[i] + X[i + 1]) / 2, (Y[j] + Y[j + 1]) / 2; q = (x + bx) / c; cx = min((4, 12, 20), key=lambda t: abs(q - t)); dedans = abs(q - cx) + abs(y / c) < 5
+            sens = (q - cx) * y if dedans else -(q - min((0, 8, 16, 24), key=lambda t: abs(q - t))) * y
+            for t, dx, dy in (((a, b, d), -1, -1), ((b, k, d), 1, 1)) if sens > 0 else (((a, b, k), 1, -1), ((a, k, d), -1, 1)):
+                ex, ey = (X[i + 1] - X[i]) / 6 * dx, (Y[j + 1] - Y[j]) / 6 * dy; F.append((couleur(Vector((x + ex, y + ey, 0))), t))
+    maille(o, som, F)
+    # Tranche et franges
+    T = [i * m for i in range(n)] + [(n - 1) * m + j for j in range(1, m)] + [i * m + m - 1 for i in range(n - 2, -1, -1)] + [j for j in range(m - 2, 0, -1)]; N = len(T); s2 = [som[i] for i in T] + [Vector((som[i].x, som[i].y, 0.001)) for i in T]
+    maille(o, s2, [("TapisBord", (N + k, N + (k + 1) % N, (k + 1) % N, k)) for k in range(N)])
+    nb = 40
+    for s in (-1, 1):
+        for k in range(nb):
+            y = -1.0 + 2.0 * k / (nb - 1); a = P(s * 1.325, y); a.z -= 0.003; g = perlin(Vector((y * 14, s, 0))); b = Vector((a.x + s * (0.055 + 0.015 * g), a.y + 0.025 * perlin(Vector((y * 9, s, 4))), 0.005)); o.tube([a, a.lerp(b, 0.5) + Vector((0, 0.004 * g, 0.004)), b], 0.0045, "TapisCreme", 4)
+o = Objet("Tapis", (6.3, 8.2, 0)); tapis(o); o.fini()
 
-o = Objet("Canape", (5.05, 8.35, 0))
-for x in (-0.38, 0.38):
-    for y in (-0.56, 0.56): o.rond(x, y, 0, 0.1, 0.02, 0.03, "BoisFonce", 6)
-o.boite(-0.45, -0.65, 0.09, 0.43, 0.65, 0.27, "Tissu", 0.025)
-o.boite(-0.45, -0.65, 0.2, -0.2, 0.65, 0.85, "Tissu", 0.05)
-for y in (-1, 1): o.boite(-0.43, min(y * 0.65, y * 0.51), 0.2, 0.42, max(y * 0.65, y * 0.51), 0.56, "Tissu", 0.04)
-for y in (-0.51, 0.005): o.boite(-0.22, y, 0.26, 0.45, y + 0.505, 0.43, "TissuClair", 0.035)
-for y in (-0.5, 0.005): o.boite(-0.27, y, 0.42, -0.1, y + 0.495, 0.79, "TissuClair", 0.045, -8, "Y")
-o.boite(-0.12, -0.46, 0.44, 0.0, -0.12, 0.76, "Coussin", 0.04, -18, "Y")
-o.boite(-0.1, 0.495, 0.555, 0.3, 0.65, 0.572, "Plaid", 0.004); o.boite(-0.1, 0.495, 0.42, 0.3, 0.512, 0.57, "Plaid", 0.004)
+def canape(o):
+    T, C = ("Tissu", "TissuSombre", "TissuMoyen"), ("TissuClair", "TissuMoyen", "TissuVif")
+    for x in (-0.38, 0.38):
+        for y in (-0.56, 0.56): o.rond(x, y, 0, 0.1, 0.02, 0.03, "BoisFonce", 8)
+    mou(o, -0.44, -0.63, 0.09, 0.42, 0.63, 0.29, 0.03, T, 1, bosse=0.004)
+    mou(o, -0.45, -0.65, 0.2, -0.2, 0.65, 0.85, 0.075, T, 2, gonfle=(0.015, 0, 0.012), bosse=0.008, pli=0.004)
+    for y in (-1, 1): mou(o, -0.43, min(y * 0.66, y * 0.5), 0.12, 0.43, max(y * 0.66, y * 0.5), 0.565, 0.06, T, 4 + y, gonfle=(0.008, 0.008, 0.01), bosse=0.007, pli=0.004)
+    # Assises : l'une garde la marque de quelqu'un.
+    mou(o, -0.22, -0.5, 0.27, 0.455, -0.002, 0.42, 0.045, C, 7, gonfle=(0.018, 0, 0.03), bosse=0.009, pli=0.007, creux=[((0.08, -0.25, 0.45), 0.17, 0.034)], passepoil=(2, 1, "TissuSombre"))
+    mou(o, -0.22, 0.002, 0.27, 0.455, 0.5, 0.42, 0.045, C, 8, gonfle=(0.018, 0, 0.034), bosse=0.009, pli=0.007, creux=[((0.12, 0.27, 0.45), 0.13, 0.014)], passepoil=(2, 1, "TissuSombre"))
+    for y, g in ((-0.497, 9), (0.004, 10)): mou(o, -0.25, y, 0.42, -0.1, y + 0.492, 0.8, 0.055, C, g, gonfle=(0.045, 0, 0.012), bosse=0.01, pli=0.008, creux=[((-0.05, y + 0.25, 0.62), 0.12, 0.012)], tourne=-9, passepoil=(0, 1, "TissuSombre"))
+    M = Matrix.Rotation(math.radians(7), 3, "X") @ Matrix.Rotation(math.radians(-24), 3, "Y") @ Matrix(((0, 0, 1), (1, 0, 0), (0, 1, 0)))
+    oreiller(o, (0.035, -0.3, 0.605), 0.37, 0.36, 0.15, M, ("Coussin", "CoussinSombre", "CoussinClair"), 3, "CoussinSombre")
+    # Plaid jeté sur l'accoudoir
+    L = [(0.488, 0.45), (0.489, 0.52), (0.505, 0.568), (0.54, 0.586), (0.6, 0.588), (0.645, 0.575), (0.672, 0.535), (0.68, 0.46), (0.683, 0.36), (0.686, 0.21)]; nu, nv = 8, 12
+    def trace(s): s *= len(L) - 1; i = min(int(s), len(L) - 2); f = s - i; return Vector((0, L[i][0] + (L[i + 1][0] - L[i][0]) * f, L[i][1] + (L[i + 1][1] - L[i][1]) * f))
+    def nappe(i, j):
+        u, s = i / nu, j / nv; p = trace(s * (0.95 + 0.05 * perlin(Vector((u * 3, 0.4, 2))))); t = trace(min(1, s + 0.02)) - trace(max(0, s - 0.02)); n = Vector((0, t.z, -t.y)).normalized(); n = -n if n.z < 0 or (abs(n.z) < 0.3 and s > 0.5 and n.y < 0) or (s < 0.2 and n.y > 0) else n
+        libre = lisse((s - 0.55) / 0.45); p.x = -0.12 + 0.42 * u + 0.018 * perlin(Vector((s * 3, u, 7))) + (u - 0.5) * 0.05 * libre
+        return p + n * (0.006 + (0.004 + 0.022 * libre) * (0.6 + perlin(Vector((u * 5.5, s * 0.9, 5))) * 1.5))
+    def bandes(i, j, m): return "Coussin" if j in (1, 10) else "PlaidOmbre" if perlin(m * 9) < -0.12 else "Plaid"
+    grille(o, nappe, nu, nv, bandes)
+    for i in range(nu + 1):
+        p = nappe(i, nv); q = p + Vector((0.006 * perlin(p * 40), 0.004, -0.032 - 0.008 * perlin(p * 60))); o.tube([p, (p + q) / 2 + Vector((0.002, 0.002, 0)), q], 0.0028, "Plaid", 4)
+o = Objet("Canape", (5.05, 8.35, 0)); canape(o)
+for v in o.bm.verts:  # accoudoirs et plaid serrés, pour tenir dans la place du canapé
+    if abs(v.co.y) > 0.5: v.co.y = math.copysign(0.5 + (abs(v.co.y) - 0.5) * 0.7, v.co.y)
 o.fini()
 
 o = Objet("TableBasse", (6.6, 8.2, 0))
@@ -181,15 +247,29 @@ o.faces(som, [(a * N + k, a * N + (k + 1) % N, (a + 1) * N + (k + 1) % N, (a + 1
 o.rond(0, 0, 0.55, 0.57, 0.062, 0.062, "BoisFonce", 12); o.tube([(0, 0, 0.57), (0, 0, 0.6)], 0.012, "BoisFonce")
 o.fini()
 
-o = Objet("Plante", (4.5, 11.5, 0))
-o.rond(0, 0, 0, 0.27, 0.12, 0.17, "TerreCuite", 10); o.rond(0, 0, 0.25, 0.3, 0.185, 0.185, "TerreCuite", 10); o.rond(0, 0, 0.295, 0.303, 0.165, 0.165, "Terreau", 10)
-for i in range(15):
-    a = i * 2.4; ouvre = 0.07 + 0.17 * ((i * 7) % 15) / 15; h = 0.55 + 0.38 * (1 - ouvre / 0.24) + 0.1 * (i % 3) / 2
-    d = Vector((math.cos(a), math.sin(a), 0)); cote = Vector((-d.y, d.x, 0))
-    p0, p1 = d * 0.04 + Vector((0, 0, 0.29)), d * ouvre * 0.7 + Vector((0, 0, h))
-    o.tube([p0, (p0 + p1) / 2 + Vector((0, 0, 0.03)), p1], 0.007, "Feuille1", 4)
-    l = 0.095; pt = d * min(ouvre + 0.09, 0.29) + Vector((0, 0, h + 0.09)); mi = (p1 + pt) / 2 + Vector((0, 0, 0.045))
-    o.faces([p1, mi + cote * l * 0.6 - Vector((0, 0, 0.03)), pt, mi - cote * l * 0.6 - Vector((0, 0, 0.03)), mi], [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)], "Feuille2" if i % 2 else "Feuille1", True)
+def plante(o):
+    n = 14; T = ("TerreCuite", "TerreSombre", "TerreClaire")
+    pro = [(0, 0.001), (0, 0.118), (0.02, 0.126), (0.07, 0.143), (0.12, 0.157), (0.18, 0.168), (0.235, 0.174), (0.243, 0.188), (0.262, 0.194), (0.288, 0.194), (0.3, 0.187), (0.3, 0.17), (0.27, 0.164)]
+    tourne(o, pro, T, 2, 0.035, n)
+    tourne(o, [(0.012, 0.2), (0.022, 0.205), (0.022, 0.196), (0.012, 0.185), (0.006, 0.12)], T, 5, 0.02, n); o.rond(0, 0, 0.001, 0.012, 0.15, 0.2, "TerreSombre", n)
+    N = 7
+    def terre(i, j): a, r = 2 * math.pi * i / n, 0.168 * (1 - j / N); return Vector((r * math.cos(a), r * math.sin(a), 0.278 + 0.018 * (1 - (r / 0.168) ** 2) + 0.022 * perlin(Vector((r * math.cos(a) * 16, r * math.sin(a) * 16, 4)))))
+    grille(o, terre, n, N, ("Terreau", "Terreau", "TerreauClair"), 22, double=False)
+    hasard = random.Random(8)
+    seche, olive, brune = ("FeuilleSeche", "FeuilleBrune", "ManteauOcre"), ("FeuilleOlive", "ManteauOcre", "FeuilleOlive"), ("FeuilleBrune", "Paillasson", "FeuilleSeche")
+    for i in range(17):
+        a = i * 2.4 + hasard.uniform(-0.2, 0.2); k = i / 16; haut = 0.62 + 0.4 * (1 - k) + hasard.uniform(-0.04, 0.04); ouvre = 0.03 + 0.11 * k; d = Vector((math.cos(a), math.sin(a), 0))
+        p0 = d * 0.035 + Vector((0, 0, 0.28)); pl = [p0.lerp(d * ouvre + Vector((0, 0, haut)), t) + Vector((perlin(Vector((t * 2, i, 0))), perlin(Vector((t * 2, i, 9))), 0)) * 0.035 * math.sin(math.pi * t) + d * 0.02 * math.sin(math.pi * t) for t in [x / 4 for x in range(5)]]
+        o.tube(pl, 0.0055, "Paillasson" if i % 3 else "FeuilleOlive", 5)
+        feuille(o, pl[-1], d * 0.75 + Vector((0, 0, 0.75 - 0.5 * k)), hasard.uniform(0.2, 0.25), hasard.uniform(0.04, 0.052), 1.7 + 0.5 * k, olive if i % 5 in (0, 2) else brune if i % 5 == 4 else seche, i)
+        if i % 2 == 0: feuille(o, pl[len(pl) // 2 + 1], (d + Vector((-d.y, d.x, 0)) * (0.9 if i % 4 else -0.9)) + Vector((0, 0, 0.6)), 0.15, 0.032, 2.0, seche if i % 4 else olive, i + 30)
+    for a, r, s in ((3.5, 0.27, 1), (4.4, 0.33, 2.4), (5.3, 0.27, 4), (5.9, 0.35, 5.1)):
+        feuille(o, (r * math.cos(a), r * math.sin(a), 0.02), Vector((math.cos(s), math.sin(s), 0.25)), 0.13, 0.03, 0.45, brune if r > 0.3 else seche, a * 9)
+# Personne ne l'arrose plus : elle sèche, des feuilles sont tombées.
+o = Objet("Plante", (4.5, 11.5, 0)); plante(o)
+for v in o.bm.verts:  # bouts de feuilles rentrés, pour tenir dans la place de la plante
+    r = math.hypot(v.co.x, v.co.y)
+    if r > 0.24: v.co.x *= (0.24 + (r - 0.24) * 0.5) / r; v.co.y *= (0.24 + (r - 0.24) * 0.5) / r
 o.fini()
 
 # Mur d'enquête : tableau de liège et meuble bas. La face regarde vers -X.
@@ -203,13 +283,27 @@ def fiche(y, z, l, h, mat, t=0, dedans=None):
     epingle = (fx - 0.012, y, z + h * 0.43)
     o.boite(fx - 0.016, y - 0.008, epingle[2] - 0.008, fx - 0.002, y + 0.008, epingle[2] + 0.008, "FilRouge", 0.002)
     return epingle
-fiche(0.05, 1.42, 0.72, 0.56, "CartePlan", 1)
-for i in range(4): o.boite(fx - 0.005, -0.24 + i * 0.17, 1.2, fx - 0.002, -0.23 + i * 0.17, 1.62, "Papier", 0); 
-for i in range(3): o.boite(fx - 0.005, -0.25, 1.27 + i * 0.13, fx - 0.002, 0.35, 1.28 + i * 0.13, "Papier", 0)
+# Plan du quartier : un bloc de couleur par endroit, avec son nom. Les rues sont le blanc du papier.
+fiche(0.03, 1.47, 0.9, 0.74, "Papier", 1)
+carte = plan((fx - 0.004, 0.03, 1.455), "-X", 1)
+def bloc(points, mat, devant=0): o.faces([carte(*p) - Vector((devant, 0, 0)) for p in points], [tuple(range(len(points)))], mat)
+def nom(mots, u, v, haut=0.024, mat="Encre"): p = carte(u, v); o.texte(mots, p.x - 0.003, p.y, p.z, haut, mat, "-X", 1)
+bloc([(-0.42, 0.06), (-0.17, 0.09), (-0.17, 0.29), (-0.42, 0.29)], "CarreauBleu"); bloc([(-0.14, 0.09), (0.13, 0.07), (0.13, 0.29), (-0.14, 0.29)], "Poire"); bloc([(0.16, 0.07), (0.42, 0.04), (0.42, 0.29), (0.16, 0.29)], "CartePlan")
+bloc([(-0.42, -0.32), (-0.2, -0.32), (-0.17, 0.06), (-0.42, 0.03)], "AfficheOrange"); bloc([(-0.17, -0.32), (0.1, -0.32), (0.13, 0.04), (-0.14, 0.06)], "CouetteRoseClair"); bloc([(0.13, -0.32), (0.42, -0.32), (0.42, 0.01), (0.16, 0.04)], "CarreauVert")
+for mots, u, v in (("TOUR ALTÉA", -0.295, 0.255), ("LA PLACE", -0.005, 0.255), ("PASSERELLE", 0.29, 0.255), ("CHEZ NOUS", -0.305, -0.29), ("GALERIE", -0.035, -0.29), ("PARKING", 0.275, -0.29)): nom(mots, u, v, 0.022)
+# Petite maison : l'immeuble
+bloc([(-0.34, -0.2), (-0.26, -0.2), (-0.26, -0.1), (-0.34, -0.1)], "Papier", 0.003); bloc([(-0.36, -0.1), (-0.24, -0.1), (-0.3, -0.04)], "LivreRouge", 0.003)
+# Fermés par Altéa : hachurés et barrés au feutre rouge
+rouge = lambda u, v: carte(u, v) + Vector((-0.005, 0, 0))
+for u, v in ((-0.005, 0.158), (0.29, 0.146), (0.275, -0.13)):
+    traits(o, [[(u - 0.09, v - 0.06), (u, v + 0.003), (u + 0.092, v + 0.062)], [(u - 0.088, v + 0.06), (u + 0.004, v - 0.004), (u + 0.09, v - 0.062)]], rouge, 0.013, "FilRouge")
+    traits(o, [[(u + 0.118 * math.cos(t * 0.42 + 0.3) * (1 + t * 0.004), v + 0.072 * math.sin(t * 0.42 + 0.3) * (1 + t * 0.004)) for t in range(17)]], rouge, 0.006, "FilRouge")
 e = [fiche(-0.92, 1.72, 0.2, 0.25, "Papier", 5, "PhotoBleue"), fiche(-0.6, 1.5, 0.2, 0.25, "Papier", -4, "PhotoGrise"), fiche(-0.93, 1.12, 0.17, 0.17, "NoteJaune", -6),
      fiche(0.62, 1.74, 0.2, 0.25, "Papier", -3, "PhotoGrise"), fiche(0.96, 1.58, 0.2, 0.25, "Papier", 6, "PhotoBleue"), fiche(0.68, 1.2, 0.17, 0.17, "NoteJaune", 4),
-     fiche(1.0, 1.05, 0.24, 0.32, "Papier", -3), fiche(-0.55, 1.02, 0.24, 0.3, "Papier", 3), fiche(0.02, 0.96, 0.17, 0.17, "NoteJaune", -3)]
-c = [(fx - 0.012, -0.12, 1.5), (fx - 0.012, 0.2, 1.38)]
+     fiche(1.0, 1.05, 0.24, 0.32, "Papier", -3), fiche(-0.55, 1.02, 0.24, 0.3, "Papier", 3), fiche(0.02, 0.96, 0.3, 0.17, "NoteJaune", -3)]
+note = plan((fx - 0.0042, 0.02, 0.96), "-X", 3)
+ecrit(o, "Ce n'est pas", lambda u, v: note(u, v + 0.028), 0.021, 0.0036, "Encre", 2); ecrit(o, "une panne.", lambda u, v: note(u + 0.01, v - 0.032), 0.021, 0.0036, "Encre", 5)
+c = [(fx - 0.012, 0.03, 1.62), (fx - 0.012, 0.06, 1.36)]
 for a, b in ((e[0], e[1]), (e[1], c[0]), (e[2], c[0]), (c[0], c[1]), (c[1], e[3]), (e[3], e[4]), (c[1], e[5]), (e[8], c[1])): o.tube([a, b], 0.0032, "FilRouge", 4)
 for y, z, l in ((1.0, 1.05, 0.24), (-0.55, 1.02, 0.24)):
     for i in range(5): o.boite(fx - 0.0045, y - l * 0.38, z + 0.06 - i * 0.035, fx - 0.002, y + l * (0.38 if i < 4 else 0.05), z + 0.066 - i * 0.035, "Encre", 0)
@@ -221,22 +315,14 @@ for debut, nb in ((-1.16, 9), (-0.37, 6), (0.42, 8)):
         l = random.uniform(0.045, 0.075); o.boite(-0.07 + random.uniform(0, 0.02), y, 0.04, 0.08, y + l, random.uniform(0.33, 0.46), random.choice(["LivreBleu", "LivreVert", "LivreRouge", "Papier", "Plaid", "MokaOmbre"]), 0.004); y += l + 0.003
 o.fini()
 
-# Câble orange de Moka, jusqu'à la penderie.
-brut = [(6.62, 11.42, 0.87), (6.76, 11.42, 0.85), (6.8, 11.3, 0.765), (6.78, 10.95, 0.765), (6.76, 10.87, 0.74), (6.74, 10.86, 0.3), (6.7, 10.82, 0.03), (6.5, 10.35, 0.02), (6.8, 10.25, 0.02),
-        (7.6, 10.27, 0.02), (8.35, 10.25, 0.02), (8.47, 10.12, 0.02), (8.43, 9, 0.02), (8.46, 7.6, 0.02), (8.44, 6.4, 0.02), (8.42, 5.85, 0.02), (8.25, 5.75, 0.02), (7.55, 5.76, 0.02), (7.42, 5.65, 0.02),
-        (7.4, 5.2, 0.02), (7.5, 5.02, 0.02), (8.15, 4.94, 0.02), (8.3, 4.8, 0.02), (8.3, 4.2, 0.02), (8.3, 3.6, 0.02)]
-brut = [Vector(p) for p in brut]
-doux = []
-for i in range(len(brut) - 1):  # courbe passant par tous les points
-    p0, p1, p2, p3 = brut[max(i - 1, 0)], brut[i], brut[i + 1], brut[min(i + 2, len(brut) - 1)]
-    k = (p2 - p1).length * 0.5
-    t1 = (p2 - p0).normalized() * k * 1.2; t2 = (p3 - p1).normalized() * k * 1.2
-    for j in range(5):
-        t = j / 5
-        doux.append(p1 * (2 * t**3 - 3 * t**2 + 1) + t1 * (t**3 - 2 * t**2 + t) + p2 * (-2 * t**3 + 3 * t**2) + t2 * (t**3 - t**2))
-doux.append(brut[-1])
-for p in doux: p.z = max(p.z, 0.02)
-o = Objet("Cable"); o.tube(doux, 0.013, "CableOrange", 6); o.fini()
+# Câble orange de Moka, jusqu'à la penderie. Le mou fait une boucle devant le bureau.
+def libre(p): return lisse((p.y - 4.0) / 0.5) * lisse((10.9 - p.y) / 0.3) * (0.35 if p.y > 10.15 and p.x > 7.6 else 1) * (0.5 if 5 < p.y < 5.9 else 1)
+o = Objet("Cable")
+cable(o, [(6.62, 11.42, 0.87), (6.76, 11.42, 0.85), (6.8, 11.3, 0.765), (6.78, 10.95, 0.765), (6.76, 10.87, 0.74), (6.74, 10.86, 0.3), (6.7, 10.82, 0.03), (6.5, 10.35, 0.02), (6.8, 10.25, 0.02), (7.55, 10.27, 0.02),
+    (7.95, 10.24, 0.02), (8.12, 10.34, 0.02), (8.13, 10.53, 0.02), (7.96, 10.62, 0.02), (7.79, 10.53, 0.02), (7.78, 10.36, 0.026), (7.94, 10.25, 0.05), (8.16, 10.2, 0.02), (8.36, 10.22, 0.02),
+    (8.47, 10.1, 0.02), (8.43, 9, 0.02), (8.46, 7.6, 0.02), (8.44, 6.4, 0.02), (8.42, 5.85, 0.02), (8.25, 5.75, 0.02), (7.55, 5.76, 0.02), (7.42, 5.65, 0.02), (7.4, 5.2, 0.02), (7.5, 5.02, 0.02), (8.15, 4.94, 0.02),
+    (8.3, 4.8, 0.02), (8.3, 4.2, 0.02), (8.3, 3.6, 0.02)], libre, (0.47, 0.62, 0.75))
+o.fini()
 
 # La ville par la fenêtre : lumières chaudes chez les habitants, blanc froid chez Altéa.
 o = Objet("Ville")

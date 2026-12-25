@@ -18,7 +18,7 @@ namespace Belhorizon
                 point.localPosition = place;
                 return Appareil(point, id, reseau, icone, x, z);
             }
-            void Sonne(Appareil appareil, float duree)
+            AudioSource Son(Appareil appareil)
             {
                 var source = appareil.gameObject.AddComponent<AudioSource>();
                 source.playOnAwake = false;
@@ -27,15 +27,28 @@ namespace Belhorizon
                 source.volume = 0.4f;
                 source.minDistance = 1.5f;
                 source.maxDistance = 14;
-                Regler(appareil.gameObject.AddComponent<Sonnerie>(), ("duree", duree));
+                return source;
+            }
+            void Sonne(Appareil appareil, float duree, Sonnerie.Timbre timbre = Sonnerie.Timbre.Bips)
+            {
+                Son(appareil);
+                Regler(appareil.gameObject.AddComponent<Sonnerie>(), ("duree", duree), ("timbre", (int)timbre));
+            }
+            var four = racine.Find("Four et hotte");
+            void Ventile(Appareil appareil, string pales, Vector3 axe, float vitesse, float volume, int moteur, Lampes lumiere)
+            {
+                Son(appareil);
+                Regler(appareil.gameObject.AddComponent<Ventilateur>(), ("axe", axe), ("vitesse", vitesse), ("volume", volume), ("moteur", moteur));
+                if (pales != null) Regler(appareil.GetComponent<Ventilateur>(), ("pales", four.Find(pales)));
+                if (lumiere != null) Regler(appareil.GetComponent<Ventilateur>(), ("lumiere", lumiere));
             }
             void Eclaire(Appareil appareil, string zone, Lampes lampes) => Regler(appareil.gameObject.AddComponent<Eclairage>(), ("zone", zone), ("lampes", lampes));
-            Lampes Allumees(string nom, Transform parent, Light[] lumieres, Renderer[] lueurs)
+            Lampes Allumees(string nom, Transform parent, Light[] lumieres, Renderer[] lueurs, bool auDepart = true)
             {
                 if (lumieres.Length == 0 || lueurs.Length == 0) throw new System.ArgumentException(nom + " : lumière introuvable");
                 var groupe = new GameObject(nom).AddComponent<Lampes>();
                 groupe.transform.SetParent(parent, false);
-                Regler(groupe, ("lumieres", lumieres.Cast<Object>().ToArray()), ("lueurs", lueurs.Cast<Object>().ToArray()), ("allumeAuDepart", 1), ("duree", 0.4f));
+                Regler(groupe, ("lumieres", lumieres.Cast<Object>().ToArray()), ("lueurs", lueurs.Cast<Object>().ToArray()), ("allumeAuDepart", auDepart ? 1 : 0), ("duree", 0.4f));
                 return groupe;
             }
             Renderer[] Brillants(Transform parent) => parent.GetComponentsInChildren<MeshRenderer>().Where(r => r.sharedMaterials.Any(m => m.IsKeywordEnabled("_EMISSION"))).ToArray();
@@ -50,14 +63,17 @@ namespace Belhorizon
             var palier = racine.Find("Palier, objets");
             Eclaire(Poser(racine, "LAM-07", Reseau.Public, Icone.Lumiere, new(5, 2.4f, 1.55f), 5.1f, 1.95f), "palier",
                 Allumees("Lampes du palier", palier, palier.GetComponentsInChildren<Light>(), Brillants(palier)));
-            Sonne(Poser(racine, "FOU-01", Reseau.Public, Icone.Four, new(2.54f, 0.45f, 11.28f), 1.4f, 11.1f), 2);
-            Sonne(Poser(racine, "HOT-01", Reseau.Public, Icone.Hotte, new(2.52f, 1.7f, 11.7f), 3.05f, 11.1f), 2);
+            Ventile(Poser(racine, "FOU-01", Reseau.Public, Icone.Four, new(2.54f, 0.45f, 11.28f), 1.4f, 11.1f), "FourVentilateur", Vector3.forward, 5, 0, 120,
+                Allumees("Lumière du four allumée", four, four.GetComponentsInChildren<Light>(), Brillants(four), false));
+            Ventile(Poser(racine, "HOT-01", Reseau.Public, Icone.Hotte, new(2.52f, 1.7f, 11.7f), 3.05f, 11.1f), null, Vector3.up, 0, 0.12f, 90, null);
+            Regler(Trouver("HOT-01").GetComponent<Ventilateur>(), ("ecoute", Entendre(Trouver("HOT-01"), racine, elias, ToutAppartement)));
 
             // ---------- Rez-de-chaussée, public ----------
+            Appareil Trouver(string id) => racine.GetComponentsInChildren<Appareil>().Single(a => a.Id == id);
             Lampes Groupe(string nom, string modele, params string[] lampes) => Allumees(nom, rez,
                 rez.Find("Lumières").GetComponentsInChildren<Light>().Where(l => lampes.Any(n => l.name.StartsWith(n))).ToArray(), Brillants(objets.Find(modele)));
             Sonne(Poser(rez, "INT-02", Reseau.Public, Icone.Interphone, new(0.35f, 0.8f, 4.5f), 2.75f, 3.85f), 4);
-            Sonne(Poser(rez, "ASC-01", Reseau.Public, Icone.Ascenseur, new(8.7f, 1.3f, 5.8f), 8.3f, 6.1f), 3);
+            Sonne(Poser(rez, "ASC-01", Reseau.Public, Icone.Ascenseur, new(8.7f, 1.3f, 5.8f), 8.3f, 6.1f), 3, Sonnerie.Timbre.Carillon);
             Eclaire(Poser(rez, "LAM-11", Reseau.Public, Icone.Lumiere, new(7.6f, 2.6f, 3.6f), 7, 3.6f), "couloir",
                 Groupe("Lampes du couloir", "RezLampeCouloir", "Hublot de la sortie", "Hublot du couloir", "Hublot du local", "Hublot de l'ascenseur"));
             Eclaire(Poser(rez, "LAM-12", Reseau.Public, Icone.Lumiere, new(11.5f, 2.6f, 6.3f), 12.3f, 6), "velos", Groupe("Lampes des vélos", "RezLampeVelos", "Hublot des vélos"));
@@ -105,6 +121,41 @@ namespace Belhorizon
             plan.echelle = new Vector2(2.4f, 1);
             plan.nord = new Vector2(16, 8.2f);
             return plan;
+        }
+
+        // Un son qu'on n'entend que depuis ces pièces de l'appartement.
+        static Ecoute Entendre(Component objet, Transform racine, GameObject elias, params Rect[] pieces)
+        {
+            var ecoute = objet.gameObject.AddComponent<Ecoute>();
+            var zones = pieces.Select(p =>
+            {
+                var zone = new GameObject("Écoute, " + objet.name).AddComponent<ZoneEcoute>();
+                zone.transform.SetParent(racine, false);
+                zone.transform.localPosition = new Vector3(p.center.x, 0, p.center.y);
+                zone.transform.localScale = new Vector3(p.width, 1, p.height);
+                Regler(zone, ("hauteur", 2.6f));
+                return (Object)zone;
+            }).ToArray();
+            Regler(ecoute, ("elias", elias.transform), ("pieces", zones));
+            return ecoute;
+        }
+
+        static readonly Rect ToutAppartement = Rect.MinMaxRect(0, 3, 13, 12);
+
+        // Le mot collé sur l'ascenseur, et la porte de sortie.
+        static void MotEtSortie(GameObject elias, Piratage piratage, Interfaces interfaces, UnityEngine.UIElements.UIDocument affichage)
+        {
+            var rez = GameObject.Find("Rez-de-chaussée").transform;
+            var mot = new GameObject("Mot de l'ascenseur").AddComponent<MotAffiche>();
+            mot.transform.SetParent(rez, false);
+            mot.transform.localPosition = new Vector3(8.6f, 1.51f, 6.04f);
+            Regler(mot, ("piratage", piratage), ("texte", "mot.ascenseur"), ("affichage", affichage), ("interfaces", interfaces), ("distance", 1.7f), ("angle", 25f));
+
+            var sortie = new GameObject("Sortie, dehors").AddComponent<SortieDuNiveau>();
+            sortie.transform.SetParent(rez, false);
+            sortie.transform.localPosition = new Vector3(-1.65f, 0, 3.6f);
+            sortie.transform.localScale = new Vector3(2.7f, 1, 4.4f);
+            Regler(sortie, ("elias", elias.transform), ("interfaces", interfaces), ("piratage", piratage), ("affichage", affichage));
         }
     }
 }

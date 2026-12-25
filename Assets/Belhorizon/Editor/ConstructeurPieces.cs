@@ -18,12 +18,21 @@ namespace Belhorizon
             ("PhotoAnniversaire", 2.2f, 0.75f, 9, new string[0]),
         };
 
+        // À part de la cuisine : Moka ne les allume pas avec les lampes.
+        static readonly (string modele, float x, float y, float z, string[] cubes)[] ObjetsFour =
+        {
+            ("FourVentilateur", 2.54f, 0.42f, 11.727f, new string[0]),
+            ("FourLampe", 2.54f, 0.6f, 11.565f, new string[0]),
+        };
+
         static readonly (string modele, float x, float y, float z, string[] cubes)[] ObjetsElias =
         {
             ("ChambreElias", 0, 0, 0, new string[0]),
             ("EliasObjets", 0, 0, 0, new string[0]),
             ("ArmoireElias", 0.775f, 0, 7.05f, new[] { "Armoire d'Elias" }),
             ("LitElias", 0.775f, 0, 4.225f, new[] { "Lit d'Elias", "Oreiller d'Elias" }),
+            ("CartesElias", 0.95f, 0.5f, 4.2f, new string[0]),
+            ("DessinElias", 2.92f, 0.75f, 3.71f, new string[0]),
             ("BureauElias", 3.125f, 0, 3.525f, new[] { "Bureau d'Elias" }),
         };
 
@@ -72,6 +81,10 @@ namespace Belhorizon
             var piece = Piece("Cuisine, objets", racine, meubles, ObjetsCuisine, couleurs);
             Ampoule("Lumière de la suspension", piece, new Vector3(2.2f, 1.7f, 9.1f), chaud, 2.2f, 6, LightShadows.Soft);
             Ampoule("Rebond de la suspension", piece, new Vector3(1.9f, 1.9f, 10.3f), rebond, 0.6f, 3.2f, LightShadows.None);
+
+            piece = Piece("Four et hotte", racine, meubles, ObjetsFour, couleurs);
+            Ampoule("Lumière du four", piece, new Vector3(2.54f, 0.52f, 11.45f), new Color32(0xff, 0xa0, 0x50, 255), 0.5f, 1.3f, LightShadows.Soft);
+            foreach (var morceau in piece.Find("FourVentilateur").GetComponentsInChildren<Transform>()) morceau.gameObject.isStatic = false;
 
             piece = Piece("Chambre d'Elias, objets", racine, meubles, ObjetsElias, couleurs);
             // La même ville, tournée, derrière la fenêtre de gauche.

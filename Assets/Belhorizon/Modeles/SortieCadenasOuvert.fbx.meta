@@ -57,6 +57,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: CableSombre
+    second: {fileID: 2100000, guid: 1c82e553b753f934d947c1a97f17f451, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: CadreFenetre
     second: {fileID: 2100000, guid: 2b233299d927825459b700192332418c, type: 2}
   - first:
@@ -112,6 +117,16 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: CoussinClair
+    second: {fileID: 2100000, guid: 99d58a7e8212966439278da58090692a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: CoussinSombre
+    second: {fileID: 2100000, guid: efcfcf0bba6abb342a067e932d68ff29, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Cuir
     second: {fileID: 2100000, guid: 16120d606fe739b4896eafc5bdb62285, type: 2}
   - first:
@@ -164,6 +179,21 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: Feuille2
     second: {fileID: 2100000, guid: 3d24d69a44b65e94ab713dda5f1449e9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: FeuilleBrune
+    second: {fileID: 2100000, guid: 75190cd3ce5fbb04c9492034b3ad56c2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: FeuilleOlive
+    second: {fileID: 2100000, guid: 52bac77bf6972bf488a3f082fc63dcaa, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: FeuilleSeche
+    second: {fileID: 2100000, guid: 4c03cfbfa77bb64498ff397d6fc91fa5, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -367,6 +397,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: PlaidOmbre
+    second: {fileID: 2100000, guid: 46bbf46189a70534996e09ca08b79335, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: PlastiqueNoir
     second: {fileID: 2100000, guid: 598668566096c9a4fbbfb7f35f24dca6, type: 2}
   - first:
@@ -377,8 +412,33 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: PoireClaire
+    second: {fileID: 2100000, guid: 3eb147e2cb9586541b839f8b793a301c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PoireSombre
+    second: {fileID: 2100000, guid: afc34179bd21ff040940dc949045f6df, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Pomme
     second: {fileID: 2100000, guid: e1cf37413bf286a4194564fce199a39c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PommeClaire
+    second: {fileID: 2100000, guid: d30a7c7c1a72b0648a893f678443cfbe, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PommeJaune
+    second: {fileID: 2100000, guid: f54bb31a717105547b0c7eb0d734d298, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PommeSombre
+    second: {fileID: 2100000, guid: b0b12dd7bb0a1a943818587c7168669e, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -402,8 +462,28 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: RideauClair
+    second: {fileID: 2100000, guid: 9001850925d2f154faac2f11661696e8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: RideauRose
     second: {fileID: 2100000, guid: 45c96134f4f90aa46a12c8b15114ece0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: RideauSombre
+    second: {fileID: 2100000, guid: e83dcbee163d12d41b273300b2447107, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ruban
+    second: {fileID: 2100000, guid: a6ed980ac97624d41a4e13b818cc7399, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: RubanClair
+    second: {fileID: 2100000, guid: 9ba651923eed5f842869d775e3f1e95d, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -427,8 +507,28 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: TapisClair
+    second: {fileID: 2100000, guid: 86edbcb78cdeda54eabc198f7b2afd9a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: TapisCreme
+    second: {fileID: 2100000, guid: 1edb98482c699f64cadbf3a8109dad54, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: TapisFond
     second: {fileID: 2100000, guid: 19a8d68f4e42fab42b27d5e2547228ba, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: TapisUse
+    second: {fileID: 2100000, guid: 5cd0829385597f845badcefff572a73d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: TerreClaire
+    second: {fileID: 2100000, guid: 360d2f1beaefeff418815eb219d8ae9d, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -437,8 +537,18 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: TerreSombre
+    second: {fileID: 2100000, guid: 62959df54842c8a4783a6baa095f9dc7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Terreau
     second: {fileID: 2100000, guid: 03dc8a8320b5bf14cb0e1a8e07c951a0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: TerreauClair
+    second: {fileID: 2100000, guid: 4939f902b95b53a44a7e0527de9cdcf7, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -449,6 +559,21 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: TissuClair
     second: {fileID: 2100000, guid: c6ffc3c99dedc394487cb034075b6d43, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: TissuMoyen
+    second: {fileID: 2100000, guid: 4766abc411f70c84b815829d648482b5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: TissuSombre
+    second: {fileID: 2100000, guid: 088ce8ea53dd5cf4ca9489ab148aeca2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: TissuVif
+    second: {fileID: 2100000, guid: 2211c6011c121cb4f838c136f7f29cb5, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -581,7 +706,7 @@ ModelImporter:
   importBlendShapeDeformPercent: 1
   remapMaterialsIfMaterialImportModeIsNone: 0
   additionalBone: 0
-  userData: couleurs BetonClair,BetonJoint,Plafond,Parquet1,Parquet2,Parquet3,BoisClair,BoisFonce,CadreFenetre,Rideau,TapisFond,TapisBord,Tissu,TissuClair,Coussin,Plaid,MokaCreme,MokaOmbre,MokaCadre,MokaEcran,Papier,Encre,NoteJaune,PhotoBleue,PhotoGrise,CartePlan,Liege,FilRouge,MetalClair,MetalFonce,PlastiqueNoir,VoyantRouge,VoyantVert,CableOrange,TerreCuite,Terreau,Feuille1,Feuille2,LampePapier,RadioCadran,LivreBleu,LivreVert,LivreRouge,Immeuble1,Immeuble2,FenetreHabitant,FenetreAltea,ManteauOcre,ManteauBleu,ManteauVert,ManteauGris,Paillasson,PorteEntree,CarreauClair,CarreauBleu,CarreauVert,JointClair,MeubleCuisine,Email,Cuivre,Pomme,Poire,DrapBlanc,CouetteBleue,CouetteBleueClair,CouetteRose,CouetteRoseClair,RideauBleu,RideauRose,AfficheOrange,Miroir,Serviette,BetonSombre,BetonSombreJoint,PeintureBleue,Marche,NezMarche,EcranBleu,LampeFroide,Peau,Barbe,Veste,VesteOmbre,VesteOrange,Maillot,Foulard,Cuir,CuirFonce,Boucle,Pantalon,Cheveux,Sourcil,Oeil,Semelle
+  userData: couleurs BetonClair,BetonJoint,Plafond,Parquet1,Parquet2,Parquet3,BoisClair,BoisFonce,CadreFenetre,Rideau,TapisFond,TapisBord,Tissu,TissuClair,Coussin,Plaid,TissuSombre,TissuMoyen,TissuVif,CoussinSombre,CoussinClair,PlaidOmbre,RideauSombre,RideauClair,FeuilleOlive,FeuilleSeche,FeuilleBrune,TerreClaire,TerreSombre,TerreauClair,TapisClair,TapisUse,TapisCreme,MokaCreme,MokaOmbre,MokaCadre,MokaEcran,Papier,Encre,NoteJaune,PhotoBleue,PhotoGrise,CartePlan,Liege,FilRouge,MetalClair,MetalFonce,PlastiqueNoir,VoyantRouge,VoyantVert,CableOrange,CableSombre,Ruban,RubanClair,TerreCuite,Terreau,Feuille1,Feuille2,LampePapier,RadioCadran,LivreBleu,LivreVert,LivreRouge,Immeuble1,Immeuble2,FenetreHabitant,FenetreAltea,ManteauOcre,ManteauBleu,ManteauVert,ManteauGris,Paillasson,PorteEntree,CarreauClair,CarreauBleu,CarreauVert,JointClair,MeubleCuisine,Email,Cuivre,Pomme,PommeSombre,PommeClaire,PommeJaune,Poire,PoireClaire,PoireSombre,DrapBlanc,CouetteBleue,CouetteBleueClair,CouetteRose,CouetteRoseClair,RideauBleu,RideauRose,AfficheOrange,Miroir,Serviette,BetonSombre,BetonSombreJoint,PeintureBleue,Marche,NezMarche,EcranBleu,LampeFroide,Peau,Barbe,Veste,VesteOmbre,VesteOrange,Maillot,Foulard,Cuir,CuirFonce,Boucle,Pantalon,Cheveux,Sourcil,Oeil,Semelle
   assetBundleName: 
   assetBundleVariant: 
   script: {fileID: 21018, guid: 0000000000000000e000000000000000, type: 0}

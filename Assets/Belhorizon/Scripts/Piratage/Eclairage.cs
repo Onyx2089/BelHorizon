@@ -27,14 +27,14 @@ namespace Belhorizon
 
         public void Eteindre()
         {
-            if (SansDuree) { lampes.Allumer(false); return; }
+            if (SansDuree) { lampes.Allumer(false, true); return; }
             fin = Time.time + duree;
             Update();
         }
 
         public void Allumer()
         {
-            if (SansDuree) { lampes.Allumer(true); return; }
+            if (SansDuree) { lampes.Allumer(true, true); return; }
             fin = 0f;
             Update();
         }

@@ -60,6 +60,8 @@ namespace Belhorizon
             Haut(radio, 1, 14);
             var (morceaux, volumes) = Musiques();
             Regler(radio.gameObject.AddComponent<Radio>(), ("morceaux", morceaux), ("volumes", volumes),
+                // Ni l'entrée ni la salle de bain, qui donne dessus.
+                ("ecoute", Entendre(radio, racine, elias, Rect.MinMaxRect(4, 5.4f, 9, 12), Rect.MinMaxRect(0, 3, 4, 12), Rect.MinMaxRect(9, 7, 13, 12))),
                 ("cadran", Groupe("Cadran de la radio", "", "Salon, objets", new[] { "Lueur de la radio" }, "Radio")));
 
             var interphone = Appareil(entree.Find("Interphone"), "INT-01", Reseau.Public, Icone.Interphone, 4.8f, 3.9f);
@@ -131,7 +133,7 @@ namespace Belhorizon
             chaise.SetParent(salon, false);
             chaise.localPosition = new Vector3(6.18f, 0, 10.5f);
             Regler(moka, ("piratage", piratage), ("elias", marche), ("chaise", chaise), ("vue", vue), ("ecran", rendu), ("affichage", document),
-                ("voyant", voyant), ("lueurEcran", lueur), ("pieces", pieces), ("appareils", appareils), ("son", son));
+                ("voyant", voyant), ("lueurEcran", lueur), ("pieces", pieces), ("appareils", appareils), ("son", son), ("ecoute", Entendre(moka, racine, elias, ToutAppartement)));
 
             // Le téléphone vibre : il ne doit pas être fixe.
             var telephone = salon.Find("Telephone");
@@ -220,6 +222,8 @@ namespace Belhorizon
             voix.GetComponent<AudioSource>().volume = 1;
             Regler(voix, ("moka", moka), ("piratage", piratage), ("affichage", pause), ("lampe", lampe.GetComponent<Eclairage>()), ("message", message), ("porte", serrure));
             Regler(interfaces, ("indice", Commande("Indice")), ("moka", voix));
+            MotEtSortie(elias, piratage, interfaces, pause);
+            Histoire(racine, meubles, piratage, interfaces, pause);
         }
 
         // Les trois morceaux, réglés pour s'entendre aussi fort les uns que les autres.

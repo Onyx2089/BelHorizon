@@ -85,6 +85,8 @@ namespace Belhorizon
         public bool AOrdinateur => ordinateur;
         /// <summary>Badge de technicien. Gardé même après un échec.</summary>
         public bool ABadge { get; private set; }
+        /// <summary>Clé de l'appartement.</summary>
+        public bool ACle { get; private set; }
         /// <summary>Armoire électrique devant laquelle se tient Elias, ou null.</summary>
         public ArmoireElectrique ArmoireProche => armoires.FirstOrDefault(a => Distance(a) <= a.DistanceBadge);
         /// <summary>De 0, plus rien, à 1.</summary>
@@ -180,6 +182,12 @@ namespace Belhorizon
             Annoncer(Textes["annonce.ordinateur"]);
         }
 
+        public void PrendreCle()
+        {
+            ACle = true;
+            Annoncer(Textes["annonce.cle"]);
+        }
+
         public void PrendreBadge()
         {
             ABadge = true;
@@ -204,6 +212,7 @@ namespace Belhorizon
             }
             if (appareil.TryGetComponent(out Fichier fichier)) return Textes.Avec(fichier.Copie ? "fichier.copie" : ParCable(appareil) ? "fichier.present" : "fichier.sansCable", fichier.Nom);
             if (appareil.TryGetComponent(out Sonnerie sonnerie) && sonnerie.Restante > 0f) return Textes["ring.sonne"];
+            if (appareil.TryGetComponent(out Ventilateur ventilateur) && ventilateur.Allume) return Textes[appareil.Id + ".marche"];
             if (appareil.TryGetComponent(out Radio radio)) return Textes[radio.Allumee ? "radio.allumee" : "radio.eteinte"];
             if (appareil.TryGetComponent(out Eclairage eclairage))
             {
@@ -407,12 +416,18 @@ namespace Belhorizon
             Appareil appareil = mots.Length == 2 ? Appareils.FirstOrDefault(a => a.Id == mots[1].ToUpperInvariant()) : null;
             Sonnerie sonnerie = null;
             Radio radio = null;
-            if (appareil == null || !(appareil.TryGetComponent(out sonnerie) || appareil.TryGetComponent(out radio))) return new Reponse(commande, Textes["cmd.ring.cible"], false);
+            Ventilateur ventilateur = null;
+            if (appareil == null || !(appareil.TryGetComponent(out sonnerie) || appareil.TryGetComponent(out radio) || appareil.TryGetComponent(out ventilateur))) return new Reponse(commande, Textes["cmd.ring.cible"], false);
             if (Refus(commande, appareil, outil) is { } refus) return refus;
             if (radio != null)
             {
                 radio.Basculer();
                 return new Reponse(commande, Textes[radio.Allumee ? "cmd.radio.on" : "cmd.radio.off"], true);
+            }
+            if (ventilateur != null)
+            {
+                ventilateur.Basculer();
+                return new Reponse(commande, Textes.Avec(ventilateur.Allume ? "cmd.marche" : "cmd.arret", appareil.Id), true);
             }
             sonnerie.Sonner();
             return new Reponse(commande, Textes.Avec(sonnerie.AttireGarde ? "cmd.ring" : "cmd.ring.seul", appareil.Id), true);

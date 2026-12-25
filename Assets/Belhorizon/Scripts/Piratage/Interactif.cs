@@ -16,6 +16,9 @@ namespace Belhorizon
         /// <summary>Vrai quand Elias est assez près et le regarde.</summary>
         public virtual bool APortee => isActiveAndEnabled && EnService && yeux != null && Regard.Vise(yeux, transform.position, distance, angle);
 
+        /// <summary>Écart entre l'objet et le centre de la vue, en degrés.</summary>
+        public float Ecart => Vector3.Angle(yeux.forward, transform.position - yeux.position);
+
         protected virtual bool EnService => true;
         /// <summary>Clé du texte affiché. {0} : la touche.</summary>
         public abstract string Invite { get; }

@@ -18,9 +18,9 @@ pan(s, False, Y2, -1, X1, X2, [(5.4, 7.6, 0, 2.2)])
 cadre(s, True, 9, 3.9, 4.9); cadre(s, False, 3, 5, 6)
 s.fini()
 
-# Porte d'entrée, ouverte à plat contre le mur, à droite du passage.
+# Porte d'entrée. Dessinée ouverte, à plat contre le mur, à droite du passage : fermée, elle fait un demi-tour.
 o = Objet("PorteEntree", (6.55, 3.165, 0))
-o.boite(-0.47, -0.02, 0.012, 0.47, 0.02, 2.16, "PorteEntree", 0.006)
+o.boite(-0.47, -0.02, 0.026, 0.47, 0.02, 2.16, "PorteEntree", 0.006)
 for z1, z2 in ((0.16, 0.92), (1.1, 2.0)):
     o.boite(-0.35, 0.016, z1, 0.35, 0.026, z2, "BoisFonce", 0.004); o.boite(-0.31, 0.02, z1 + 0.04, 0.31, 0.032, z2 - 0.04, "PorteEntree", 0.006)
 o.boite(0.37, 0.018, 0.93, 0.43, 0.03, 1.12, "MetalClair", 0.004)
@@ -100,16 +100,9 @@ o.boite(5.12, 3.2, 0.006, 5.88, 3.66, 0.02, "Paillasson", 0.004); o.boite(5.17, 
 for x, z, l, h, m in ((7.98, 1.62, 0.3, 0.4, "CartePlan"), (8.42, 1.7, 0.26, 0.22, "PhotoGrise"), (8.42, 1.41, 0.26, 0.22, "PhotoBleue")):
     o.boite(x - l / 2, 5.268, z - h / 2, x + l / 2, 5.291, z + h / 2, "BoisFonce", 0.004); o.boite(x - l / 2 + 0.02, 5.264, z - h / 2 + 0.02, x + l / 2 - 0.02, 5.27, z + h / 2 - 0.02, "Papier", 0)
     o.boite(x - l / 2 + 0.055, 5.262, z - h / 2 + 0.055, x + l / 2 - 0.055, 5.266, z + h / 2 - 0.055, m, 0)
-# Bol sur le petit meuble, avec le trousseau de clés
+# Bol vide sur le petit meuble
 cx, cy, cz = 4.43, 3.36, 0.71
 creux(o, cx, cy, cz, cz + 0.05, 0.065, 0.105, "CarreauBleu", "Email", 16)
-o.tube([(cx + 0.02 + 0.017 * math.cos(a * math.pi / 6), cy + 0.03 + 0.017 * math.sin(a * math.pi / 6), cz + 0.018) for a in range(13)], 0.0022, "MetalClair", 5)
-for angle, l, m in ((200, 0.055, "MetalClair"), (250, 0.06, "Cuivre")):
-    d = Vector((math.cos(math.radians(angle)), math.sin(math.radians(angle)), 0)); p = Vector((cx + 0.02, cy + 0.03, cz + 0.014)) + d * 0.026
-    o.rond(p.x, p.y, p.z - 0.002, p.z + 0.002, 0.012, 0.012, m, 8); q = p + d * (l / 2)
-    o.boite(q.x - l / 2, q.y - 0.0035, q.z - 0.0015, q.x + l / 2, q.y + 0.0035, q.z + 0.0015, m, 0, angle)
-    t = p + d * (l - 0.012) + Vector((-d.y, d.x, 0)) * 0.006; o.boite(t.x - 0.006, t.y - 0.004, t.z - 0.0015, t.x + 0.006, t.y + 0.004, t.z + 0.0015, m, 0, angle)
-o.boite(cx + 0.022, cy - 0.022, cz + 0.012, cx + 0.052, cy + 0.02, cz + 0.017, "NoteJaune", 0.001, 25)
 # Porte-manteau et sac : une seule lanière, posée dans le crochet
 o.boite(4.108, 4.15, 1.6, 4.13, 4.85, 1.68, "BoisClair", 0.004)
 for y in (4.25, 4.5, 4.75): o.tube([(4.125, y, 1.64), (4.155, y, 1.632), (4.176, y, 1.638), (4.184, y, 1.662)], 0.007, "MetalClair", 6)

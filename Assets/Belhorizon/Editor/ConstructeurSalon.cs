@@ -47,7 +47,7 @@ namespace Belhorizon
         {
             ("Entree", 0, 0, 0, new string[0]),
             ("EntreeObjets", 0, 0, 0, new string[0]),
-            ("PorteEntree", 6.55f, 0, 3.165f, new string[0]),
+            ("PorteEntree", 6.55f, 0, 3.165f, new[] { "Porte d'entrée" }),
             ("Applique", 4.75f, 1.85f, 5.292f, new string[0]),
             ("Manteaux", 8.1f, 0, 3.425f, new string[0]),
             ("Penderie", 8.1f, 0, 3.425f, new[] { "Penderie, côté gauche", "Penderie, côté droit", "Penderie, dessus" }),
