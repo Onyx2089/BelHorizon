@@ -280,6 +280,28 @@ namespace Belhorizon
         }
 
         [UnityTest]
+        public IEnumerator Les_Objets_Du_Rez_Gardent_Les_Proportions()
+        {
+            var rez = GameObject.Find("Rez-de-chaussée").transform;
+            foreach (var (modele, cube) in new[] { ("PorteSortie", "Porte de sortie"), ("BorneSortie", "Interphone de la sortie"), ("BoitesLettres", "Boîtes aux lettres"), ("AscenseurBas", "Ascenseur du bas"),
+                ("VeloGauche", "Vélo, gauche"), ("VeloDroite", "Vélo, droite"), ("BacGauche", "Poubelle, gauche"), ("BacMilieu", "Poubelle, milieu"), ("BacDroite", "Poubelle, droite"),
+                ("Compteurs", "Compteurs"), ("EtabliLocal", "Meuble du local"), ("ArmoireRez", "Armoire réseau du local") })
+            {
+                var objet = rez.Find("Meubles/" + cube);
+                Assert.IsNull(objet.GetComponent<Renderer>(), cube + " doit être invisible");
+                var place = objet.GetComponent<Collider>().bounds;
+                var vu = rez.Find("Rez-de-chaussée, objets/" + modele).GetComponentInChildren<Renderer>().bounds;
+                Assert.AreEqual(0, vu.min.y, 0.02f, modele + " ne touche pas le sol");
+                place.Expand(0.04f);
+                Assert.IsTrue(place.Contains(vu.min) && place.Contains(vu.max), $"{modele} dépasse : {vu} hors de {place}");
+            }
+            foreach (Transform cube in rez.Find("Meubles")) Assert.IsNull(cube.GetComponent<Renderer>(), cube.name + " est encore gris");
+            foreach (var rendu in rez.GetComponentsInChildren<MeshRenderer>())
+                foreach (var mat in rendu.sharedMaterials) StringAssert.Contains("Universal Render Pipeline", mat.shader.name, rendu.name);
+            yield break;
+        }
+
+        [UnityTest]
         public IEnumerator Images_Du_Rez_De_Chaussee()
         {
             string dossier = System.Environment.GetEnvironmentVariable("BELHORIZON_CAPTURES");
@@ -301,7 +323,8 @@ namespace Belhorizon
             vue.transform.SetParent(null);
             foreach (var rendu in elias.GetComponentsInChildren<Renderer>()) rendu.enabled = false;
             foreach (var (nom, x, y, z, angle, bas) in new[] { ("rez-1-escalier", 3f, 3.1f, 5.7f, 88f, 24f), ("rez-2-arrivee", 6.6f, 1.65f, 7.2f, 150f, 14f), ("rez-3-sortie", 7f, 1.65f, 3.6f, 270f, 8f), ("rez-4-local", 9.5f, 1.65f, 3.6f, 90f, 8f), ("rez-5-depuis-local", 16.6f, 1.65f, 3.6f, 270f, 6f),
-                ("rez-6-velos", 11.5f, 1.65f, 4.6f, 0f, 14f), ("rez-7-poubelles", 7.6f, 1.65f, 2.6f, 190f, 18f), ("rez-8-remonter", 8f, 1.65f, 6f, 262f, 0f) })
+                ("rez-6-velos", 11.5f, 1.65f, 4.6f, 0f, 14f), ("rez-7-poubelles", 7.6f, 1.65f, 2.6f, 190f, 18f), ("rez-8-remonter", 8f, 1.65f, 6f, 262f, 0f),
+                ("rez-9-porte", 1.9f, 1.65f, 3.5f, 276f, 8f), ("rez-10-armoire", 15.4f, 1.65f, 3.3f, 82f, 14f), ("rez-11-boites", 3.4f, 1.65f, 4.3f, 205f, 22f), ("rez-12-etabli", 15.6f, 1.65f, 3.6f, 190f, 20f) })
             {
                 vue.transform.SetPositionAndRotation(new Vector3(x, y, z), Quaternion.Euler(bas, angle, 0));
                 yield return null;
@@ -311,6 +334,7 @@ namespace Belhorizon
             GameObject.Find("Rez-de-chaussée").transform.Find("Plafonds").gameObject.SetActive(false);
             vue.orthographic = true;
             vue.orthographicSize = 4.6f;
+            vue.nearClipPlane = 12.4f; // coupe juste sous le plafond
             vue.transform.SetPositionAndRotation(new Vector3(9, 15, 4), Quaternion.Euler(90, 0, 0));
             yield return null;
             Prendre("rez-plan", 1500, 720);

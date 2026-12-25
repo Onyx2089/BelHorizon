@@ -1,11 +1,12 @@
+using System.Collections.Generic;
 using System.Linq;
-using UnityEditor;
 using UnityEngine;
 
 namespace Belhorizon
 {
     /// <summary>
-    /// Construit le rez-de-chaussée en cubes gris, dans la scène de l'appartement et dans le repère de son propre plan.
+    /// Construit le rez-de-chaussée dans la scène de l'appartement et dans le repère de son propre plan.
+    /// Les cubes gris servent aux collisions, les objets de Blender à l'apparence.
     /// L'escalier et sa cage viennent de l'appartement.
     /// </summary>
     public static partial class ConstructeurSalleDeTest
@@ -61,7 +62,27 @@ namespace Belhorizon
             ("Armoire réseau du local", 17.2f, 2.8f, 17.9f, 4.4f, 1.6f, true),
         };
 
-        static void RezDeChaussee(Material clair, Material moyen, Material fonce)
+        static readonly (string modele, float x, float y, float z, string[] cubes)[] ObjetsRez =
+        {
+            ("RezCouloir", 0, 0, 0, new string[0]),
+            ("RezLocaux", 0, 0, 0, new string[0]),
+            ("RezObjets", 0, 0, 0, new string[0]),
+            ("PorteSortie", 0, 0, 3.6f, new[] { "Porte de sortie" }),
+            ("SortieCadenas", 0, 0, 3.6f, new string[0]),
+            ("BorneSortie", 0.35f, 0, 4.5f, new[] { "Interphone de la sortie" }),
+            ("BoitesLettres", 2.5f, 0, 2.7f, new[] { "Boîtes aux lettres" }),
+            ("AscenseurBas", 9, 0, 5.8f, new[] { "Ascenseur du bas" }),
+            ("VeloGauche", 10.65f, 0, 7.3f, new[] { "Vélo, gauche" }),
+            ("VeloDroite", 12.55f, 0, 7.3f, new[] { "Vélo, droite" }),
+            ("BacGauche", 5.7f, 0, 0.625f, new[] { "Poubelle, gauche" }),
+            ("BacMilieu", 7, 0, 0.625f, new[] { "Poubelle, milieu" }),
+            ("BacDroite", 8.3f, 0, 0.625f, new[] { "Poubelle, droite" }),
+            ("Compteurs", 15.5f, 0, 5.515f, new[] { "Compteurs" }),
+            ("EtabliLocal", 15.2f, 0, 1.415f, new[] { "Meuble du local" }),
+            ("ArmoireRez", 17.55f, 0, 3.6f, new[] { "Armoire réseau du local" }),
+        };
+
+        static void RezDeChaussee(Material clair, Material moyen, Material fonce, Dictionary<string, Material> couleurs)
         {
             var rez = new GameObject("Rez-de-chaussée").transform;
             Transform Groupe(string nom) { var g = new GameObject(nom).transform; g.SetParent(rez); return g; }
@@ -77,53 +98,49 @@ namespace Belhorizon
             float Fin(float x, float z) => PassagesRez.Any(p => (Mathf.Approximately(x, p.x1) && Mathf.Approximately(z, p.z1)) || (Mathf.Approximately(x, p.x2) && Mathf.Approximately(z, p.z2)))
                 || Mathf.Approximately(x, 5.8f) || Mathf.Approximately(x, 5.7f) ? 0 : Epaisseur / 2;
 
-            Transform sols = Groupe("Sols"), murs = Groupe("Murs"), plafonds = Groupe("Plafonds"), meubles = Groupe("Meubles"), noms = Groupe("Noms des pièces"), lumieres = Groupe("Lumières");
+            Transform sols = Groupe("Sols"), murs = Groupe("Murs"), plafonds = Groupe("Plafonds"), meubles = Groupe("Meubles"), lumieres = Groupe("Lumières");
             foreach (var m in MursRez) Mur(m.nom, murs, m.x1, m.z1, m.x2, m.z2, 0);
             foreach (var p in PassagesRez) Bloc(p.nom, murs, p.x1 - (p.x1 == p.x2 ? 0.1f : 0), p.z1 - (p.z1 == p.z2 ? 0.1f : 0), p.x2 + (p.x1 == p.x2 ? 0.1f : 0), p.z2 + (p.z1 == p.z2 ? 0.1f : 0), HauteurPorte, PlafondRez, clair);
             foreach (var m in MeublesRez) Bloc(m.nom, meubles, m.x1, m.z1, m.x2, m.z2, 0, m.haut, m.fonce ? fonce : moyen);
 
-            // Chaque pièce : un sol et un plafond, puis son nom et ses lumières.
-            void Piece(string nom, float x1, float z1, float x2, float z2)
+            // Chaque pièce : un sol et un plafond.
+            void SolEtPlafond(string nom, float x1, float z1, float x2, float z2)
             {
                 Bloc("Sol, " + nom, sols, x1, z1, x2, z2, -0.1f, 0, Damier("SolRez" + nom, x2 - x1, z2 - z1, new Vector2(x1, z1) / 2));
                 Bloc("Plafond, " + nom, plafonds, x1, z1, x2, z2, PlafondRez, PlafondRez + 0.2f, clair);
             }
-            Piece("Couloir", 0, 2.4f, 13.5f, 4.9f);
-            Piece("Ascenseur", 5.7f, 4.9f, 9.5f, 7.9f);
-            Piece("Velos", 9.5f, 4.9f, 13.5f, 7.9f);
-            Piece("Poubelles", 5, 0, 10, 2.4f);
-            Piece("Local", 13.5f, 1, 18, 6);
+            SolEtPlafond("Couloir", 0, 2.4f, 13.5f, 4.9f);
+            SolEtPlafond("Ascenseur", 5.7f, 4.9f, 9.5f, 7.9f);
+            SolEtPlafond("Velos", 9.5f, 4.9f, 13.5f, 7.9f);
+            SolEtPlafond("Poubelles", 5, 0, 10, 2.4f);
+            SolEtPlafond("Local", 13.5f, 1, 18, 6);
 
-            // « angle » : le sens dans lequel on arrive en marchant.
-            void Nom(string fichier, float x, float z, float angle)
+            var objets = Piece("Rez-de-chaussée, objets", rez, meubles, ObjetsRez, couleurs);
+            objets.Find("PorteSortie").gameObject.isStatic = objets.Find("SortieCadenas").gameObject.isStatic = false;
+
+            // Tournées vers le bas, elles n'éclairent pas l'étage. Une petite lueur vers le haut éclaire le plafond.
+            void Lampe(string nom, float x, float z, Color couleur, float force)
             {
-                string chemin = $"{Dossier}/Materiaux/Noms/{fichier}.png";
-                var import = (TextureImporter)AssetImporter.GetAtPath(chemin);
-                if (!import.alphaIsTransparency) { import.alphaIsTransparency = true; import.SaveAndReimport(); }
-                var mat = Transparent("Noms/" + fichier, new Color(1, 1, 1, 0.85f));
-                mat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(chemin));
-                var plaque = GameObject.CreatePrimitive(PrimitiveType.Quad);
-                Object.DestroyImmediate(plaque.GetComponent<Collider>());
-                plaque.name = fichier;
-                plaque.transform.SetParent(noms);
-                plaque.transform.SetPositionAndRotation(new Vector3(x, 0.01f, z), Quaternion.Euler(90, angle, 0));
-                plaque.transform.localScale = new Vector3(2.4f, 0.6f, 1);
-                plaque.GetComponent<Renderer>().sharedMaterial = mat;
+                Faisceau(nom, x, PlafondRez - 0.1f, z, couleur, force, 6, 90);
+                Faisceau(nom + ", plafond", x, 0.5f, z, couleur, force * 0.35f, 3.2f, -90);
             }
-            Nom("Couloir", 7.2f, 3.6f, 180); Nom("Escalier", 7, 6.6f, 270); Nom("Velos", 11.5f, 6.1f, 0);
-            Nom("Poubelles", 7.6f, 1.7f, 180); Nom("Local", 15.4f, 3.6f, 90); Nom("Sortie", 1.7f, 3.6f, 270);
-
-            // Lumières provisoires, tournées vers le bas pour ne pas éclairer l'étage.
-            void Lampe(float x, float z, float force, float portee)
+            void Faisceau(string nom, float x, float y, float z, Color couleur, float force, float portee, float angle)
             {
-                Ampoule($"Lampe {x} ; {z}", lumieres, new Vector3(x, PlafondRez - 0.08f, z), new Color32(0xc8, 0xda, 0xff, 255), force, portee, LightShadows.None);
-                var lampe = lumieres.GetChild(lumieres.childCount - 1).GetComponent<Light>();
+                Ampoule(nom, lumieres, new Vector3(x, y, z), couleur, force, portee, LightShadows.None);
+                var lampe = lumieres.Find(nom).GetComponent<Light>();
                 lampe.type = LightType.Spot;
-                lampe.spotAngle = 165;
-                lampe.innerSpotAngle = 100;
-                lampe.transform.rotation = Quaternion.Euler(90, 0, 0);
+                lampe.spotAngle = 170;
+                lampe.innerSpotAngle = 110;
+                lampe.transform.rotation = Quaternion.Euler(angle, 0, 0);
             }
-            foreach (var (x, z) in new[] { (1.8f, 3.6f), (5.4f, 3.6f), (9.2f, 3.6f), (12.4f, 3.6f), (7.3f, 6.2f), (11.5f, 6.1f), (7.5f, 1.3f), (15.7f, 3.5f) }) Lampe(x, z, 3.2f, 5.5f);
+            Color froid = new Color32(0xd2, 0xe2, 0xff, 255), chaud = new Color32(0xff, 0xb4, 0x70, 255);
+            Lampe("Hublot de la sortie", 2.2f, 3.6f, froid, 3.4f);
+            Lampe("Hublot du couloir", 7.6f, 3.6f, froid, 3.4f);
+            Lampe("Hublot du local", 12.2f, 3.6f, froid, 3.4f);
+            Lampe("Hublot de l'ascenseur", 7.4f, 6.4f, froid, 3.4f);
+            Lampe("Hublot des vélos", 11.5f, 6.3f, chaud, 3);
+            Lampe("Hublot des poubelles", 7.5f, 1.2f, froid, 2.6f);
+            Lampe("Néon du local technique", 15.7f, 3.6f, froid, 5);
         }
     }
 }

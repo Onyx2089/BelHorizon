@@ -39,8 +39,8 @@ namespace Belhorizon
             ("Chambre d'Hélène, haut", 9, 10.4f, 9, 12, 0),
             ("Chambre d'Hélène et salle de bain", 9, 7, 13, 7, 0),
             ("Palier, gauche", 0.2f, 0.1f, 0.2f, 3, BasEscalier),
-            ("Palier, bas, escalier", 0.2f, 0.1f, 3.5f, 0.1f, BasEscalier),
-            ("Palier, bas", 3.5f, 0.1f, 7.2f, 0.1f, 0),
+            ("Palier, bas, escalier", 0.2f, 0.1f, 3.4f, 0.1f, BasEscalier),
+            ("Palier, bas", 3.4f, 0.1f, 7.2f, 0.1f, 0),
             ("Palier et atelier", 7.2f, 0.1f, 7.2f, 3, 0),
             ("Atelier, bas", 7.2f, 0.1f, 11.2f, 0.1f, 0),
             ("Atelier, droite", 11.2f, 0.1f, 11.2f, 3, 0),
@@ -194,7 +194,7 @@ namespace Belhorizon
             HabillerEntree(racine, meubles, couleurs);
             HabillerAutresPieces(racine, meubles, couleurs);
             racine.position = PlaceAppartement;
-            RezDeChaussee(clair, moyen, fonce);
+            RezDeChaussee(clair, moyen, fonce, couleurs);
             var elias = Elias(PlaceAppartement + new Vector3(5.5f, 0.05f, 2.2f));
             Nuit(elias.GetComponentInChildren<Camera>());
             ReveilDeMoka(racine, meubles, elias);
