@@ -5,6 +5,7 @@
       <ui:VisualElement><ui:Label name="titre" class="titre" /><ui:Label name="sousTitre" class="doux" /></ui:VisualElement>
       <ui:Label name="puce" class="puce" />
     </ui:VisualElement>
+    <ui:VisualElement name="etages" class="etages" />
     <ui:VisualElement name="plan" class="plan" />
     <ui:VisualElement class="fiche">
       <ui:VisualElement class="bloc"><ui:Label name="nom" class="nom" /><ui:VisualElement class="ligne"><ui:VisualElement name="point" class="point" /><ui:Label name="etat" /></ui:VisualElement></ui:VisualElement>

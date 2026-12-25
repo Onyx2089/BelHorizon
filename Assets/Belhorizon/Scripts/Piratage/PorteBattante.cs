@@ -11,7 +11,7 @@ namespace Belhorizon
         [Tooltip("Angle une fois ouverte, en degrés.")]
         [SerializeField, Range(-170, 170)] float angle = -90f;
         [SerializeField] Transform collision;
-        [Tooltip("Voyant de la serrure : cadenas rouge fermé, ou vert ouvert une fois le code accepté.")]
+        [Tooltip("Voyant de la serrure : cadenas rouge fermé, ou vert ouvert une fois le code accepté. Sans code : vert quand elle est ouverte.")]
         [SerializeField] Renderer cadenasFerme;
         [SerializeField] Renderer cadenasOuvert;
 
@@ -43,8 +43,9 @@ namespace Belhorizon
 
         void LateUpdate()
         {
-            cadenasFerme.enabled = !CodeAccepte;
-            cadenasOuvert.enabled = CodeAccepte;
+            bool libre = SansCode ? Ouverte : CodeAccepte;
+            cadenasFerme.enabled = !libre;
+            cadenasOuvert.enabled = libre;
         }
     }
 }

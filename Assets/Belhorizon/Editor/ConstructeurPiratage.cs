@@ -391,6 +391,7 @@ namespace Belhorizon
                     case float f: p.floatValue = f; break;
                     case string s: p.stringValue = s; break;
                     case Vector2 v: p.vector2Value = v; break;
+                    case Vector3 v: p.vector3Value = v; break;
                     case string[] mots:
                         p.arraySize = mots.Length;
                         for (int i = 0; i < mots.Length; i++) p.GetArrayElementAtIndex(i).stringValue = mots[i];

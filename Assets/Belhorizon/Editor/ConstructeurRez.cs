@@ -69,6 +69,11 @@ namespace Belhorizon
             ("RezObjets", 0, 0, 0, new string[0]),
             ("PorteSortie", 0, 0, 3.6f, new[] { "Porte de sortie" }),
             ("SortieCadenas", 0, 0, 3.6f, new string[0]),
+            ("SortieCadenasOuvert", 0, 0, 3.6f, new string[0]),
+            ("RezLampeCouloir", 0, 0, 0, new string[0]),
+            ("RezLampeVelos", 0, 0, 0, new string[0]),
+            ("RezLampePoubelles", 0, 0, 0, new string[0]),
+            ("RezLampeLocal", 0, 0, 0, new string[0]),
             ("BorneSortie", 0.35f, 0, 4.5f, new[] { "Interphone de la sortie" }),
             ("BoitesLettres", 2.5f, 0, 2.7f, new[] { "Boîtes aux lettres" }),
             ("AscenseurBas", 9, 0, 5.8f, new[] { "Ascenseur du bas" }),
@@ -115,8 +120,12 @@ namespace Belhorizon
             SolEtPlafond("Poubelles", 5, 0, 10, 2.4f);
             SolEtPlafond("Local", 13.5f, 1, 18, 6);
 
-            var objets = Piece("Rez-de-chaussée, objets", rez, meubles, ObjetsRez, couleurs);
-            objets.Find("PorteSortie").gameObject.isStatic = objets.Find("SortieCadenas").gameObject.isStatic = false;
+            // Dehors n'est pas encore fait : un bout de sol, et un mur invisible au ras de la porte.
+            Bloc("Sol, dehors", sols, -3, 1.4f, 0, 5.8f, -0.1f, 0, fonce);
+            Bloc("Limite, dehors", murs, -0.14f, 3, -0.12f, 4.2f, 0, HauteurPorte, clair);
+            Invisible(murs.Find("Limite, dehors"));
+
+            Piece("Rez-de-chaussée, objets", rez, meubles, ObjetsRez, couleurs);
 
             // Tournées vers le bas, elles n'éclairent pas l'étage. Une petite lueur vers le haut éclaire le plafond.
             void Lampe(string nom, float x, float z, Color couleur, float force)

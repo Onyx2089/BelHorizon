@@ -11,6 +11,10 @@ namespace Belhorizon
 
         [Serializable] public struct Nom { public string cle; public Vector2 place; }
 
+        [Tooltip("Nom de l'étage (clé de fr.txt), sur le bouton qui change d'étage. Vide s'il n'y en a qu'un.")]
+        public string etage = "";
+        [Tooltip("Hauteur du sol de cet étage, en mètres.")]
+        public float hauteur;
         [Tooltip("Coin en bas à gauche du plan, dans la scène (X, Z).")]
         public Vector2 origine;
         public Vector2 taille;

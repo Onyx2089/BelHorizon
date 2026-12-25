@@ -79,6 +79,12 @@ o.boite(0.069, 0.375, 1.39, 0.077, 0.455, 1.455, "VoyantRouge", 0.003)
 o.tube([(0.073, 0.39, 1.452), (0.073, 0.39, 1.49), (0.073, 0.402, 1.507), (0.073, 0.428, 1.507), (0.073, 0.44, 1.49), (0.073, 0.44, 1.452)], 0.006, "VoyantRouge", 5)
 o.fini()
 
+# Ouverte : l'anse est relevée, et le vert remplace le rouge.
+o = Objet("SortieCadenasOuvert", (0, 3.6, 0))
+o.boite(0.069, 0.375, 1.39, 0.077, 0.455, 1.455, "VoyantVert", 0.003)
+o.tube([(0.073, 0.44, 1.452), (0.073, 0.44, 1.51), (0.073, 0.428, 1.527), (0.073, 0.402, 1.527), (0.073, 0.39, 1.51), (0.073, 0.39, 1.485)], 0.006, "VoyantVert", 5)
+o.fini()
+
 o = Objet("BorneSortie", (0.35, 4.5, 0))
 o.boite(-0.13, -0.11, 0, 0.13, 0.13, 0.03, "MetalFonce", 0.004); o.boite(-0.07, -0.05, 0.02, 0.07, 0.09, 0.7, "MetalFonce", 0.01)
 o.boite(-0.17, -0.13, 0.66, 0.17, 0.15, 0.96, "Papier", 0.014)
@@ -197,12 +203,18 @@ o.fini()
 
 # ---------- Ce qui est fixé aux murs et au plafond ----------
 P = 2.7
-o = Objet("RezObjets")
-def hublot(x, y, mat="LampeFroide"):
+def hublot(o, x, y, mat="LampeFroide"):
     o.rond(x, y, P - 0.05, P - 0.006, 0.15, 0.17, "MetalFonce", 14); abat_jour(o, x, y, P - 0.09, [(0, 0.09), (0.03, 0.125), (0.045, 0.13)], mat, 14)
-for x, y in ((2.2, 3.6), (7.6, 3.6), (12.2, 3.6), (7.4, 6.4), (7.5, 1.2)): hublot(x, y)
-hublot(11.5, 6.3, "LampePapier")
+# Un objet par groupe de lumières : chacun s'éteint à part.
+o = Objet("RezLampeCouloir")
+for x, y in ((2.2, 3.6), (7.6, 3.6), (12.2, 3.6), (7.4, 6.4)): hublot(o, x, y)
+o.fini()
+o = Objet("RezLampePoubelles"); hublot(o, 7.5, 1.2); o.fini()
+o = Objet("RezLampeVelos"); hublot(o, 11.5, 6.3, "LampePapier"); o.fini()
+o = Objet("RezLampeLocal")
 o.boite(14.7, 3.52, P - 0.07, 16.7, 3.68, P - 0.006, "MetalClair", 0.006); o.boite(14.75, 3.55, P - 0.09, 16.65, 3.65, P - 0.068, "LampeFroide", 0.004)
+o.fini()
+o = Objet("RezObjets")
 # Tuyaux de l'immeuble, le long du plafond, et câbles vers l'armoire
 for y, r, m in ((4.6, 0.035, "MetalClair"), (4.5, 0.022, "Cuivre")): o.tube([(0.12, y, P - 0.12), (5.75, y, P - 0.12)], r, m, 8); o.tube([(9.45, y, P - 0.12), (13.4, y, P - 0.12)], r, m, 8)
 for x in (1.2, 3, 4.8, 10.2, 12.6): o.boite(x - 0.015, 4.46, P - 0.17, x + 0.015, 4.695, P - 0.155, "MetalFonce", 0); o.boite(x - 0.015, 4.46, P - 0.16, x + 0.015, 4.475, P - 0.006, "MetalFonce", 0)

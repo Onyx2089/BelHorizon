@@ -6,6 +6,7 @@ namespace Belhorizon
     public class PorteCode : MonoBehaviour
     {
         [Header("Code")]
+        [Tooltip("Vide : pas de code, le réseau suffit pour l'ouvrir.")]
         [SerializeField] string code = "4719";
         [SerializeField, Min(1)] int erreursMax = 3;
         [Tooltip("Durée du blocage après trop d'erreurs, en secondes. Aucune alarme.")]
@@ -32,6 +33,7 @@ namespace Belhorizon
         int erreurs;
 
         public string Code => code;
+        public bool SansCode => string.IsNullOrEmpty(code);
         public float DureeBlocage => dureeBlocage;
         public float DureeOuverture => dureeOuverture;
         /// <summary>Elle reste ouverte tant qu'on ne la referme pas.</summary>
@@ -48,6 +50,7 @@ namespace Belhorizon
         void Awake()
         {
             passage = Preparer();
+            CodeAccepte = SansCode;
             gardes = FindObjectsByType<Garde>(FindObjectsInactive.Include);
         }
 

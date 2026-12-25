@@ -34,7 +34,7 @@ namespace Belhorizon
     {
         const int TailleJournal = 9;
 
-        [Tooltip("Portée du téléphone, en mètres.")]
+        [Tooltip("Distance à laquelle le téléphone commande un appareil public, en mètres. scan, lui, trouve tout l'étage.")]
         [SerializeField, Min(0)] float porteeTelephone = 12f;
         [Tooltip("Distance maximale pour brancher le câble, en mètres.")]
         [SerializeField, Min(0)] float distanceBranchement = 2f;
@@ -45,6 +45,8 @@ namespace Belhorizon
         [SerializeField, Range(0, 1)] float signalNormal = 0.5f;
         [SerializeField] TextAsset fichierTextes;
         [SerializeField] PlanNiveau plan;
+        [Tooltip("Plans des autres étages. Vide s'il n'y en a qu'un.")]
+        [SerializeField] PlanNiveau[] autresPlans = Array.Empty<PlanNiveau>();
         [Tooltip("Commandes déjà apprises. Liste vide : toutes.")]
         [SerializeField] string[] commandes = Array.Empty<string>();
         [Tooltip("Commandes apprises en route, sur l'ordinateur. « info:read » : réussir info apprend read. « cable:info » : brancher le câble apprend info.")]
@@ -66,6 +68,10 @@ namespace Belhorizon
 
         public Textes Textes => textes ??= new Textes(fichierTextes);
         public PlanNiveau Plan => plan;
+        /// <summary>Un plan par étage.</summary>
+        public PlanNiveau[] Plans { get; private set; }
+        /// <summary>L'étage où se trouve Elias. Dans l'escalier, il change à mi-hauteur.</summary>
+        public PlanNiveau EtageElias => EtageA(transform.position.y + 1.5f);
         public Appareil[] Appareils { get; private set; }
         public Prise[] Prises => prises;
         public Prise PriseBranchee { get; private set; }
@@ -94,6 +100,7 @@ namespace Belhorizon
 
         void Awake()
         {
+            Plans = autresPlans.Prepend(plan).ToArray();
             Appareils = FindObjectsByType<Appareil>(FindObjectsInactive.Include).OrderBy(a => a.Id).ToArray();
             prises = FindObjectsByType<Prise>(FindObjectsInactive.Include);
             armoires = FindObjectsByType<ArmoireElectrique>(FindObjectsInactive.Include);
@@ -103,7 +110,7 @@ namespace Belhorizon
 
         void Update()
         {
-            plan.Visiter(transform.position);
+            EtageElias.Visiter(transform.position);
             if (PriseBranchee != null && Distance(PriseBranchee) > longueurCable) Debrancher();
         }
 
@@ -119,7 +126,7 @@ namespace Belhorizon
                 return relie ? new Acces(true, Textes["acces.link"], true) : default;
             }
             if (appareil.Reseau != Reseau.Public) return relie ? new Acces(true, Textes["acces.link"], true) : default;
-            if (!trouves.Contains(appareil)) return new Acces(false, Textes["acces.nonDetecte"]);
+            if (!trouves.Contains(appareil)) return new Acces(false, Textes[EtageDe(appareil) == EtageElias ? "acces.nonDetecte" : "acces.autreEtage"]);
             if (!SignalPasse(appareil)) return new Acces(false, Textes["acces.beton"]);
             if (SansSignal && !EntoureDeBeton) return new Acces(false, Textes["acces.sansSignal"]);
             float distance = Distance(appareil);
@@ -132,6 +139,11 @@ namespace Belhorizon
         public bool ParCable(Appareil appareil) => PriseBranchee != null && PriseBranchee.Reseau == appareil.Reseau;
 
         public bool EstTrouve(Appareil appareil) => trouves.Contains(appareil);
+
+        // Le plus haut étage dont le sol est sous cette hauteur.
+        PlanNiveau EtageA(float y) => Plans.Where(p => p.hauteur <= y + 0.05f).OrderByDescending(p => p.hauteur).FirstOrDefault() ?? Plans.OrderBy(p => p.hauteur).First();
+
+        public PlanNiveau EtageDe(Component objet) => EtageA(objet.transform.position.y);
 
         float Distance(Component objet)
         {
@@ -186,6 +198,7 @@ namespace Belhorizon
                 if (porte.OuvertureRestante > 0f) return Textes.Avec("porte.ouverte", Mathf.CeilToInt(porte.OuvertureRestante));
                 if (porte.Verrouillee) return Textes["porte.alerte"];
                 if (porte.SansCourant) return Textes["porte.batterie"];
+                if (porte.SansCode) return Textes["porte.reseau"];
                 if (porte.CodeAccepte) return Textes["porte.acceptee"];
                 return ConnaitCode(porte) ? Textes.Avec("porte.codeConnu", porte.Code) : Textes["porte.fermee"];
             }
@@ -194,7 +207,7 @@ namespace Belhorizon
             if (appareil.TryGetComponent(out Radio radio)) return Textes[radio.Allumee ? "radio.allumee" : "radio.eteinte"];
             if (appareil.TryGetComponent(out Eclairage eclairage))
             {
-                if (eclairage.SansDuree) return Textes[eclairage.Allume ? "light.allumee" : "light.eteinte"];
+                if (eclairage.SansDuree) return Textes[eclairage.Allume ? appareil.Id + ".info" : "light.eteinte"];
                 if (eclairage.SansCourant) return Textes["courant.absent"];
                 if (eclairage.Restante > 0f) return Textes.Avec("light.eteint", Mathf.CeilToInt(eclairage.Restante));
             }
@@ -209,7 +222,7 @@ namespace Belhorizon
         // ---------- Câble ----------
 
         public Prise PriseProche() => prises
-            .Where(p => Distance(p) <= distanceBranchement && SignalPasse(p))
+            .Where(p => EtageDe(p) == EtageElias && Distance(p) <= distanceBranchement && SignalPasse(p))
             .OrderBy(Distance).FirstOrDefault();
 
         public void Brancher()
@@ -285,14 +298,15 @@ namespace Belhorizon
         Reponse Scan(string commande, Outil outil)
         {
             if (outil == Outil.Telephone && SansSignal && !EntoureDeBeton) return new Reponse(commande, Textes["cmd.scan.signal"], false);
+            // scan trouve tout l'étage où se tient Elias, sans limite de distance.
             int nombre;
             if (outil == Outil.Telephone)
             {
-                var portee = Appareils.Where(a => a.Reseau == Reseau.Public && SignalPasse(a) && Distance(a) <= porteeTelephone).ToList();
-                trouves.UnionWith(portee);
-                nombre = portee.Count;
+                var etage = Appareils.Where(a => a.Reseau == Reseau.Public && SignalPasse(a) && EtageDe(a) == EtageElias).ToList();
+                trouves.UnionWith(etage);
+                nombre = etage.Count;
             }
-            else nombre = Appareils.Count(a => AccesA(a, outil).Visible);
+            else nombre = Appareils.Count(a => AccesA(a, outil).Visible && EtageDe(a) == EtageElias);
 
             if (nombre == 0) return new Reponse(commande, Textes[outil == Outil.Telephone ? "cmd.scan.0tel" : "cmd.scan.0ordi"], false);
             return new Reponse(commande, nombre == 1 ? Textes["cmd.scan.1"] : Textes.Avec("cmd.scan.n", nombre), true);
@@ -339,6 +353,7 @@ namespace Belhorizon
             PorteCode porte = TrouverPorte(mots.Length > 1 ? mots[1].ToUpperInvariant() : "", out Appareil appareil);
             if (porte == null) return new Reponse(commande, Textes["cmd.login.cible"], false);
             if (Refus(commande, appareil, outil) is { } refus) return refus;
+            if (porte.SansCode) return new Reponse(commande, Textes.Avec("cmd.login.sansCode", appareil.Id), false);
             if (porte.SansCourant) return new Reponse(commande, Textes.Avec("cmd.door.batterie", appareil.Id), false);
             if (porte.BlocageRestant > 0f)
                 return new Reponse(commande, Textes.Avec("cmd.login.attends", appareil.Id, Mathf.CeilToInt(porte.BlocageRestant)), false);
@@ -368,6 +383,8 @@ namespace Belhorizon
             }
             if (porte.Verrouillee) return new Reponse(commande, Textes.Avec("cmd.door.alerte", id), false);
             porte.Ouvrir();
+            // Une porte précise peut apprendre une commande, par exemple « door P-03:link ».
+            if (outil == Outil.Ordinateur) Apprendre("door " + id);
             return new Reponse(commande, porte.SansDuree ? Textes.Avec("cmd.door.sansDuree", id) : Textes.Avec("cmd.door", id, Mathf.CeilToInt(porte.DureeOuverture)), true);
         }
 

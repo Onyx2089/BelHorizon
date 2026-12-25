@@ -129,7 +129,11 @@ namespace Belhorizon
             Assert.IsTrue(Acces("DIS-01", Outil.Telephone).Visible);
             Assert.IsFalse(Acces("DIS-01", Outil.Telephone).Utilisable, "gris avant le scan");
             Assert.IsFalse(Acces("CAM-01", Outil.Telephone).Visible, "privé : invisible au téléphone");
+            // scan trouve tout l'étage, même à plus de 12 m.
+            yield return Aller(0.6f, 13);
             Verifier("  SCAN ", Outil.Telephone, true, "2 appareils trouvés");
+            Assert.AreEqual("trop loin, 14 m", Acces("DIS-01", Outil.Telephone).Etat);
+            yield return Aller(14.8f, 1);
             Assert.IsTrue(Acces("DIS-01", Outil.Telephone).Utilisable);
             Assert.IsTrue(Acces("LUM-01", Outil.Telephone).Utilisable);
             yield return Aller(0.6f, 13);
@@ -139,7 +143,7 @@ namespace Belhorizon
             yield return Aller(7, 12);
             Assert.IsTrue(piratage.SansSignal);
             Assert.AreEqual("signal bloqué par le béton", Acces("LUM-01", Outil.Telephone).Etat);
-            Verifier("scan", Outil.Telephone, false, "aucun appareil à portée");
+            Verifier("scan", Outil.Telephone, false, "aucun appareil détecté");
             Verifier("link", Outil.Telephone, false, "link se tape sur l’ordinateur");
             Verifier("read note.txt", Outil.Telephone, false, "read : pas encore disponible");
             Verifier("danse", Outil.Telephone, false, "commande inconnue : danse");

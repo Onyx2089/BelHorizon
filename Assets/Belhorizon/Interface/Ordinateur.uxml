@@ -2,7 +2,7 @@
   <ui:VisualElement class="ecran ordi">
     <ui:VisualElement class="ligne entre tete">
       <ui:VisualElement class="ligne"><ui:Label name="titre" class="titre" /><ui:Label name="sousTitre" class="doux" /></ui:VisualElement>
-      <ui:VisualElement class="ligne"><ui:Label name="liaisons" class="doux" style="margin-right: 10px;" /><ui:Label name="puce" class="puce" /></ui:VisualElement>
+      <ui:VisualElement class="ligne"><ui:VisualElement name="etages" class="etages" /><ui:Label name="liaisons" class="doux" style="margin-right: 10px;" /><ui:Label name="puce" class="puce" /></ui:VisualElement>
     </ui:VisualElement>
     <ui:VisualElement class="corps">
       <ui:VisualElement name="plan" class="plan" />

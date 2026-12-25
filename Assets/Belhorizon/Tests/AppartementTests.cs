@@ -51,6 +51,7 @@ namespace Belhorizon
         }
 
         Vector3 Monde(float x, float y, float z) => racine.TransformPoint(new Vector3(x, y, z));
+        static Appareil Appareil(string id) => Object.FindAnyObjectByType<Piratage>().Appareils.Single(a => a.Id == id);
         Vector3 Place => racine.InverseTransformPoint(elias.transform.position);
 
         float Rayon(float x, float y, float z, Vector3 sens)
@@ -676,7 +677,7 @@ namespace Belhorizon
             var voix = Object.FindAnyObjectByType<VoixMoka>();
             var piratage = Object.FindAnyObjectByType<Piratage>();
             var interfaces = Object.FindAnyObjectByType<Interfaces>();
-            var porte = Object.FindAnyObjectByType<PorteBattante>();
+            var porte = Appareil("P-02").GetComponent<PorteBattante>();
             string dossier = System.Environment.GetEnvironmentVariable("BELHORIZON_CAPTURES");
             string Texte() => Affichage.Q("voix").resolvedStyle.display == DisplayStyle.None ? null : Affichage.Q<Label>("voixTexte").text;
             string Aide() => Affichage.Q<Label>("aide").text;
@@ -844,13 +845,13 @@ namespace Belhorizon
             elias.Placer(Monde(8.3f, 0.05f, 9.9f), 270, false);
             yield return Attendre(4);
             Assert.IsNull(Invite);
-            Assert.AreEqual(1, piratage.Appareils.Count(a => a.GetComponentInChildren<PorteCode>() != null));
+            CollectionAssert.AreEquivalent(new[] { "P-02", "P-03" }, piratage.Appareils.Where(a => a.GetComponentInChildren<PorteCode>() != null).Select(a => a.Id));
         }
 
         // ---------- Premiers hacks ----------
 
         [UnityTest]
-        public IEnumerator Scan_Trouve_Trois_Appareils_Et_Les_Commandes_Agissent()
+        public IEnumerator Scan_Trouve_Les_Appareils_Et_Les_Commandes_Agissent()
         {
             var piratage = Object.FindAnyObjectByType<Piratage>();
             var radio = Object.FindAnyObjectByType<Radio>();
@@ -866,12 +867,13 @@ namespace Belhorizon
             yield return null;
 
             // Rien avant scan.
-            CollectionAssert.AreEquivalent(new[] { "LAM-01", "RAD-01", "INT-01" }, piratage.Appareils.Where(a => a.Reseau == Reseau.Public).Select(a => a.Id).ToArray());
+            var ici = piratage.Appareils.Where(a => a.Reseau == Reseau.Public && piratage.EtageDe(a) == piratage.Plan).ToArray();
+            CollectionAssert.AreEquivalent(new[] { "LAM-01", "LAM-02", "LAM-03", "LAM-04", "LAM-05", "LAM-06", "LAM-07", "RAD-01", "INT-01", "FOU-01", "HOT-01" }, ici.Select(a => a.Id));
             Assert.IsFalse(piratage.AccesA(piratage.Appareils.Single(a => a.Id == "P-02"), Outil.Telephone).Visible, "le téléphone ne voit pas le réseau privé");
             Assert.IsTrue(piratage.Appareils.All(a => !piratage.AccesA(a, Outil.Telephone).Utilisable));
             Dire("light salon on", false, "LAM-01 : pas encore détecté");
-            Dire("scan", true, "3 appareils trouvés");
-            Assert.IsTrue(piratage.Appareils.Where(a => a.Reseau == Reseau.Public).All(a => piratage.AccesA(a, Outil.Telephone).Utilisable));
+            Dire("scan", true, "11 appareils trouvés");
+            Assert.IsTrue(ici.All(a => piratage.AccesA(a, Outil.Telephone).Utilisable));
             foreach (string mot in new[] { "info LAM-01", "door 1 open", "link", "power off", "read note" }) Dire(mot, false, mot.Split(' ')[0] + " : pas encore disponible");
 
             // La lampe reste comme on la laisse.
@@ -884,7 +886,7 @@ namespace Belhorizon
             Assert.AreEqual(0, lampe.Puissance);
 
             // L'interphone bipe quatre secondes.
-            var interphone = Object.FindAnyObjectByType<Sonnerie>();
+            var interphone = Appareil("INT-01").GetComponent<Sonnerie>();
             Dire("ring INT-01", true, "INT-01 sonne");
             Assert.AreEqual(4, interphone.Restante, 0.05f);
             for (int i = 0; i < 60 * 5; i++) yield return null;
@@ -901,6 +903,220 @@ namespace Belhorizon
             yield return null;
             Assert.IsFalse(son.isPlaying);
             Dire("ring LAM-01", false, "ring marche avec un appareil qui fait du bruit");
+        }
+
+        [UnityTest]
+        public IEnumerator Chaque_Lumiere_S_Eteint_Seule()
+        {
+            var piratage = Object.FindAnyObjectByType<Piratage>();
+            Object.FindAnyObjectByType<TelephonePose>().Utiliser();
+            var champ = typeof(Eclairage).GetField("lampes", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            Lampes De(Eclairage e) => (Lampes)champ.GetValue(e);
+            foreach (var (place, zones) in new[] { (Monde(6.6f, 0.05f, 7), new[] { "salon", "entree", "cuisine", "elias", "helene", "bain", "palier" }), (new Vector3(7.6f, 0.05f, 3.6f), new[] { "couloir", "velos", "poubelles" }) })
+            {
+                elias.Placer(place, 0, false);
+                yield return null;
+                Assert.IsTrue(piratage.Executer("scan", Outil.Telephone).Reussie);
+                var toutes = Object.FindObjectsByType<Eclairage>();
+                foreach (string zone in zones)
+                {
+                    var r = piratage.Executer($"light {zone} on", Outil.Telephone);
+                    Assert.IsTrue(r.Reussie, zone + " : " + r.Texte);
+                }
+                yield return Attendre(90);
+                foreach (string zone in zones)
+                {
+                    var avant = toutes.ToDictionary(e => e, e => De(e).Allume);
+                    piratage.Executer($"light {zone} off", Outil.Telephone);
+                    yield return Attendre(90);
+                    foreach (var e in toutes) Assert.AreEqual(e.Zone == zone ? 0 : avant[e] ? 1 : 0, De(e).Puissance, 0.001f, $"{e.Zone} quand {zone} s'éteint");
+                    piratage.Executer($"light {zone} on", Outil.Telephone);
+                    yield return Attendre(90);
+                }
+            }
+        }
+
+        // ---------- Deux étages ----------
+
+        [UnityTest]
+        public IEnumerator Scan_Trouve_Seulement_L_Etage_D_Elias_Et_Le_Bouton_Change_D_Etage()
+        {
+            var piratage = Object.FindAnyObjectByType<Piratage>();
+            var interfaces = Object.FindAnyObjectByType<Interfaces>();
+            Object.FindAnyObjectByType<TelephonePose>().Utiliser();
+            PlanNiveau haut = piratage.Plans.Single(p => p.hauteur > 1), bas = piratage.Plans.Single(p => p.hauteur < 1);
+            IEnumerator Aller(Vector3 place) { elias.Placer(place, 0, false); yield return Attendre(3); }
+
+            yield return Aller(Monde(6.6f, 0.05f, 7));
+            Assert.AreEqual("11 appareils trouvés", piratage.Executer("scan", Outil.Telephone).Texte);
+            Assert.IsTrue(piratage.Appareils.Where(a => piratage.EtageDe(a) == bas).All(a => !piratage.EstTrouve(a)), "rien d'en bas");
+            yield return Appuyer(Key.T);
+            yield return Attendre(3);
+            var ecran = interfaces.Ouvert;
+            var onglets = ecran.Racine.Q("etages").Children().ToArray();
+            CollectionAssert.AreEqual(new[] { "Appartement", "Rez-de-chaussée" }, onglets.Select(o => o.Q<Label>().text));
+            bool Vu(int i) => onglets[i].ClassListContains("etage-vu");
+            bool Ici(int i) => onglets[i].Q(className: "etage-ici").resolvedStyle.display == DisplayStyle.Flex;
+            Assert.IsTrue(Vu(0) && Ici(0) && !Vu(1) && !Ici(1));
+            void Cliquer(int i) { using var e = PointerDownEvent.GetPooled(); e.target = onglets[i]; onglets[i].SendEvent(e); }
+            Cliquer(1);
+            yield return Attendre(3);
+            Assert.AreEqual(bas, ecran.Plan.Etage);
+            Assert.IsTrue(Vu(1) && Ici(0) && !Ici(1), "on voit le bas, Elias reste en haut");
+            // D'en haut, un appareil du bas ne propose pas de scan inutile.
+            ecran.Plan.Choisir(Appareil("ASC-01"), false);
+            yield return Attendre(3);
+            Assert.AreEqual("pas détecté, autre étage", ecran.Racine.Q<Label>("etat").text);
+            Assert.AreEqual("À scanner depuis son étage", ecran.Racine.Q<Label>("agirTexte").text);
+            ecran.Proposer("scan");
+            yield return Jusqua(() => !ecran.Occupe, 5, "scan");
+            Assert.AreEqual(haut, ecran.Plan.Etage, "scan ramène à l'étage d'Elias");
+            Cliquer(1);
+            Cliquer(0);
+            yield return Attendre(3);
+            Assert.AreEqual(haut, ecran.Plan.Etage);
+            Assert.IsNull(ecran.Plan.Selection);
+
+            // Au bout du local, à plus de 12 m : scan trouve tout l'étage, mais il faut s'approcher pour s'en servir.
+            yield return Aller(new Vector3(16.6f, 0.05f, 3.6f));
+            Assert.AreEqual(bas, ecran.Plan.Etage, "le plan suit Elias");
+            Assert.AreEqual("5 appareils trouvés", piratage.Executer("scan", Outil.Telephone).Texte);
+            Assert.AreEqual("trop loin, 17 m", piratage.AccesA(Appareil("INT-02"), Outil.Telephone).Etat);
+            Assert.IsFalse(piratage.AccesA(Appareil("P-03"), Outil.Telephone).Visible, "privé");
+            Assert.IsFalse(piratage.AccesA(Appareil("LAM-14"), Outil.Telephone).Visible, "privé");
+            // La pièce au-dessus des vélos ne change rien ici : ce serait un indice.
+            foreach (var place in new[] { new Vector3(11.5f, 0.05f, 6.3f), new Vector3(10, 0.05f, 6.6f), new Vector3(7.6f, 0.05f, 6.5f) })
+            {
+                yield return Aller(place);
+                Assert.AreEqual(1, piratage.Signal, "signal en " + place);
+                Assert.AreEqual("5 appareils trouvés", piratage.Executer("scan", Outil.Telephone).Texte);
+                Assert.IsTrue(piratage.AccesA(Appareil("LAM-12"), Outil.Telephone).Utilisable);
+            }
+            Assert.AreEqual("ASC-01 sonne", piratage.Executer("ring ASC-01", Outil.Telephone).Texte);
+
+            // Dans l'escalier, le plan change à mi-hauteur.
+            yield return Aller(new Vector3(3, 1.55f, 7.1f));
+            Assert.AreEqual(haut, ecran.Plan.Etage);
+        }
+
+        // Branche la prise du salon et apprend toutes les commandes, comme dans l'appartement.
+        IEnumerator Apprendre(Piratage piratage)
+        {
+            Object.FindAnyObjectByType<TelephonePose>().Utiliser();
+            piratage.PrendreOrdinateur();
+            elias.Placer(Monde(8.5f, 0.05f, 10.8f), 0, false);
+            yield return Attendre(3);
+            piratage.Brancher();
+            foreach (string commande in new[] { "info mok-01", "read elias.txt", "login p-02 1406", "door 02 open" }) Assert.IsTrue(piratage.Executer(commande, Outil.Ordinateur).Reussie, commande);
+            Assert.IsFalse(piratage.Connait("link"), "link s'apprend en bas");
+            piratage.Debrancher();
+        }
+
+        [UnityTest]
+        public IEnumerator Le_Reseau_Du_Local_Ouvre_La_Sortie_Par_Cable_Puis_Par_Link()
+        {
+            var piratage = Object.FindAnyObjectByType<Piratage>();
+            var porte = Appareil("P-03").GetComponent<PorteBattante>();
+            Transform battant = porte.transform, cadenas = battant.Find("SortieCadenas"), vert = battant.Find("SortieCadenasOuvert");
+            void Dire(string commande, Outil outil, bool reussie, string texte)
+            {
+                var r = piratage.Executer(commande, outil);
+                Assert.AreEqual(texte, r.Texte);
+                Assert.AreEqual(reussie, r.Reussie, commande);
+            }
+            yield return Apprendre(piratage);
+            elias.Placer(new Vector3(16.6f, 0.05f, 3.6f), 270, false);
+            yield return Attendre(3);
+            Dire("scan", Outil.Ordinateur, false, "rien : branche le câble");
+            piratage.Brancher();
+            Assert.AreEqual(Reseau.RDC, piratage.PriseBranchee.Reseau);
+            Dire("scan", Outil.Ordinateur, true, "3 appareils trouvés");
+            Dire("info cpt-01", Outil.Ordinateur, true, "relié à : P-03, la sortie, et LAM-14, le néon");
+            Dire("login p-03 1234", Outil.Ordinateur, false, "P-03 n’a pas de code");
+            Assert.AreEqual("Fermée par le réseau. Pas de code.", piratage.Description(Appareil("P-03")));
+            Assert.IsTrue(cadenas.GetComponentInChildren<Renderer>().enabled && !vert.GetComponentInChildren<Renderer>().enabled);
+            Dire("door 3 open", Outil.Ordinateur, true, "P-03 ouverte, 3 s");
+            Assert.IsTrue(piratage.PeutRelier, "ouvrir la sortie apprend link");
+            yield return Attendre(70);
+            Assert.IsTrue(vert.GetComponentInChildren<Renderer>().enabled && !cadenas.GetComponentInChildren<Renderer>().enabled);
+            Assert.AreEqual(270, battant.eulerAngles.y, 1);
+            // En courant tout droit, on arrive trop tard.
+            InputSystem.QueueStateEvent(clavier, new KeyboardState(Key.W));
+            for (int i = 0; i < 60 * 12 && elias.transform.position.x > 0.7f; i++) yield return null;
+            Assert.IsFalse(porte.Ouverte, "refermée avant qu'il arrive");
+            InputSystem.QueueStateEvent(clavier, new KeyboardState());
+            Assert.IsNull(piratage.PriseBranchee);
+            Assert.IsFalse(piratage.AccesA(Appareil("P-03"), Outil.Telephone).Visible);
+
+            elias.Placer(new Vector3(16.6f, 0.05f, 3.6f), 270, false);
+            yield return Attendre(3);
+            piratage.Brancher();
+            Assert.IsTrue(piratage.Executer("link", Outil.Ordinateur).Reussie);
+            piratage.Debrancher();
+            elias.Placer(new Vector3(0.9f, 0.05f, 3.6f), 270, false);
+            yield return Attendre(3);
+            Dire("light local off", Outil.Telephone, true, "zone local éteinte");
+            Dire("door 3 open", Outil.Telephone, true, "P-03 ouverte, 3 s");
+            yield return Attendre(60);
+            Assert.AreEqual(270, battant.eulerAngles.y, 1, "elle s'ouvre même si Elias est tout près");
+            // Dehors n'est pas fait : on s'arrête sur le seuil.
+            InputSystem.QueueStateEvent(clavier, new KeyboardState(Key.W));
+            yield return Attendre(90);
+            InputSystem.QueueStateEvent(clavier, new KeyboardState());
+            Assert.Greater(elias.transform.position.x, 0);
+            elias.Placer(new Vector3(2, 0.05f, 3.6f), 270, false);
+            yield return Attendre(300);
+            Assert.IsFalse(porte.Ouverte);
+            Assert.AreEqual(0, Mathf.DeltaAngle(0, battant.eulerAngles.y), 0.1f);
+        }
+
+        [UnityTest]
+        public IEnumerator Images_Des_Deux_Etages()
+        {
+            string dossier = System.Environment.GetEnvironmentVariable("BELHORIZON_CAPTURES");
+            if (string.IsNullOrEmpty(dossier)) Assert.Ignore("seulement pendant les contrôles");
+            var vue = Camera.main;
+            var piratage = Object.FindAnyObjectByType<Piratage>();
+            var interfaces = Object.FindAnyObjectByType<Interfaces>();
+            IEnumerator Prendre(string nom)
+            {
+                yield return Attendre(45);
+                var image = new RenderTexture(1600, 900, 24);
+                vue.targetTexture = image;
+                vue.Render();
+                RenderTexture.active = image;
+                var texture = new Texture2D(1600, 900);
+                texture.ReadPixels(new Rect(0, 0, 1600, 900), 0, 0);
+                File.WriteAllBytes(Path.Combine(dossier, nom + ".png"), texture.EncodeToPNG());
+                RenderTexture.active = null;
+                vue.targetTexture = null;
+            }
+            yield return Apprendre(piratage);
+            elias.Placer(Monde(6.6f, 0.05f, 7), 0, false);
+            yield return Appuyer(Key.T);
+            piratage.Executer("scan", Outil.Telephone);
+            yield return Prendre("etage-1-haut");
+            interfaces.Ouvert.Plan.Choisir(Appareil("FOU-01"), false);
+            yield return Prendre("etage-2-four");
+            interfaces.Ouvert.Plan.Choisir(null, false);
+            interfaces.Ouvert.Plan.Voir(piratage.Plans.Single(p => p.hauteur < 1));
+            yield return Prendre("etage-3-bas-vu-du-haut");
+            yield return Appuyer(Key.T);
+            elias.Placer(new Vector3(16.6f, 0.05f, 3.6f), 270, false);
+            yield return Appuyer(Key.O);
+            piratage.Brancher();
+            piratage.Executer("door 3 open", Outil.Ordinateur);
+            interfaces.Ouvert.Plan.Choisir(Appareil("CPT-01"), true);
+            yield return Prendre("etage-4-ordi");
+            piratage.Executer("link", Outil.Ordinateur);
+            yield return Appuyer(Key.O);
+            piratage.Debrancher();
+            elias.Placer(new Vector3(3.2f, 0.05f, 3.6f), 270, false);
+            yield return Appuyer(Key.T);
+            piratage.Executer("scan", Outil.Telephone);
+            piratage.Executer("door 3 open", Outil.Telephone);
+            interfaces.Ouvert.Plan.Choisir(Appareil("P-03"), false);
+            yield return Prendre("etage-5-sortie");
         }
 
         // Éteinte, l'émission avance quand même. Les trois morceaux s'enchaînent, puis recommencent.
@@ -1022,7 +1238,7 @@ namespace Belhorizon
             yield return Attendre(3);
             Assert.Less(Place.z, 1.5f, "bloqué dans la penderie");
             Assert.IsTrue(piratage.SansSignal && piratage.EntoureDeBeton);
-            Assert.AreEqual("aucun appareil à portée", piratage.Executer("scan", Outil.Telephone).Texte);
+            Assert.AreEqual("aucun appareil détecté", piratage.Executer("scan", Outil.Telephone).Texte);
             Assert.IsTrue(piratage.Plan.zoneAbsente.Contains(piratage.Plan.VersPlan(elias.transform.position)), "Elias dessiné hors de l'appartement");
 
             // L'ordinateur.
@@ -1072,7 +1288,7 @@ namespace Belhorizon
         {
             var piratage = Object.FindAnyObjectByType<Piratage>();
             var interfaces = Object.FindAnyObjectByType<Interfaces>();
-            var porte = Object.FindAnyObjectByType<PorteBattante>();
+            var porte = Appareil("P-02").GetComponent<PorteBattante>();
             var photo = Object.FindAnyObjectByType<NoteCode>();
             var annonces = new List<string>();
             piratage.Annonce += annonces.Add;
@@ -1326,7 +1542,7 @@ namespace Belhorizon
             yield return Voir("chambre-photo-entree", 3.4f, 9.6f, 245, 38);
             yield return Voir("chambre-fermee", 5.1f, 6.9f, 262, 22);
             piratage.Executer("scan", Outil.Ordinateur);
-            var porte = Object.FindAnyObjectByType<PorteBattante>();
+            var porte = Appareil("P-02").GetComponent<PorteBattante>();
             porte.Identifier("1406");
             porte.Ouvrir();
             for (int i = 0; i < 40; i++) yield return null;

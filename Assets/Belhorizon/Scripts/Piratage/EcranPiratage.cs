@@ -23,6 +23,7 @@ namespace Belhorizon
         Label nom, etat, info, agirTexte, agirCommande, puce, reponse, liaisons, sousTitre, cableTexte, videoVide, videoNom, documentNom, documentTexte;
         TextField saisie;
         VuePlan plan;
+        readonly List<(PlanNiveau etage, VisualElement onglet, VisualElement ici)> onglets = new();
         Camera vueElias;
         CameraSurveillance surveillance;
 
@@ -64,6 +65,7 @@ namespace Belhorizon
             plan = new VuePlan(piratage, outil);
             Trouver<VisualElement>("plan").Add(plan);
             agir.RegisterCallback<PointerDownEvent>(_ => Proposer(commandePrincipale));
+            PreparerEtages(Trouver<VisualElement>("etages"));
 
             bool tel = outil == Outil.Telephone;
             Trouver<Label>("titre").text = Textes[tel ? "ui.titreTel" : "ui.titreOrdi"];
@@ -82,15 +84,42 @@ namespace Belhorizon
                     surveillance = appareilVideo.GetComponent<CameraSurveillance>();
                     videoNom.text = Textes.Avec("ui.camera", appareilVideo.Id);
                 }
-                if (!piratage.Connait("link")) liaisons.style.display = DisplayStyle.None;
             }
             PreparerSaisie();
             Ouvrir(false);
         }
 
+        // Un onglet par étage. Le point blanc marque celui où se trouve Elias.
+        void PreparerEtages(VisualElement barre)
+        {
+            if (piratage.Plans.Length < 2) { barre.style.display = DisplayStyle.None; return; }
+            foreach (var etage in piratage.Plans.OrderByDescending(p => p.hauteur))
+            {
+                var onglet = new VisualElement();
+                onglet.AddToClassList("etage");
+                var ici = new VisualElement();
+                ici.AddToClassList("etage-ici");
+                onglet.Add(ici);
+                onglet.Add(new Label(Textes[etage.etage]));
+                onglet.RegisterCallback<PointerDownEvent>(_ => plan.Voir(etage));
+                barre.Add(onglet);
+                onglets.Add((etage, onglet, ici));
+            }
+        }
+
+        void AfficherEtages()
+        {
+            foreach (var (etage, onglet, ici) in onglets)
+            {
+                onglet.EnableInClassList("etage-vu", etage == plan.Etage);
+                ici.style.display = etage == piratage.EtageElias ? DisplayStyle.Flex : DisplayStyle.None;
+            }
+        }
+
         public void Ouvrir(bool ouvert)
         {
             Ouvert = ouvert;
+            if (ouvert) plan.Voir(piratage.EtageElias);
             if (!ouvert) TerminerSaisie();
             if (video != null) video.enabled = false;
         }
@@ -190,6 +219,8 @@ namespace Belhorizon
         void Terminer()
         {
             derniere = piratage.Executer(enCours, outil);
+            // scan ne regarde que l'étage d'Elias : on le montre.
+            if (enCours.Trim().ToLowerInvariant() == "scan") plan.Voir(piratage.EtageElias);
             enCours = null;
             if (derniere.Cible != null) plan.Choisir(derniere.Cible, true);
         }
@@ -209,7 +240,7 @@ namespace Belhorizon
             if (CourantACouper) yield return "power off";
             yield return "scan";
             foreach (var appareil in piratage.Appareils)
-                if (piratage.AccesA(appareil, outil).Utilisable && Action(appareil).commande is { } commande) yield return commande;
+                if (piratage.EtageDe(appareil) == plan.Etage && piratage.AccesA(appareil, outil).Utilisable && Action(appareil).commande is { } commande) yield return commande;
             if (plan.Selection != null) yield return "info " + plan.Selection.Id;
         }
 
@@ -264,6 +295,7 @@ namespace Belhorizon
                 if (avancement >= dureeCommande) Terminer();
             }
             plan.Rafraichir();
+            AfficherEtages();
             AfficherFiche();
             AfficherSuggestions();
             if (outil == Outil.Telephone) AfficherTelephone();
@@ -272,7 +304,7 @@ namespace Belhorizon
 
         void AfficherFiche()
         {
-            int utilisables = piratage.Appareils.Count(a => piratage.AccesA(a, outil).Utilisable);
+            int utilisables = piratage.Appareils.Count(a => piratage.EtageDe(a) == plan.Etage && piratage.AccesA(a, outil).Utilisable);
             puce.text = utilisables < 2 ? Textes["ui.disponibles." + utilisables] : Textes.Avec("ui.disponibles.n", utilisables);
             puce.EnableInClassList("puce-non", utilisables == 0);
 
@@ -284,7 +316,7 @@ namespace Belhorizon
                 Fiche(Textes.Avec("fiche.nom", choisi.Id, Textes[choisi.Id + ".nom"]), acces.Etat, acces.Utilisable ? "#5fe39a" : "#93a3c7",
                     piratage.Description(choisi) + (plan.HaloVisible && piratage.Liens(choisi) is { } liens ? " " + Textes.Avec("fiche.relie", liens) : ""));
                 (bouton, commandePrincipale) = acces.Utilisable ? ActionConnue(choisi)
-                    : outil == Outil.Telephone && !piratage.EstTrouve(choisi) ? ("action.scan", "scan")
+                    : outil == Outil.Telephone && !piratage.EstTrouve(choisi) ? (piratage.EtageDe(choisi) == piratage.EtageElias ? ("action.scan", "scan") : ("action.etage", null))
                     : (outil == Outil.Telephone && piratage.SansSignal ? "action.sansSignal" : "action.loin", null);
             }
             else
@@ -359,6 +391,7 @@ namespace Belhorizon
         void AfficherOrdinateur()
         {
             sousTitre.text = Textes[piratage.PriseBranchee != null ? "cable.oui" : "cable.non"];
+            liaisons.style.display = piratage.Connait("link") ? DisplayStyle.Flex : DisplayStyle.None;
             liaisons.text = Textes.Avec("ui.liaisons", piratage.Liaisons, piratage.LiaisonsMax);
             bool branche = piratage.PriseBranchee != null, proche = piratage.PriseProche() != null;
             cableTexte.text = Textes[branche ? "cable.debrancher" : proche ? "cable.brancher" : "cable.aucune"];

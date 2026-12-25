@@ -53,7 +53,7 @@ namespace Belhorizon
 
             // ---------- Appareils publics, trouvés par scan ----------
             var entree = racine.Find("Entrée, objets");
-            var lampe = Appareil(salon.Find("Lampe"), "LAM-01", Reseau.Public, Icone.Lumiere, 5, 6.6f);
+            var lampe = Appareil(salon.Find("Lampe"), "LAM-01", Reseau.Public, Icone.Lumiere, 5, 6.4f);
             Regler(lampe.gameObject.AddComponent<Eclairage>(), ("zone", "salon"), ("lampes", lampeSalon));
 
             var radio = Appareil(salon.Find("Radio"), "RAD-01", Reseau.Public, Icone.Radio, 6.35f, 8.05f);
@@ -79,9 +79,10 @@ namespace Belhorizon
 
             // ---------- Téléphone ----------
             var plan = PlanAppartement();
+            var planRez = AppareilsDesEtages(racine, elias);
             var piratage = elias.AddComponent<Piratage>();
-            Regler(piratage, ("fichierTextes", AssetDatabase.LoadAssetAtPath<TextAsset>(Dossier + "/Textes/fr.txt")), ("plan", plan), ("telephone", 0), ("ordinateur", 0), ("signalNormal", 1f),
-                ("commandes", new[] { "scan", "light", "ring" }), ("lecons", new[] { "cable:info", "info:read", "read:login", "login:door" }));
+            Regler(piratage, ("fichierTextes", AssetDatabase.LoadAssetAtPath<TextAsset>(Dossier + "/Textes/fr.txt")), ("plan", plan), ("autresPlans", new Object[] { planRez }), ("telephone", 0), ("ordinateur", 0), ("signalNormal", 1f),
+                ("commandes", new[] { "scan", "light", "ring" }), ("lecons", new[] { "cable:info", "info:read", "read:login", "login:door", "door P-03:link" }));
             var tel = Objet("Téléphone", vue.transform, new Vector2(380, 782), Vector2.zero, new Vector2(358, 760));
             var ecranTel = Ecran(tel, Outil.Telephone, "Telephone", piratage);
             var ordi = OrdinateurEnMain(vue.transform);
@@ -160,6 +161,8 @@ namespace Belhorizon
                 zone.SetParent(racine, false);
                 zone.localPosition = new Vector3((x1 + x2) / 2, 0, (z1 + z2) / 2);
                 zone.localScale = new Vector3(x2 - x1, 1, z2 - z1);
+                // Le rez-de-chaussée, juste dessous, capte bien.
+                Regler(zone.GetComponent<T>(), ("hauteur", 2.6f));
             }
             Zone<ZoneBeton>("Béton armé, atelier", 7.2f, 0.1f, 11.2f, 3);
             Zone<ZoneSansSignal>("Sans signal, devant la penderie", 7.1f, 2.9f, 8.9f, 4.4f);
@@ -196,7 +199,7 @@ namespace Belhorizon
             var collisionPorte = meubles.Find("Porte d'Elias");
             foreach (var morceau in battant.GetComponentsInChildren<Transform>()) morceau.gameObject.isStatic = false;
             collisionPorte.gameObject.isStatic = false;
-            var porte = Appareil(battant, "P-02", Reseau.APP, Icone.Porte, 4.7f, 6.6f);
+            var porte = Appareil(battant, "P-02", Reseau.APP, Icone.Porte, 3.25f, 6.6f);
             Regler(porte, ("lies", new Object[] { ancien }));
             Regler(ancien, ("lies", new Object[] { porte }));
             var serrure = battant.gameObject.AddComponent<PorteBattante>();
@@ -258,6 +261,8 @@ namespace Belhorizon
             var plan = new GameObject("Plan").AddComponent<PlanNiveau>();
             plan.origine = new Vector2(PlaceAppartement.x, PlaceAppartement.z);
             plan.taille = new Vector2(13, 12);
+            plan.etage = "plan.appartement";
+            plan.hauteur = PlaceAppartement.y;
             var murs = MursAppartement.Where(m => !m.nom.StartsWith("Atelier"))
                 .Select(m => new PlanNiveau.Mur { de = new(m.x1, m.z1), a = new(m.x2, m.z2), interieur = !m.nom.StartsWith("Façade") }).ToList();
             murs.AddRange(Fenetres.Select(f => new PlanNiveau.Mur { de = new(f.x1, f.z1), a = new(f.x2, f.z2), interieur = true }));
@@ -271,10 +276,10 @@ namespace Belhorizon
             plan.meubles = meubles.ToArray();
             plan.noms = new[]
             {
-                new PlanNiveau.Nom { cle = "plan.salon", place = new(7.3f, 9.9f) }, new PlanNiveau.Nom { cle = "plan.entree", place = new(6.2f, 4.4f) },
-                new PlanNiveau.Nom { cle = "plan.cuisine", place = new(2.4f, 10.5f) }, new PlanNiveau.Nom { cle = "plan.elias", place = new(2.6f, 5.6f) },
-                new PlanNiveau.Nom { cle = "plan.helene", place = new(10.5f, 9) }, new PlanNiveau.Nom { cle = "plan.bain", place = new(10.6f, 5.3f) },
-                new PlanNiveau.Nom { cle = "plan.palier", place = new(5, 1.6f) },
+                new PlanNiveau.Nom { cle = "plan.salon", place = new(7.3f, 9.9f) }, new PlanNiveau.Nom { cle = "plan.entree", place = new(8, 4.6f) },
+                new PlanNiveau.Nom { cle = "plan.cuisine", place = new(2.2f, 9.95f) }, new PlanNiveau.Nom { cle = "plan.elias", place = new(2.6f, 4.75f) },
+                new PlanNiveau.Nom { cle = "plan.helene", place = new(10.4f, 9) }, new PlanNiveau.Nom { cle = "plan.bain", place = new(10.6f, 5.3f) },
+                new PlanNiveau.Nom { cle = "plan.palier", place = new(5.1f, 0.75f) },
             };
             plan.zoneAbsente = Rect.MinMaxRect(7.2f, 0, 11.3f, 2.95f);
             plan.echelle = new Vector2(9.9f, 0.9f);

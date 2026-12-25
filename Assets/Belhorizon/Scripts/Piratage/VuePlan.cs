@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -17,21 +18,27 @@ namespace Belhorizon
         static Color Gris => Hex(0x7484a8);
 
         const float Marge = 0.9f, RayonAppareil = 0.78f, RayonClic = 1.35f;
+        // Avec plusieurs étages, au-delà de ce nombre, seul l'appareil choisi montre son nom : le plan reste lisible.
+        const int NomsMax = 4;
 
         readonly Piratage piratage;
         readonly Outil outil;
         readonly Dictionary<Appareil, Label> noms = new();
         readonly Label inconnue, salle, echelle, nord, note;
-        readonly List<(Label label, Vector2 place)> pieces = new();
+        readonly List<(PlanNiveau etage, Label label, Vector2 place)> pieces = new();
 
         public Appareil Selection { get; private set; }
         public bool HaloVisible { get; private set; }
         public event Action SelectionChangee;
+        /// <summary>L'étage affiché. Il suit Elias quand il change d'étage, et le bouton le change.</summary>
+        public PlanNiveau Etage { get; private set; }
+        PlanNiveau etageElias;
 
         public VuePlan(Piratage piratage, Outil outil)
         {
             this.piratage = piratage;
             this.outil = outil;
+            Etage = etageElias = piratage.EtageElias;
             style.flexGrow = 1;
             var textes = piratage.Textes;
             inconnue = Texte(textes["plan.inconnue"]);
@@ -40,9 +47,8 @@ namespace Belhorizon
             nord = Texte(textes["plan.nord"]);
             note = Texte(textes["plan.note"]);
             note.style.color = Hex(0xffe28a);
-            foreach (var piece in piratage.Plan.noms) pieces.Add((Texte(textes[piece.cle]), piece.place));
-            if (pieces.Count > 0) salle.style.display = DisplayStyle.None;
-            if (SansZone) inconnue.style.display = DisplayStyle.None;
+            foreach (var etage in piratage.Plans)
+                foreach (var piece in etage.noms) pieces.Add((etage, Texte(textes[piece.cle]), piece.place));
             foreach (var appareil in piratage.Appareils)
             {
                 noms[appareil] = Texte(appareil.Id);
@@ -52,8 +58,8 @@ namespace Belhorizon
             RegisterCallback<PointerDownEvent>(e => { if (e.button == 0) Toucher(e.localPosition); });
         }
 
-        bool SansZone => piratage.Plan.zoneInconnue.width <= 0f;
-        bool NoteALire => piratage.Plan.note != null && !piratage.Plan.note.Lue;
+        bool SansZone => Etage.zoneInconnue.width <= 0f;
+        bool NoteALire => Etage.note != null && !Etage.note.Lue;
 
         Label Texte(string texte)
         {
@@ -62,8 +68,11 @@ namespace Belhorizon
             return label;
         }
 
+        public void Voir(PlanNiveau etage) => Etage = etage;
+
         public void Choisir(Appareil appareil, bool halo)
         {
+            if (appareil != null) Etage = piratage.EtageDe(appareil);
             Selection = appareil;
             HaloVisible = halo;
             SelectionChangee?.Invoke();
@@ -86,8 +95,8 @@ namespace Belhorizon
         bool Affiche(Appareil appareil, out Acces acces)
         {
             acces = piratage.AccesA(appareil, outil);
-            var plan = piratage.Plan;
-            return acces.Visible && (appareil.Reseau != Reseau.SRV || plan.ZoneDecouverte);
+            var plan = Etage;
+            return acces.Visible && piratage.EtageDe(appareil) == plan && (appareil.Reseau != Reseau.SRV || plan.ZoneDecouverte);
         }
 
         // ---------- Mètres vers écran ----------
@@ -96,14 +105,14 @@ namespace Belhorizon
         {
             get
             {
-                Vector2 t = piratage.Plan.taille + Vector2.one * 2 * Marge;
+                Vector2 t = Etage.taille + Vector2.one * 2 * Marge;
                 return Mathf.Min(contentRect.width / t.x, contentRect.height / t.y);
             }
         }
 
         public Vector2 Ecran(Vector2 metres)
         {
-            Vector2 ecart = (metres - piratage.Plan.taille / 2f) * Echelle;
+            Vector2 ecart = (metres - Etage.taille / 2f) * Echelle;
             return contentRect.center + new Vector2(ecart.x, -ecart.y);
         }
 
@@ -115,22 +124,30 @@ namespace Belhorizon
 
         public void Rafraichir()
         {
+            if (etageElias != piratage.EtageElias) Voir(etageElias = piratage.EtageElias);
             if (Selection != null && !Affiche(Selection, out _)) Choisir(null, false);
             if (float.IsNaN(contentRect.width) || contentRect.width < 1) return;
-            var plan = piratage.Plan;
+            var plan = Etage;
             var textes = piratage.Textes;
             inconnue.text = textes[plan.ZoneDecouverte ? "plan.serveur" : "plan.inconnue"];
             // Une fois la salle découverte, son nom monte pour laisser la place au serveur.
             Placer(inconnue, Ecran(plan.zoneInconnue.center + (plan.ZoneDecouverte ? Vector2.up * 1.2f : Vector2.zero)));
             Placer(salle, Ecran(plan.nomSalle));
-            foreach (var (label, place) in pieces) Placer(label, Ecran(place));
+            foreach (var (etage, label, place) in pieces)
+            {
+                label.style.display = etage == plan ? DisplayStyle.Flex : DisplayStyle.None;
+                Placer(label, Ecran(place));
+            }
+            salle.style.display = plan.noms.Length == 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            inconnue.style.display = SansZone ? DisplayStyle.None : DisplayStyle.Flex;
             Placer(echelle, Ecran(plan.echelle + Vector2.down * 0.5f));
             Placer(nord, Ecran(plan.nord + Vector2.up * 0.5f));
             note.style.display = NoteALire ? DisplayStyle.Flex : DisplayStyle.None;
             if (NoteALire) Placer(note, Ecran(PositionNote + new Vector2(0f, -0.7f)));
+            bool tousLesNoms = piratage.Plans.Length < 2 || piratage.Appareils.Count(a => Affiche(a, out _)) <= NomsMax;
             foreach (var (appareil, label) in noms)
             {
-                bool affiche = Affiche(appareil, out Acces acces);
+                bool affiche = Affiche(appareil, out Acces acces) && (tousLesNoms || appareil == Selection || HaloVisible && Relie(appareil));
                 label.style.display = affiche ? DisplayStyle.Flex : DisplayStyle.None;
                 if (!affiche) continue;
                 bool enBas = appareil.SurLePlan.y < 1.5f;
@@ -140,14 +157,16 @@ namespace Belhorizon
             MarkDirtyRepaint();
         }
 
-        Vector2 PositionNote => piratage.Plan.VersPlan(piratage.Plan.note.transform.position);
+        bool Relie(Appareil appareil) => Selection != null && Array.IndexOf(Selection.Lies, appareil) >= 0;
+
+        Vector2 PositionNote => Etage.VersPlan(Etage.note.transform.position);
 
         // ---------- Dessin ----------
 
         void Dessiner(MeshGenerationContext contexte)
         {
             var p = contexte.painter2D;
-            var plan = piratage.Plan;
+            var plan = Etage;
             float e = Echelle;
             if (e <= 0 || float.IsNaN(e)) return;
 
@@ -190,7 +209,7 @@ namespace Belhorizon
             for (int y = 0; y <= plan.taille.y; y++) Ligne(new(-0.5f, y), new(plan.taille.x + 0.5f, y), grille, 0.025f);
 
             Vector2 elias = plan.VersPlan(piratage.transform.position);
-            if (outil == Outil.Telephone && !piratage.SansSignal)
+            if (outil == Outil.Telephone && !piratage.SansSignal && plan == etageElias)
                 Cercle(elias, piratage.PorteeTelephone, Hex(0x5fa0ff, 0.07f), Hex(0x7fb0ff, 0.6f), 0.05f, true);
 
             var meuble = Hex(0x6f8fd0);
@@ -258,7 +277,7 @@ namespace Belhorizon
                 Vector2 c = appareil.SurLePlan;
                 bool choisi = appareil == Selection;
                 Color couleur = choisi ? Orange : acces.Utilisable ? Vert : Gris;
-                if (HaloVisible && Selection != null && Array.IndexOf(Selection.Lies, appareil) >= 0)
+                if (HaloVisible && Relie(appareil))
                     Cercle(c, 1.25f, new Color(1, 1, 1, 0.13f), new Color(1, 1, 1, 0.85f), 0.1f);
                 // Le trait change aussi de forme : pointillé si inutilisable, double si sélectionné.
                 Cercle(c, RayonAppareil, Hex(0x0a1838), couleur, choisi ? 0.13f : 0.08f, !acces.Utilisable);
@@ -274,7 +293,7 @@ namespace Belhorizon
                 if (acces.ParLink) DessinerMaillon(p, Ecran(c + new Vector2(0.6f, 0.65f)), e, couleur);
             }
 
-            if (plan.zoneAbsente.Contains(elias)) return;
+            if (plan != etageElias || plan.zoneAbsente.Contains(elias)) return;
             Cercle(elias, 0.75f, null, Hex(0x9cc4ff, 0.6f), 0.05f);
             Cercle(elias, 0.48f, null, Hex(0x9cc4ff), 0.06f);
             Cercle(elias, 0.24f, Color.white, null, 0);
@@ -291,10 +310,10 @@ namespace Belhorizon
         {
             foreach (var prise in piratage.Prises)
             {
-                if (prise.Reseau == Reseau.SRV && !piratage.Plan.ZoneDecouverte) continue;
+                if (piratage.EtageDe(prise) != Etage || prise.Reseau == Reseau.SRV && !Etage.ZoneDecouverte) continue;
                 bool branchee = prise == piratage.PriseBranchee;
                 Vector3 t = prise.transform.lossyScale;
-                Vector2 c = piratage.Plan.VersPlan(prise.transform.position);
+                Vector2 c = Etage.VersPlan(prise.transform.position);
                 cadre(new Rect(c.x - t.x / 2, c.y - t.z / 2, t.x, t.z), branchee ? Vert : Hex(0xffd9b0), 0.08f);
                 if (!branchee) continue;
                 p.strokeColor = Orange; p.lineWidth = 0.12f * e;
@@ -341,6 +360,13 @@ namespace Belhorizon
                     Boite(6, 3, 12, 18); Boite(9, 6, 6, 5); Trace(false, 9, 14, 15, 14); Trace(false, 9, 17, 15, 17);
                     break;
                 case Icone.Ordinateur: Boite(3, 4, 18, 12); Trace(false, 12, 16, 12, 20); Trace(false, 7, 20, 17, 20); break;
+                case Icone.Four: Boite(4, 3, 16, 18); Boite(7, 10, 10, 8); Trace(false, 7, 6.5f, 9, 6.5f); Trace(false, 11, 6.5f, 13, 6.5f); Trace(false, 15, 6.5f, 17, 6.5f); break;
+                case Icone.Hotte: Boite(9, 3, 6, 7); Trace(true, 9, 10, 15, 10, 21, 16, 3, 16); Trace(false, 8, 19, 8, 21); Trace(false, 12, 19, 12, 21); Trace(false, 16, 19, 16, 21); break;
+                case Icone.Ascenseur: Boite(4, 3, 16, 18); Trace(true, 9, 7, 12, 11, 6, 11); Trace(true, 15, 17, 18, 13, 12, 13); break;
+                case Icone.Compteur:
+                    Boite(4, 3, 16, 18); Trace(false, 8, 17.5f, 16, 17.5f); Trace(false, 12, 10, 14.5f, 7.5f);
+                    p.BeginPath(); p.Arc(P(12, 10), 4.2f * u, 0, 360); p.ClosePath(); p.Stroke();
+                    break;
                 case Icone.Lumiere:
                     p.BeginPath(); p.Arc(P(12, 10), 5.5f * u, 135, 405); p.LineTo(P(15, 17)); p.LineTo(P(9, 17)); p.ClosePath(); p.Stroke();
                     Trace(false, 10, 20.5f, 14, 20.5f);

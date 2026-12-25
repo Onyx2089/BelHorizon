@@ -8,6 +8,12 @@
 Label { margin: 0; padding: 0; }
 .puce { background-color: #123a33; color: #5fe39a; border-radius: 16px; padding: 5px 12px; font-size: 14px; }
 .puce-non { background-color: #1b2a50; color: #8fa6d6; }
+.etages { flex-direction: row; }
+.etage { flex-direction: row; align-items: center; justify-content: center; height: 30px; padding: 0 12px; border-radius: 8px; margin-right: 6px; background-color: #1b3268; border-width: 2px; border-color: #1b3268; }
+.etage Label { font-size: 14px; color: #8fa6d6; }
+.etage-vu { background-color: #0b1a3e; border-color: #a9c3f2; }
+.etage-vu Label { color: #eef3ff; -unity-font-style: bold; }
+.etage-ici { width: 8px; height: 8px; border-radius: 4px; margin-right: 7px; background-color: #ffffff; }
 .plan { background-color: #0b1a3e; overflow: hidden; }
 .plan Label { position: absolute; font-size: 10px; color: #8fa6d6; translate: -50% -50%; -unity-text-align: middle-center; }
 .plan .appareil { font-size: 11px; -unity-font-style: bold; background-color: #0b1a3e; border-radius: 4px; padding: 0 3px; }
@@ -61,6 +67,9 @@ Label { margin: 0; padding: 0; }
 .signal VisualElement { width: 4px; margin-left: 3px; background-color: #35487a; border-radius: 1px; }
 .signal .plein { background-color: #eef3ff; }
 .tel .tete { padding: 6px 18px 10px 18px; }
+.tel .etages { padding: 0 18px 8px 18px; }
+.tel .etage { flex-grow: 1; }
+.ordi .etages { margin-right: 14px; }
 .tel .plan { height: 337px; }
 .tel .fiche { flex-grow: 1; padding: 12px 16px; justify-content: space-between; }
 .tel .reponse { font-size: 14px; height: 20px; }
