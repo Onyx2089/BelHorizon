@@ -5,13 +5,14 @@ sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from mathutils import Vector
 from outils import *
 from bain_objets import *
+from murs import murs
 
 random.seed(24)
 
 X1, X2, Y1, Y2 = 9.1, 12.9, 3.1, 6.9
 s = Objet("SalleDeBain")
 carrelage(s, X1, X2, Y1, Y2, 0.3, "CarreauVert", "Email", "JointClair")
-pan(s, True, X1, 1, Y1, Y2, [(3.9, 4.9, 0, 2.2)]); pan(s, True, X2, -1, Y1, Y2, []); pan(s, False, Y1, 1, X1, X2, []); pan(s, False, Y2, -1, X1, X2, [])
+murs(s, "salle_de_bain")
 for a, b in ((Y1, 3.84), (4.96, Y2)): faience(s, True, X1, 1, a, b, 0.09, 1.3, "Email", "JointClair")
 faience(s, True, X2, -1, Y1, Y2, 0.09, 1.3, "Email", "JointClair"); faience(s, False, Y2, -1, X1, X2, 0.09, 1.3, "Email", "JointClair"); faience(s, False, Y1, 1, X1, X2, 0.09, 1.3, "Email", "JointClair")
 for a, b in ((Y1, 3.84), (4.96, Y2)): s.boite(X1, a, 1.3, X1 + 0.018, b, 1.34, "CarreauVert", 0.003)

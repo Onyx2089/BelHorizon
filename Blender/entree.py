@@ -5,6 +5,7 @@ sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from mathutils import Vector
 from outils import *
 from entree_objets import *
+from murs import murs
 
 random.seed(11)
 
@@ -12,10 +13,7 @@ random.seed(11)
 X1, X2, Y1, Y2 = 4.1, 8.9, 3.1, 5.3
 s = Objet("Entree")
 parquet(s, X1, X2, Y1, Y2)
-pan(s, True, X1, 1, Y1, Y2, [])
-pan(s, True, X2, -1, Y1, Y2, [(3.9, 4.9, 0, 2.2)])
-pan(s, False, Y1, 1, X1, X2, [(5, 6, 0, 2.2), (7.6, 8.6, 0, 2.2)])
-pan(s, False, Y2, -1, X1, X2, [(5.4, 7.6, 0, 2.2)])
+murs(s, "entree")
 cadre(s, True, 9, 3.9, 4.9); cadre(s, False, 3, 5, 6)
 s.fini()
 

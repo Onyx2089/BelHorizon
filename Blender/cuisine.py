@@ -6,15 +6,14 @@ sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from mathutils import Vector
 from outils import *
 from cuisine_objets import *
+from murs import murs
 
 random.seed(21)
 
 X1, X2, Y1, Y2 = 0.1, 3.9, 7.7, 11.9
 s = Objet("Cuisine")
 carrelage(s, X1, X2, Y1, Y2, 0.4, "CarreauClair", "CarreauBleu", "JointClair")
-pan(s, True, X1, 1, Y1, Y2, []); pan(s, False, Y1, 1, X1, X2, []); pan(s, False, Y2, -1, X1, X2, [])
-pan(s, True, X2, -1, Y1, Y2, [(9.2, 10.6, 0, 2.2)])
-faience(s, False, Y2, -1, X1, 3.25, 0.9, 1.45, "Email", "JointClair", 0.18); faience(s, True, X1, 1, 9.55, Y2, 0.9, 1.45, "Email", "JointClair", 0.18)
+murs(s, "cuisine")
 s.fini()
 
 def porte(o, vertical, face, vers, a1, z1, a2, z2, mat="MeubleCuisine"):

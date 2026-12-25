@@ -8,6 +8,7 @@ from mathutils import Vector
 from outils import *
 from perlin import *
 from salon_objets import *
+from murs import murs
 
 random.seed(7)
 
@@ -15,10 +16,7 @@ random.seed(7)
 X1, X2, Y1, Y2 = 4.1, 8.9, 5.5, 11.9
 s = Objet("Salon")
 parquet(s, X1, X2, Y1, Y2)
-pan(s, True, X1, 1, Y1, Y2, [(6, 7, 0, 2.2), (9.2, 10.6, 0, 2.2)])
-pan(s, True, X2, -1, Y1, Y2, [(9.4, 10.4, 0, 2.2)])
-pan(s, False, Y1, 1, X1, X2, [(5.4, 7.6, 0, 2.2)])
-pan(s, False, Y2, -1, X1, X2, [(5.15, 7.85, 0.9, 2.2)])
+murs(s, "salon")
 
 cadre(s, True, 4, 6, 7); cadre(s, True, 4, 9.2, 10.6); cadre(s, True, 9, 9.4, 10.4); cadre(s, False, 5.4, 5.4, 7.6)
 

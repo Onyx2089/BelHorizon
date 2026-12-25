@@ -149,6 +149,7 @@ def pan(s, vertical, fixe, vers, debut, fin, trous, mur="BetonClair", joint="Bet
     for a, z, bas, haut in morceaux:
         b(a, bas, z, haut, mur, E)
         if bas == 0: b(a, 0, z, 0.09, plinthe, 0.022)
+        if not joint: continue  # peint ou tapissé : pas de joints
         if bas < 1.3 < haut: b(a, 1.294, z, 1.306, joint, E + 0.001)
         k = math.ceil(a / 1.2) * 1.2  # joints de coffrage
         while k < z - 0.05:

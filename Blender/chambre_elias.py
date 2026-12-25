@@ -5,14 +5,14 @@ sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from mathutils import Vector
 from outils import *
 from elias_objets import *
+from murs import murs
 
 random.seed(22)
 
 X1, X2, Y1, Y2 = 0.1, 3.9, 3.1, 7.5
 s = Objet("ChambreElias")
 parquet(s, X1, X2, Y1, Y2)
-pan(s, True, X1, 1, Y1, Y2, [(4.55, 6.05, 0.9, 2.2)]); pan(s, True, X2, -1, Y1, Y2, [(6, 7, 0, 2.2)])
-pan(s, False, Y1, 1, X1, X2, []); pan(s, False, Y2, -1, X1, X2, [])
+murs(s, "chambre_elias")
 def pose(o, f, x, y, z, tour=0):
     d = Objet("t"); f(d); pose_(o, d, TR(x, y, z, tour))
 fenetre(s, True, 0, -1, 4.55, 6.05, 1, None); pose(s, rideaux_, 0, 5.3, 0, 90)
