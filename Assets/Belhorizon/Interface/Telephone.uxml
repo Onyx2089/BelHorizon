@@ -1,0 +1,18 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements"><Style src="Piratage.uss" />
+  <ui:VisualElement class="ecran tel">
+    <ui:VisualElement class="ligne entre barre"><ui:Label name="heure" /><ui:VisualElement name="signal" class="signal" /></ui:VisualElement>
+    <ui:VisualElement class="ligne entre tete">
+      <ui:VisualElement><ui:Label name="titre" class="titre" /><ui:Label name="sousTitre" class="doux" /></ui:VisualElement>
+      <ui:Label name="puce" class="puce" />
+    </ui:VisualElement>
+    <ui:VisualElement name="plan" class="plan" />
+    <ui:VisualElement class="fiche">
+      <ui:VisualElement class="bloc"><ui:Label name="nom" class="nom" /><ui:VisualElement class="ligne"><ui:VisualElement name="point" class="point" /><ui:Label name="etat" /></ui:VisualElement></ui:VisualElement>
+      <ui:Label name="info" class="info" />
+      <ui:VisualElement name="agir" class="bouton"><ui:VisualElement name="progres" class="progres" /><ui:Label name="agirTexte" /><ui:Label name="agirCommande" class="commande" /></ui:VisualElement>
+      <ui:VisualElement name="ligneSaisie" class="ligne saisie"><ui:Label text="›" /><ui:TextField name="saisie" /></ui:VisualElement>
+      <ui:VisualElement name="suggestions" class="suggestions" />
+      <ui:Label name="reponse" class="reponse" />
+    </ui:VisualElement>
+  </ui:VisualElement>
+</ui:UXML>

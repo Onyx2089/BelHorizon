@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Interfaces salle de test</title>
+<meta name="claude:search" content="Prototype interactif des deux interfaces de piratage du jeu Belhorizon : un téléphone pour le réseau public et un ordinateur portable pour le réseau privé. On déplace Elias sur un plan bleu nuit, on scanne, on branche un câble, on tape des commandes et on regarde une caméra en low poly. Maquette d'interface de jeu vidéo, terminal de hacking.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--nuit:#07112a;--plan:#0b1a3e;--carte:#11244f;--trait:#a9c3f2;--doux:#8fa6d6;--clair:#eef3ff;--vert:#5fe39a;--orange:#ff9a45;--rouge:#ff6f61;--gris:#7484a8;--mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}html,body{margin:0}
+body{background:#1b1713;color:#f3ebe0;font:16px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{max-width:1500px;margin:auto;padding:20px 16px 12px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0;font-weight:600}
+.sous{margin:6px 0 0;color:#c9bba8;max-width:60ch}
+.choix{display:flex;background:#2b241d;border-radius:12px;padding:4px}
+.choix button{min-height:44px;padding:0 18px;border-radius:9px;color:#c9bba8}.choix [aria-pressed=true]{background:#f3ebe0;color:#1b1713;font-weight:600}
+.but{max-width:1500px;margin:auto;padding:0 16px 14px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.but p{margin:0;flex:1 1 260px}.but b{color:var(--orange);font-weight:600}
+.pts{display:flex;gap:5px}.pts i{width:22px;height:6px;border-radius:3px;background:#4a3f33}.pts i.ok{background:var(--vert)}.pts i.ici{background:var(--orange)}
+.pt{min-height:44px;padding:0 16px;border-radius:10px;background:#3a3027;color:#f3ebe0}.pt[aria-pressed=true]{background:#5a4430}
+</style>
+<header><div><h1>Interfaces, salle de test</h1><p class="sous">Touche le plan pour déplacer Elias, touche un appareil pour le sélectionner. Le déplacement par le plan n'existe que dans ce test.</p></div>
+<div class="choix" id="choix"><button id="bTel" aria-pressed="true">Téléphone</button><button id="bOrd" aria-pressed="false">Ordinateur</button></div></header>
+<div class="but"><div class="pts" id="pts"></div><p id="obj"></p><button class="pt" id="aller">Y aller</button><button class="pt" id="temps" aria-pressed="true">Temps ralenti</button><button class="pt" id="rec">Recommencer</button></div>
+<style>
+main{max-width:1500px;margin:auto;padding:6px 16px 48px;display:grid;gap:36px;justify-content:center;align-items:center}
+.tel{width:min(380px,100%);background:#23262d;border-radius:46px;padding:11px;box-shadow:0 0 0 2px #3a3f49 inset,0 24px 50px #0008}
+.ecran{background:var(--nuit);border-radius:36px;overflow:hidden;color:var(--clair);display:flex;flex-direction:column}
+.barre{display:flex;justify-content:space-between;align-items:center;padding:12px 24px 4px;font-weight:600;font-size:15px}
+.sig{display:flex;gap:3px;align-items:end;height:15px}.sig i{width:4px;background:#35487a;border-radius:1px}.sig i.on{background:var(--clair)}
+.tete{display:flex;justify-content:space-between;gap:10px;padding:6px 18px 10px;align-items:center}
+.tete strong{font-weight:600;font-size:18px;display:block;line-height:1.2}.tete span{color:var(--doux);font-size:14px}
+.puce{background:#123a33;color:var(--vert)!important;border-radius:20px;padding:5px 12px;white-space:nowrap}.puce.non{background:#1b2a50;color:var(--doux)!important}
+.plan{display:block;width:100%;background:var(--plan);touch-action:manipulation}
+.fiche{background:var(--carte);padding:14px 16px 18px;display:grid;gap:10px;min-height:250px;align-content:start}
+.fiche h2{font:600 19px/1.2 Barlow,sans-serif;margin:0}.fiche p{margin:0;color:#c3d1f0;font-size:15px;line-height:1.4}
+.etat{display:inline-flex;align-items:center;gap:6px;font-size:15px}.etat::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
+.agir{min-height:54px;border-radius:14px;background:var(--orange);color:#2a1300;font-weight:600;font-size:18px;width:100%;position:relative;overflow:hidden}
+.agir small{display:block;font:400 13px var(--mono);opacity:.85}.agir:disabled{background:#2a3c69;color:#93a5cf;cursor:default}
+.agir i{position:absolute;inset:0 auto 0 0;width:0;background:#fff5}
+form{display:flex;gap:8px;align-items:center;background:#081531;border-radius:10px;padding:0 10px}
+form label{color:var(--vert);font-family:var(--mono)}form input{flex:1;background:none;border:0;min-height:44px;font:16px var(--mono);color:var(--clair);outline-offset:-2px}
+.sug{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.sug button{flex:none;min-height:36px;padding:0 11px;border-radius:8px;background:#1b3268;font:14px var(--mono);color:#d5e2ff}
+.der{font:14px/1.4 var(--mono)!important;min-height:20px}.err{color:var(--rouge)!important}.bon{color:var(--vert)!important}
+</style>
+<main id="scene">
+<section class="tel" id="tel" aria-label="Téléphone"><div class="ecran">
+<div class="barre"><span>21:47</span><span class="sig" id="sig" title="Signal"></span></div>
+<div class="tete"><div><strong>Réseau public</strong><span>Sans fil, 12 m</span></div><span class="puce" id="puceT"></span></div>
+<svg class="plan" id="planT" viewBox="-.7 -.7 17.4 16.4" role="application" aria-label="Plan de la salle"></svg>
+<div class="fiche"><div><h2 id="nomT"></h2><span class="etat" id="etatT"></span></div><p id="infoT"></p>
+<button class="agir" id="agirT"></button><form id="fT"><label for="cT">›</label><input id="cT" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ou tape une commande"></form><div class="sug" id="sT"></div><p class="der" id="dT" aria-live="polite"></p></div>
+</div></section>
+<style>
+.cadre{overflow-x:auto;overflow-y:hidden}.boite{position:relative}
+.port{width:1080px;transform-origin:0 0;position:absolute;left:0;top:0}
+.dalle{background:#17181b;border-radius:18px 18px 4px 4px;padding:16px 16px 22px}
+.socle{height:20px;background:linear-gradient(#2b2d32,#17181b);border-radius:0 0 22px 22px;margin:0 -14px;width:1108px;position:relative;left:0}
+.bur{background:var(--nuit);height:640px;color:var(--clair);display:grid;grid-template:52px minmax(0,1fr) 104px/minmax(0,1fr) 440px;gap:8px;padding:8px;border-radius:4px}
+.bh{grid-column:1/3;display:flex;gap:18px;align-items:center;padding:0 10px}.bh strong{font-weight:600;font-size:20px}.bh span{color:var(--doux)}
+.bh .droite{margin-left:auto;display:flex;gap:10px;align-items:center}
+.bur .plan{height:100%;border-radius:8px}.dr{display:grid;grid-template-rows:238px minmax(0,1fr);gap:8px}
+.cam{position:relative;border-radius:8px;overflow:hidden;background:#050a18}.cam canvas{width:100%;height:100%;display:block}
+.cam p{position:absolute;margin:0;left:10px;top:8px;background:#07112acc;border-radius:6px;padding:2px 9px;font-size:15px}
+.cam div{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#050a18;color:var(--doux);padding:20px}.cam div[hidden]{display:none}
+.ses{background:#081531;border-radius:8px;padding:8px 12px;display:flex;flex-direction:column;gap:6px}
+.ses ol{list-style:none;margin:0;padding:0;flex:1;overflow:hidden;display:flex;flex-direction:column;justify-content:end;font:14px/1.45 var(--mono)}.ses li span{color:var(--doux);display:block}.ses li span.err{color:var(--rouge)}.ses li span.bon{color:var(--vert)}
+.ses form{background:#0f2350}
+.fo{grid-column:1/3;background:var(--carte);border-radius:8px;display:grid;grid-template-columns:230px 1fr 200px 230px;gap:16px;align-items:center;padding:0 16px}
+.fo h2{font:600 20px/1.2 Barlow,sans-serif;margin:0}.fo p{margin:0;font-size:15px;line-height:1.35;color:#c3d1f0}
+.cab{min-height:54px;border-radius:12px;background:#223a75;color:#dbe6ff;font-weight:500}.cab:disabled{background:#182a55;color:#7f92c0;cursor:default}
+.zoom{display:none;margin:0 0 10px}
+@media(max-width:1179px){#scene[data-vue=tel] .ord,#scene[data-vue=ord] .tel{display:none}.ord .zoom{display:inline-block}}
+@media(min-width:1180px){.choix{display:none}main{grid-template-columns:380px minmax(0,1fr)}}
+</style>
+<section class="ord" aria-label="Ordinateur portable"><button class="pt zoom" id="zoom" aria-pressed="false">Voir l'écran en entier</button>
+<div class="cadre" id="cadre"><div class="boite" id="boite"><div class="port" id="port"><div class="dalle"><div class="bur">
+<div class="bh"><strong>Réseau privé</strong><span id="cabl"></span><div class="droite"><span id="liens"></span><span class="puce" id="puceO"></span></div></div>
+<svg class="plan" id="planO" viewBox="-.9 -.9 17.8 15.9" role="application" aria-label="Plan de la salle"></svg>
+<div class="dr"><div class="cam"><canvas id="cv" width="880" height="476"></canvas><p id="camN">CAM-01, en direct</p><div id="camX"></div></div>
+<div class="ses"><ol id="log"></ol><div class="sug" id="sO"></div><form id="fO"><label for="cO">›</label><input id="cO" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="commande"></form></div></div>
+<div class="fo"><div><h2 id="nomO"></h2><span class="etat" id="etatO"></span></div><p id="infoO"></p><button class="cab" id="cable"></button><button class="agir" id="agirO"></button></div>
+</div></div><div class="socle"></div></div></div></div></section>
+</main>
+<script>{
+const $=i=>document.getElementById(i),dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),CODE='4719',PORTEE=12;
+const DEV={
+ 'DIS-01':{n:'Distributeur',p:[3.9,.55],net:'pub',ic:'M6 3h12v18H6zM9 6h6v5H9zM9 15h6',lie:[]},
+ 'LUM-01':{n:'Éclairage est',p:[8.5,7.7],net:'pub',ic:'M9 18h6M10 21h4M8 14a6 6 0 1 1 8 0l-1 2H9z',lie:[],txt:'toute la moitié est'},
+ 'CAM-01':{n:'Caméra',p:[.75,13.2],net:'ARM',ic:'M3 8h12v9H3zM15 11l6-3v9l-6-3',lie:['P-01'],txt:'P-01, qu’elle surveille'},
+ 'P-01':{n:'Porte du serveur',p:[4.6,12.2],net:'ARM',ic:'M6 3h12v18H6zM14 12h1',lie:['CAM-01'],txt:'CAM-01, qui la surveille'},
+ 'SRV-01':{n:'Serveur',p:[8.2,12.2],net:'SRV',ic:'M5 4h14v5H5zM5 10h14v5H5zM5 16h14v5H5zM8 6.5h1M8 12.5h1M8 18.5h1',lie:[]}};
+const PRISE={ARM:{n:'armoire réseau',p:[1.1,2.5]},SRV:{n:'serveur',p:[7.8,12.2]}};
+const neuf=()=>({el:[14.8,1.2],but:null,trouve:{},sel:{T:null,O:null},halo:{T:[],O:[]},lien:{},branche:null,code:false,log_ok:false,essais:0,bloc:0,porte:0,cam:0,noir:0,sonne:0,vu:false,cle:false,fait:{},occ:null,log:[],der:['',''],g:{p:[12.6,3.8],i:1,s:1,pause:0,q:[]},t:0});
+let S=neuf(),lent=true;
+const dansSrv=()=>S.el[0]>5&&S.el[0]<9&&S.el[1]>10.5;
+const acces=(id,o)=>{const d=DEV[id];
+ if(d.net=='pub')return o=='O'?null:!S.trouve[id]?['gris','pas encore détecté']:dansSrv()?['gris','signal bloqué par le béton']:dist(S.el,d.p)>PORTEE?['gris','trop loin, '+Math.round(dist(S.el,d.p))+' m']:['vert','à portée'];
+ if(o=='T')return S.lien[d.net]?['vert','relié par link']:null;
+ return S.branche==d.net?['vert','par câble']:S.lien[d.net]?['vert','relié par link']:null};
+const vus=o=>Object.keys(DEV).map(id=>[id,acces(id,o)]).filter(x=>x[1]);
+const pret=(id,o)=>acces(id,o)?.[0]=='vert';
+/* commandes */
+function exec(txt,o){
+ const c=txt.trim().replace(/\s+/g,' ').toLowerCase(),m=c.split(' '),ID=(m[1]||'').toUpperCase(),non=t=>[t,'err'],oui=t=>[t,'bon'];
+ const besoin=(id)=>pret(id,o)?null:non(o=='T'&&DEV[id].net!='pub'?id+' est sur le réseau privé : il faut l’ordinateur, puis link':id+' : '+(acces(id,o)?.[1]||'inaccessible, branche le câble'));
+ if(c=='scan'){let n=0;if(o=='T'){for(const id in DEV)if(DEV[id].net=='pub'&&!dansSrv()&&dist(S.el,DEV[id].p)<=PORTEE){S.trouve[id]=1;n++}S.fait.scan=n>0||S.fait.scan}else n=vus('O').length;
+  return n?oui(n+(n>1?' appareils trouvés':' appareil trouvé')):non(o=='T'?'aucun appareil à portée':'rien : branche le câble')}
+ if(m[0]=='info'){if(!DEV[ID]||!acces(ID,o))return non('appareil inconnu : '+(ID||'?'));S.sel[o]=ID;S.halo[o]=DEV[ID].lie;return oui('relié à : '+(DEV[ID].txt||'rien d’autre'))}
+ if(m[0]=='ring'){if(ID!='DIS-01')return non('ring marche avec DIS-01');const b=besoin(ID);if(b)return b;S.sonne=8;const g=S.g;g.q=[...(g.p[1]>4.2?[[4.2,3.8]]:[]),[3.9,1.6],'att',[4.2,3.8]];g.pause=0;S.fait.ring=1;return oui('DIS-01 sonne, le garde va voir')}
+ if(m[0]=='light'){if(m[1]!='est'||!/^(on|off)$/.test(m[2]||''))return non('écris : light est off');const b=besoin('LUM-01');if(b)return b;S.noir=m[2]=='off'?15:0;return oui(m[2]=='off'?'zone est éteinte, 15 s':'zone est allumée')}
+ if(m[0]=='login'){if(ID!='P-01')return non('login marche avec P-01');const b=besoin(ID);if(b)return b;if(S.bloc>0)return non('P-01 bloquée, attends '+Math.ceil(S.bloc)+' s');if(!m[2])return non('ajoute le code à 4 chiffres');if(m[2]!=CODE){S.essais++;if(S.essais>=3){S.essais=0;S.bloc=15;return non('3 erreurs : P-01 se bloque 15 s')}return non('code refusé, encore '+(3-S.essais)+' essai'+(S.essais<2?'s':''))}S.log_ok=true;S.essais=0;return oui('code accepté, tu peux ouvrir')}
+ if(m[0]=='door'){if(!/^0?1$/.test(m[1]||'')||m[2]!='open')return non('écris : door 01 open');const b=besoin('P-01');if(b)return b;if(!S.log_ok)return non('identifie-toi avec login P-01');S.porte=10;if(o=='T')S.fait.door=1;return oui('P-01 ouverte, 10 s')}
+ if(m[0]=='cam'){if(!/^0?1$/.test(m[1]||'')||!/^(on|off)$/.test(m[2]||''))return non('écris : cam 01 off');const b=besoin('CAM-01');if(b)return b;S.cam=m[2]=='off'?10:0;return oui(m[2]=='off'?'CAM-01 coupée, 10 s':'CAM-01 rallumée')}
+ if(c=='link'){if(o=='T')return non('link se tape sur l’ordinateur');if(!S.branche)return non('branche d’abord le câble');if(S.lien[S.branche])return non('déjà relié');S.lien[S.branche]=1;S.fait.link=1;return oui('liaison gardée, tu peux débrancher')}
+ if(m[0]=='copy'){if(o=='T')return non('copy se tape sur l’ordinateur');const b=besoin('SRV-01');if(b)return b;S.cle=true;S.fait.copy=1;return oui('cle-01.key copiée')}
+ return non('commande inconnue : '+(m[0]||'?'))}
+function lance(txt,o){if(S.occ||!txt.trim())return;S.occ={o,t:0,txt};maj()}
+function fin(){const {txt,o}=S.occ;S.occ=null;const [r,k]=exec(txt,o);if(o=='O'){S.log.push([txt,r,k]);S.log=S.log.slice(-9)}else S.der=[r,k];maj()}
+const actions=o=>{const L=['scan'],s=S.sel[o];const add=(id,...c)=>{if(pret(id,o))L.push(...c)};
+ if(o=='O'&&S.branche&&!S.lien[S.branche])L.push('link');
+ add('SRV-01','copy cle-01.key');if(pret('P-01',o))L.push(S.log_ok?'door 01 open':S.code?'login P-01 '+CODE:'login P-01 ');
+ add('DIS-01','ring DIS-01');add('LUM-01','light est '+(S.noir>0?'on':'off'));add('CAM-01','cam 01 '+(S.cam>0?'on':'off'));
+ if(s&&acces(s,o))L.push('info '+s);return L};
+const principal=o=>{const s=S.sel[o],a=s&&acces(s,o);
+ if(!a){if(o=='O'&&S.branche&&!S.lien[S.branche])return['Garder la liaison','link'];return['Scanner','scan']}
+ if(a[0]!='vert')return[a[1]=='pas encore détecté'?'Scanner':'Hors de portée',a[1]=='pas encore détecté'?'scan':null];
+ return{'DIS-01':['Faire sonner','ring DIS-01'],'LUM-01':S.noir>0?['Rallumer','light est on']:['Éteindre','light est off'],'CAM-01':S.cam>0?['Rallumer','cam 01 on']:['Couper la caméra','cam 01 off'],'P-01':S.log_ok?['Ouvrir','door 01 open']:S.code?['S’identifier','login P-01 '+CODE]:['Entrer le code','login P-01 '],'SRV-01':['Copier la clé','copy cle-01.key']}[s]};
+/* plan */
+const Y=y=>14-y,L=(...a)=>`<path d="${a.join('')}"/>`;
+const bur=[[9.6,1.3,2.2,1.4],[6,1.3,2.2,1.4],[5.8,4.9,2.2,1.4],[1.1,6.4,1.7,2],[5.6,8,2,1.2]],cai=[[13.6,4.6,.7,1.7],[1.7,1.8,.7,1.6]];
+const re=(b,x='')=>`<rect x="${b[0]}" y="${Y(b[1]+b[3])}" width="${b[2]}" height="${b[3]}" ${x}/>`;
+const fond=(()=>{let g='';for(let i=0;i<=16;i++)g+=`M${i} -.5V14.5`;for(let i=0;i<=14;i++)g+=`M-.5 ${i}H16.5`;
+ return `<path d="${g}" stroke="#1a3270" stroke-width=".025"/><path d="M0 14V0H9V7H16V14H15.3M14.3 14H0" fill="none" stroke="var(--trait)" stroke-width=".2"/><path d="M5 0V1.2M5 2.4V3.5H9M13.6 14V11.4" fill="none" stroke="var(--trait)" stroke-width=".14"/><g fill="none" stroke="#6f8fd0" stroke-width=".05">${bur.map(b=>re(b)+re([b[0]+b[2]/2-.35,b[1]+b[3]/2-.2,.7,.4])).join('')}${cai.map(b=>re(b)+`<path d="M${b[0]} ${Y(b[1])}l${b[2]} ${-b[3]}M${b[0]} ${Y(b[1]+b[3])}l${b[2]} ${b[3]}"/>`).join('')}${re([0,9.2,.7,1])}${re([15.4,5,.6,1])}</g>
+ <g fill="var(--doux)" font-size=".5" font-family="Barlow,sans-serif"><text x="9.6" y="9.3">Open space</text><text x="9.6" y="9.95" opacity=".75">161 m²</text></g>
+ <g stroke="var(--doux)" stroke-width=".06" fill="none"><path d="M10.4 4.9h5M10.4 4.7v.4M15.4 4.7v.4M14.9 2.7V1M14.9 1l-.35 .6M14.9 1l.35 .6"/></g><g fill="var(--doux)" font-size=".5" text-anchor="middle" font-family="Barlow,sans-serif"><text x="12.9" y="5.65">5 m</text><text x="14.9" y=".7">N</text></g>`})();
+function plan(o){let h=fond;const D=vus(o);
+ h+=S.vu?`<g fill="var(--doux)" font-size=".5" font-family="Barlow,sans-serif"><text x="5.5" y=".95">Salle serveur</text></g>`:`<g><rect x="5.15" y=".15" width="3.75" height="3.2" fill="#13265a" stroke="var(--doux)" stroke-width=".05" stroke-dasharray=".25 .2"/><text text-anchor="middle" fill="var(--doux)" font-size=".5" font-family="Barlow,sans-serif"><tspan x="7.05" y="1.6">Zone non</tspan><tspan x="7.05" dy=".65">cartographiée</tspan></text></g>`;
+ if(S.noir>0)h+=`<path d="M8 7H16V14H8zM8 3.5h1V7H8z" fill="#020714" opacity=".62"/>`;
+ h+=`<path d="M5 1.2V2.4" stroke="${S.porte>0?'var(--vert)':'var(--rouge)'}" stroke-width=".26" ${S.porte>0?'stroke-dasharray=".12 .9"':''}/>`;
+ if(o=='T'&&!dansSrv())h+=`<circle cx="${S.el[0]}" cy="${Y(S.el[1])}" r="12" fill="#5fa0ff" opacity=".07"/><circle cx="${S.el[0]}" cy="${Y(S.el[1])}" r="12" fill="none" stroke="#7fb0ff" stroke-width=".05" stroke-dasharray=".3 .3" opacity=".6"/>`;
+ if(!S.code)h+=`<g><rect x="6.6" y="8.6" width=".5" height=".5" fill="#ffd84d"/><text x="6.85" y="10.35" text-anchor="middle" fill="#ffe28a" font-size=".5" font-family="Barlow,sans-serif">note</text></g>`;
+ if(o=='O')for(const k in PRISE)if(k=='ARM'||S.vu){const p=PRISE[k].p;h+=`<g fill="none" stroke="${S.branche==k?'var(--vert)':'#ffd9b0'}" stroke-width=".08"><rect x="${k=='ARM'?.12:8.35}" y="${Y(p[1]+.5)}" width=".5" height="1"/>${S.branche==k?`<path d="M${k=='ARM'?.62:8.35} ${Y(p[1])}Q${(p[0]+S.el[0])/2} ${Y(p[1])+.7} ${S.el[0]} ${Y(S.el[1])}" stroke="var(--orange)" stroke-width=".12"/>`:''}</g>`}
+ for(const [id,a] of D){if(id=='SRV-01'&&!S.vu)continue;const d=DEV[id],s=S.sel[o]==id,c=s?'var(--orange)':a[0]=='vert'?'var(--vert)':'var(--gris)',x=d.p[0],y=Y(d.p[1]),lk=a[1]=='relié par link',hb=y>12.5;
+  h+=`<g data-id="${id}" tabindex="0" role="button" aria-label="${id}, ${a[1]}" style="cursor:pointer">${S.halo[o].includes(id)?`<circle cx="${x}" cy="${y}" r="1.25" fill="none" stroke="#fff" stroke-width=".1" opacity=".85"/><circle cx="${x}" cy="${y}" r="1.25" fill="#fff" opacity=".13"/>`:''}<circle cx="${x}" cy="${y}" r="1.35" fill="transparent"/><circle cx="${x}" cy="${y}" r=".78" fill="#0a1838" stroke="${c}" stroke-width="${s?.13:.08}"/>${id=='DIS-01'&&S.sonne>0?`<circle cx="${x}" cy="${y}" r="${1+(S.t*2%1)*.7}" fill="none" stroke="var(--orange)" stroke-width=".07"/>`:''}<path d="${d.ic}" transform="translate(${x-.5} ${y-.5}) scale(.0417)" fill="none" stroke="${c}" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>${lk?`<g transform="translate(${x+.6} ${y-.65})"><circle r=".36" fill="${c}"/><path d="M-.2 0h.4M-.08 -.12h-.07a.12 .12 0 0 0 0 .24h.07M.08 -.12h.07a.12 .12 0 0 1 0 .24h-.07" stroke="#0a1838" stroke-width=".06" fill="none"/></g>`:''}<text x="${Math.max(1,x)}" y="${hb?y-1.05:y+1.4}" text-anchor="middle" font-size=".56" font-weight="600" font-family="Barlow,sans-serif" fill="${s?'var(--orange)':a[0]=='vert'?'#eafff3':'#93a3c7'}" stroke="#0b1a3e" stroke-width=".16" paint-order="stroke">${id}</text></g>`}
+ const e=[S.el[0],Y(S.el[1])];h+=`<g pointer-events="none"><circle cx="${e[0]}" cy="${e[1]}" r=".75" fill="none" stroke="#9cc4ff" stroke-width=".05" opacity=".6"/><circle cx="${e[0]}" cy="${e[1]}" r=".48" fill="none" stroke="#9cc4ff" stroke-width=".06"/><circle cx="${e[0]}" cy="${e[1]}" r=".24" fill="#fff"/></g>`;
+ return h}
+/* objectifs */
+const OBJ=[['scan','Avec le téléphone, scanne les appareils publics.',null],['ring','Fais sonner le distributeur pour attirer le garde.',[10,2.9]],['code','Va lire la note sur le bureau : elle donne le code.',[7,6.8]],['link','Avec l’ordinateur, branche le câble sur l’armoire réseau et tape link.',[1.2,2.5]],['door','Reprends le téléphone : identifie-toi, puis ouvre la porte du serveur.',[3.6,12.2]],['copy','Entre dans la salle serveur, branche le câble et copie la clé.',[7.4,12.2]]];
+const suiv=()=>OBJ.findIndex(x=>!S.fait[x[0]]);
+function maj(){
+ $('pts').innerHTML=OBJ.map((x,i)=>`<i class="${S.fait[x[0]]?'ok':i==suiv()?'ici':''}"></i>`).join('');
+ const n=suiv();$('obj').innerHTML=n<0?'<b>Clé copiée.</b> Tu as utilisé les deux interfaces du début à la fin.':`<b>À faire :</b> ${OBJ[n][1]}`;$('aller').hidden=n<0||!OBJ[n][2];
+ for(const o of['T','O']){
+  const s=S.sel[o],a=s&&acces(s,o),D=vus(o),ok=D.filter(x=>x[1][0]=='vert').length;if(s&&!a){S.sel[o]=null;S.halo[o]=[];return maj()}
+  $('puce'+o).textContent=ok?ok+(ok>1?' disponibles':' disponible'):'aucun disponible';$('puce'+o).classList.toggle('non',!ok);
+  let nom,et,col,inf;
+  if(s){nom=`${s}, ${DEV[s].n.toLowerCase()}`;et=a[1];col=a[0]=='vert'?'var(--vert)':'#93a3c7';
+   inf=S.halo[o]&&S.log_info?.[o]==s?'':'';inf={'DIS-01':S.sonne>0?'Il sonne en ce moment.':'Attire le garde en bas de la salle.','LUM-01':S.noir>0?`Éteint, encore ${Math.ceil(S.noir)} s.`:'Éclaire toute la moitié est.','CAM-01':S.cam>0?`Coupée, encore ${Math.ceil(S.cam)} s.`:'Surveille la porte, puis le bas de la salle.','P-01':S.bloc>0?`Bloquée, encore ${Math.ceil(S.bloc)} s.`:S.porte>0?`Ouverte, encore ${Math.ceil(S.porte)} s.`:S.log_ok?'Fermée, code accepté.':S.code?'Fermée. Le code est dans ton carnet : 4719.':'Fermée. Il faut un code.','SRV-01':S.cle?'Clé déjà copiée.':'Contient la clé cle-01.key.'}[s];
+   if(S.halo[o].length||DEV[s].lie.length==0&&0)inf+=` Relié à : ${DEV[s].txt}.`}
+  else if(o=='T'){nom='Aucun appareil choisi';et=dansSrv()?'aucun signal, murs en béton armé':'signal faible';col=dansSrv()?'var(--rouge)':'var(--doux)';inf='Touche un appareil sur le plan, ou lance un scan.'}
+  else{nom=S.branche?'Câble branché':ok?'Liaison active':'Câble requis';et=S.branche?'sur '+(S.branche=='ARM'?'l’armoire réseau':'le serveur'):ok?'sans câble':'aucun accès';col=S.branche||ok?'var(--vert)':'var(--rouge)';inf=S.branche&&!S.lien[S.branche]?'Tape link pour garder l’accès une fois débranché.':S.branche||ok?'Choisis un appareil sur le plan.':'Approche Elias de l’armoire réseau, en bas à gauche.'}
+  $('nom'+o).textContent=nom;$('etat'+o).textContent=et;$('etat'+o).style.color=col;$('info'+o).textContent=inf;
+  const [t,c]=principal(o),b=$('agir'+o),oc=S.occ?.o==o;b.disabled=!c||!!S.occ;b.innerHTML=`<i></i>${oc?'En cours…':t}<small>${oc?S.occ.txt:c||'approche-toi'}</small>`;b.dataset.c=c||'';
+  const v=$('c'+o).value.toLowerCase();$('s'+o).innerHTML=actions(o).filter(x=>x.toLowerCase().startsWith(v)).slice(0,6).map(x=>`<button type="button" data-c="${x}">${x.endsWith(' ')?x+'…':x}</button>`).join('');
+  $('plan'+o).innerHTML=plan(o)}
+ $('dT').textContent=S.der[0];$('dT').className='der '+S.der[1];
+ $('log').innerHTML=S.log.length?S.log.map(l=>`<li>› ${l[0].replace(/[&<>]/g,'')}<span class="${l[2]}">${l[1].replace(/[&<>]/g,'')}</span></li>`).join(''):'<li><span>Session vide. Branche le câble pour commencer.</span></li>';
+ const nl=Object.keys(S.lien).length;$('liens').textContent=`Liaisons : ${nl} sur 3`;$('cabl').textContent=S.branche?'câble branché':'câble non branché';
+ const pr=Object.keys(PRISE).find(k=>dist(S.el,PRISE[k].p)<2&&(k=='SRV')==dansSrv());$('cable').disabled=!S.branche&&!pr;$('cable').textContent=S.branche?'Débrancher le câble':pr?'Brancher le câble':'Aucune prise à côté';$('cable').dataset.k=pr||'';
+ const cam=acces('CAM-01','O');$('camX').hidden=!!cam&&S.cam<=0;$('camN').hidden=!cam||S.cam>0;$('camX').textContent=!cam?'Aucune caméra accessible.':'CAM-01 coupée.';
+ const q=dansSrv()?0:S.el[0]<9?2:3;$('sig').innerHTML=[5,8,11,15].map((x,i)=>`<i style="height:${x}px" class="${i<q?'on':''}"></i>`).join('')}
+/* entrées */
+const saisir=(o,c)=>{const i=$('c'+o);if(c.endsWith(' ')){i.value=c;i.focus();maj()}else{i.value='';lance(c,o)}};
+for(const o of['T','O']){
+ $('f'+o).onsubmit=e=>{e.preventDefault();const i=$('c'+o),v=i.value;i.value='';lance(v,o)};$('c'+o).oninput=maj;
+ $('s'+o).onclick=e=>{const b=e.target.closest('button');b&&saisir(o,b.dataset.c)};$('agir'+o).onclick=e=>{const c=e.currentTarget.dataset.c;c&&saisir(o,c)};
+ const P=$('plan'+o),choisir=id=>{S.sel[o]=S.sel[o]==id?null:id;S.halo[o]=[];maj()};
+ P.addEventListener('click',e=>{const g=e.target.closest('[data-id]');if(g)return choisir(g.dataset.id);const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(P.getScreenCTM().inverse());bouge([q.x,14-q.y])});
+ P.addEventListener('keydown',e=>{const g=e.target.closest('[data-id]');if(g&&(e.key=='Enter'||e.key==' ')){e.preventDefault();choisir(g.dataset.id)}})}
+function bouge(p){let [x,y]=[Math.max(.5,Math.min(15.5,p[0])),Math.max(.5,Math.min(13.5,p[1]))];if(x>8.6&&y>6.6)Math.abs(x-8.6)<Math.abs(y-6.6)?x=8.6:y=6.6;
+ const s=x>4.9&&y>10.4;if(s){x=Math.max(5.5,x);y=Math.max(11,y)}
+ if(s!=dansSrv()&&S.porte<=0){S.der=['la porte du serveur est fermée','err'];S.log.push(['déplacement','la porte du serveur est fermée','err']);return maj()}
+ S.but=s!=dansSrv()?[s?[4.3,12.2]:[5.7,12.2],s?[5.7,12.2]:[4.3,12.2],[x,y]]:[[x,y]]}
+$('cable').onclick=()=>{S.branche=S.branche?null:$('cable').dataset.k||null;maj()};
+$('aller').onclick=()=>{const o=OBJ[suiv()];o?.[2]&&bouge(o[2])};
+$('rec').onclick=()=>{S=neuf();$('cT').value=$('cO').value='';maj()};
+$('temps').onclick=()=>{lent=!lent;$('temps').setAttribute('aria-pressed',lent);$('temps').textContent=lent?'Temps ralenti':'Temps normal'};
+const vue=v=>{$('scene').dataset.vue=v;$('bTel').setAttribute('aria-pressed',v=='tel');$('bOrd').setAttribute('aria-pressed',v=='ord');taille()};
+$('bTel').onclick=()=>vue('tel');$('bOrd').onclick=()=>vue('ord');
+let entier=false;$('zoom').onclick=()=>{entier=!entier;$('zoom').setAttribute('aria-pressed',entier);$('zoom').textContent=entier?'Agrandir l’écran':'Voir l’écran en entier';taille()};
+function taille(){const w=$('cadre').clientWidth;if(!w)return;let k=Math.min(1,w/1108);if(!entier&&k<.72)k=.72;$('port').style.transform=`scale(${k})`;$('port').style.marginLeft=14*k+'px';$('boite').style.width=1108*k+'px';$('boite').style.height=698*k+'px'}
+const obs=new ResizeObserver(taille);obs.observe($('scene'));
+/* caméra : vrai rendu de la salle */
+const cv=$('cv'),cx=cv.getContext('2d'),C=[.3,13.7,2.6];
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const BX=[];const bx=(x0,y0,x1,y1,z0,z1,c)=>BX.push([x0,y0,x1,y1,z0,z1,hex(c)]);
+const mur=(x0,y0,x1,y1)=>{const n=Math.ceil(Math.hypot(x1-x0,y1-y0)/1.6);for(let i=0;i<n;i++){const a=x0+(x1-x0)*i/n,b=y0+(y1-y0)*i/n,c=x0+(x1-x0)*(i+1)/n,d=y0+(y1-y0)*(i+1)/n;bx(a-(x0==x1?.08:0),b-(y0==y1?.08:0),c+(x0==x1?.08:0),d+(y0==y1?.08:0),0,3,'#c3c6cb')}};
+mur(0,0,0,13);mur(0,0,16,0);mur(16,0,16,7);mur(9,7,16,7);mur(9,7,9,14);mur(5,10.5,9,10.5);mur(5,10.5,5,11.6);mur(5,12.8,5,14);mur(13.6,0,13.6,2.6);
+for(const b of bur){bx(b[0],b[1],b[0]+b[2],b[1]+b[3],.68,.78,'#d9a066');bx(b[0]+.1,b[1]+.1,b[0]+.25,b[1]+b[3]-.1,0,.68,'#8d6238');bx(b[0]+b[2]-.25,b[1]+.1,b[0]+b[2]-.1,b[1]+b[3]-.1,0,.68,'#8d6238');bx(b[0]+b[2]/2-.35,b[1]+b[3]/2-.05,b[0]+b[2]/2+.35,b[1]+b[3]/2+.05,.78,1.22,'#2b3040')}
+for(const b of cai)bx(b[0],b[1],b[0]+b[2],b[1]+b[3],0,1.1,'#8f9b6e');
+bx(.05,2,.6,3,0,1.6,'#3a7f62');bx(3.4,.05,4.4,.65,0,1.7,'#e07b39');bx(3.55,.65,4.25,.7,.8,1.5,'#ffd9a0');bx(15.4,5,15.95,6,0,1.6,'#7d5bb0');bx(.05,9.2,.7,10.2,0,1.8,'#7b5a3c');bx(8.75,7.45,8.92,7.95,1,1.5,'#58d68d');
+const plante=(x,y)=>{bx(x-.2,y-.2,x+.2,y+.2,0,.4,'#b5532f');bx(x-.3,y-.3,x+.3,y+.3,.4,1.1,'#4c8a57');bx(x-.18,y-.18,x+.18,y+.18,1.1,1.5,'#5fa56b')};plante(.6,.6);plante(15.4,.7);plante(12.9,6.5);
+function rendu(){const t=S.t%12,A=340,B=292,k=x=>x*x*(3-2*x),yaw=(t<4?A:t<6?A+(B-A)*k((t-4)/2):t<10?B:B+(A-B)*k((t-10)/2))*Math.PI/180,W=cv.width,H=cv.height,pi=.36,f=W/2/Math.tan(.62),co=Math.cos(yaw),si=Math.sin(yaw),cp=Math.cos(pi),sp=Math.sin(pi);
+ const cam=p=>{const dx=p[0]-C[0],dy=p[1]-C[1],h=p[2]-C[2],fw=dx*co+dy*si,r=dx*si-dy*co;return[r,h*cp+fw*sp,fw*cp-h*sp]};
+ const des=(P,c,l)=>{let q=P.map(cam),o=[];for(let i=0;i<q.length;i++){const a=q[i],b=q[(i+1)%q.length];if(a[2]>.12)o.push(a);if(a[2]>.12!=b[2]>.12){const u=(.12-a[2])/(b[2]-a[2]);o.push(a.map((v,j)=>v+(b[j]-v)*u))}}if(o.length<3)return;cx.beginPath();o.forEach((p,i)=>cx[i?'lineTo':'moveTo'](W/2+p[0]/p[2]*f,H/2-p[1]/p[2]*f));const m=c.map(v=>Math.min(255,v*l)|0);cx.fillStyle=cx.strokeStyle=`rgb(${m})`;cx.lineWidth=1;cx.fill();cx.stroke()};
+ const lum=(x,y,z)=>{const d=Math.hypot(x-C[0],y-C[1]);return(1.08-Math.min(.5,d*.026))*(S.noir>0&&x>8?.28:1)};
+ cx.fillStyle='#1a2340';cx.fillRect(0,0,W,H);
+ for(let i=0;i<16;i++)for(let j=0;j<14;j++)if(!(i>8&&j>6)){const l=lum(i+.5,j+.5),s=(i*7+j*13)%5*.018;des([[i,j,0],[i+1,j,0],[i+1,j+1,0]],[108,116,134],l*(.92+s));des([[i,j,0],[i+1,j+1,0],[i,j+1,0]],[108,116,134],l*(.98-s))}
+ for(let i=0;i<8;i++)for(let j=0;j<7;j++)if(!(i>4&&j>3||i==4&&j>3))des([[i*2,j*2,3],[i*2+2,j*2,3],[i*2+2,j*2+2,3],[i*2,j*2+2,3]],[78,86,108],lum(i*2+1,j*2+1)*(.9+(i+j)%2*.06));
+ for(const [x,y] of [[2.5,10],[2.5,5],[7,3.4],[11.5,4]])des([[x-.7,y-.18,2.97],[x+.7,y-.18,2.97],[x+.7,y+.18,2.97],[x-.7,y+.18,2.97]],S.noir>0&&x>8?[50,55,70]:[255,196,130],1);
+ const Q=[],face=(b,P,n)=>{const m=P.reduce((a,p)=>a.map((v,i)=>v+p[i]/4),[0,0,0]),v=m.map((x,i)=>x-C[i]);if(v[0]*n[0]+v[1]*n[1]+v[2]*n[2]>=0)return;Q.push([Math.hypot(...v),P,b[6],lum(m[0],m[1])*(n[2]?1.12:n[0]?.88:.74),b])};
+ const mob=[...BX];if(S.porte<=0)mob.push([4.94,11.6,5.06,12.8,0,2.3,hex('#d64a3a')]);mob.push([4.92,11.6,5.08,12.8,2.3,3,hex('#c3c6cb')]);
+ const pers=(p,c,cap)=>{const [x,y]=p;mob.push([x-.2,y-.16,x+.2,y+.16,0,.8,hex('#2a2f3d')],[x-.27,y-.18,x+.27,y+.18,.8,1.45,hex(c)],[x-.15,y-.15,x+.15,y+.15,1.45,1.75,hex('#e8bd95')],[x-.18,y-.18,x+.18,y+.18,1.68,1.85,hex(cap)])};
+ pers(S.g.p,'#2f56ad','#1b2f63');if(!dansSrv())pers(S.el,'#e0762e','#3b2a1f');
+ for(const b of mob){const [a,c,d,e,z,w]=b;face(b,[[a,c,z],[a,e,z],[a,e,w],[a,c,w]],[-1,0,0]);face(b,[[d,c,z],[d,e,z],[d,e,w],[d,c,w]],[1,0,0]);face(b,[[a,c,z],[d,c,z],[d,c,w],[a,c,w]],[0,-1,0]);face(b,[[a,e,z],[d,e,z],[d,e,w],[a,e,w]],[0,1,0]);face(b,[[a,c,w],[d,c,w],[d,e,w],[a,e,w]],[0,0,1])}
+ Q.sort((a,b)=>b[0]-a[0]);for(const [,P,c,l] of Q){des([P[0],P[1],P[2]],c,l*1.025);des([P[0],P[2],P[3]],c,l*.965)}}
+/* boucle */
+const RO=[[12.6,3.8],[4.2,3.8],[4.2,10]];let av=0,sec=-1;
+function pas(p,b,v){const d=dist(p,b);if(d<=v){p[0]=b[0];p[1]=b[1];return true}p[0]+=(b[0]-p[0])/d*v;p[1]+=(b[1]-p[1])/d*v}
+function boucle(n){const r=Math.min(.05,(n-av)/1000||0),dt=r*(lent?.3:1);av=n;S.t+=dt;let re_=false;
+ for(const k of['porte','cam','noir','sonne','bloc'])if(S[k]>0){S[k]=Math.max(0,S[k]-dt);if(!S[k])re_=true}
+ const g=S.g;if(g.pause>0)g.pause-=dt;else if(g.q.length){if(g.q[0]=='att'){g.pause=6;g.q.shift()}else if(pas(g.p,g.q[0],1.8*dt)){g.q.shift();if(!g.q.length){g.i=0;g.s=1}}}else if(pas(g.p,RO[g.i],1.5*dt)){if(g.i==0||g.i==2){g.pause=2;g.s=g.i?-1:1}g.i+=g.s}
+ if(S.but){if(pas(S.el,S.but[0],6*r)){S.but.shift();if(!S.but.length)S.but=null}re_=true;if(dansSrv()&&!S.vu)S.vu=true;if(!S.code&&dist(S.el,[6.8,5.2])<2){S.code=true;S.fait.code=1;S.der=['note lue, le code est 4719','bon'];S.log.push(['note du bureau','le code est 4719','bon'])}
+  if(S.branche&&dist(S.el,PRISE[S.branche].p)>2.2){S.log.push(['câble',S.lien[S.branche]?'débranché, la liaison reste active':'débranché, accès perdu',S.lien[S.branche]?'bon':'err']);S.branche=null}}
+ if(S.occ){S.occ.t+=r;const b=$('agir'+S.occ.o).firstChild;if(b)b.style.width=Math.min(100,S.occ.t/.7*100)+'%';if(S.occ.t>.7)fin()}
+ const q=Math.ceil(S.porte)+Math.ceil(S.cam)*20+Math.ceil(S.noir)*400+Math.ceil(S.bloc)*9000+(S.sonne>0?(S.t*8|0):0);if(re_||q!=sec){sec=q;maj()}
+ if(cv.offsetParent&&acces('CAM-01','O')&&S.cam<=0)rendu();requestAnimationFrame(boucle)}
+vue('tel');maj();requestAnimationFrame(boucle);
+}</script></body></html>

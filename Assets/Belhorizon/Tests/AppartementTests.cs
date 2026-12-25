@@ -1,0 +1,1194 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using UnityEngine.UIElements;
+
+namespace Belhorizon
+{
+    /// <summary>Mesures et passages de l'appartement, dans le repère du plan complet.</summary>
+    public class AppartementTests
+    {
+        Transform racine;
+        DeplacementElias elias;
+        CharacterController corps;
+        Keyboard clavier;
+        Mouse souris;
+        InputSettings.EditorInputBehaviorInPlayMode ancienComportement;
+        InputSettings.BackgroundBehavior ancienArrierePlan;
+
+        [UnitySetUp]
+        public IEnumerator Preparer()
+        {
+            ancienComportement = InputSystem.settings.editorInputBehaviorInPlayMode;
+            ancienArrierePlan = InputSystem.settings.backgroundBehavior;
+            InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            clavier = InputSystem.AddDevice<Keyboard>();
+            souris = InputSystem.AddDevice<Mouse>();
+            Time.captureFramerate = 60;
+            yield return SceneManager.LoadSceneAsync("Appartement");
+            racine = GameObject.Find("Appartement").transform;
+            elias = Object.FindAnyObjectByType<DeplacementElias>();
+            corps = elias.GetComponent<CharacterController>();
+            for (int i = 0; i < 10; i++) yield return null;
+        }
+
+        [TearDown]
+        public void Ranger()
+        {
+            Time.captureFramerate = 0;
+            InputSystem.RemoveDevice(clavier);
+            InputSystem.RemoveDevice(souris);
+            InputSystem.settings.editorInputBehaviorInPlayMode = ancienComportement;
+            InputSystem.settings.backgroundBehavior = ancienArrierePlan;
+        }
+
+        Vector3 Monde(float x, float y, float z) => racine.TransformPoint(new Vector3(x, y, z));
+        Vector3 Place => racine.InverseTransformPoint(elias.transform.position);
+
+        float Rayon(float x, float y, float z, Vector3 sens)
+        {
+            Assert.IsTrue(Physics.Raycast(Monde(x, y, z), sens, out var touche, 30), $"rien depuis {x} ; {z} vers {sens}");
+            return touche.distance;
+        }
+
+        // Distance entre les murs, mesurée au-dessus des meubles. Les murs font 20 cm, centrés sur les lignes du plan.
+        [UnityTest]
+        public IEnumerator Les_Pieces_Ont_Les_Mesures_Du_Plan()
+        {
+            Assert.AreEqual(new Vector3(2.3f, 3, 4.9f), racine.position);
+            void Piece(string nom, float x, float z, float largeur, float longueur)
+            {
+                const float y = 2.45f;
+                Assert.AreEqual(largeur - 0.2f, Rayon(x, y, z, Vector3.left) + Rayon(x, y, z, Vector3.right), 0.01f, nom + ", largeur");
+                Assert.AreEqual(longueur - 0.2f, Rayon(x, y, z, Vector3.back) + Rayon(x, y, z, Vector3.forward), 0.01f, nom + ", longueur");
+                Assert.AreEqual(2.6f, Rayon(x, y, z, Vector3.up) + y, 0.01f, nom + ", plafond");
+            }
+            Piece("salon", 5.8f, 7, 5, 6.6f);
+            Piece("entrée", 6.5f, 4.2f, 5, 2.4f);
+            Piece("cuisine", 3.3f, 8.2f, 4, 4.4f);
+            Piece("chambre d'Elias", 2, 6, 4, 4.6f);
+            Piece("chambre d'Hélène", 10, 8.5f, 4, 5);
+            Piece("salle de bain", 10, 5.5f, 4, 4);
+            Piece("palier", 5, 2, 7, 2.9f);
+            Piece("atelier", 8.5f, 1, 4, 2.9f);
+
+            void Passage(string nom, float x, float z, bool versX, float largeur)
+            {
+                Vector3 a = versX ? Vector3.left : Vector3.back;
+                Assert.AreEqual(largeur, Rayon(x, 1, z, a) + Rayon(x, 1, z, -a), 0.01f, nom);
+                Assert.AreEqual(2.2f, Rayon(x, 1, z, Vector3.up) + 1, 0.01f, nom + ", hauteur");
+            }
+            Passage("porte d'entrée", 5.5f, 3, true, 1);
+            Passage("entrée vers salon", 6.5f, 5.4f, true, 2.2f);
+            Passage("salon vers cuisine", 4, 9.9f, false, 1.4f);
+            Passage("salle de bain", 9, 4.4f, false, 1);
+            Passage("chambre d'Elias", 4, 6.5f, false, 1);
+            Passage("chambre d'Hélène", 9, 9.9f, false, 1);
+            Passage("passage secret", 8.1f, 3, true, 1);
+            yield break;
+        }
+
+        // Tous les endroits accessibles à pied à l'étage, sur une grille de 10 cm.
+        [UnityTest]
+        public IEnumerator On_Peut_Aller_Dans_Toutes_Les_Pieces_Sans_Sortir()
+        {
+            elias.enabled = false; corps.enabled = false;
+            Physics.SyncTransforms();
+            bool Libre(Vector2Int c)
+            {
+                Vector3 p = Monde(c.x * 0.1f, 0, c.y * 0.1f);
+                return Physics.Raycast(p + Vector3.up * 0.2f, Vector3.down, 0.25f) && !Physics.CheckCapsule(p + Vector3.up * 0.35f, p + Vector3.up * 1.5f, 0.3f);
+            }
+            var vus = new HashSet<Vector2Int>();
+            void Parcourir()
+            {
+            vus.Clear();
+            var file = new Queue<Vector2Int>();
+            var depart = new Vector2Int(55, 22);
+            Assert.IsTrue(Libre(depart));
+            vus.Add(depart); file.Enqueue(depart);
+            while (file.Count > 0)
+            {
+                var c = file.Dequeue();
+                Assert.IsTrue(c.x > 0 && c.x < 130 && c.y > 1 && c.y < 120, $"sortie de l'appartement en {c}");
+                foreach (var d in new[] { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right })
+                    if (!vus.Contains(c + d) && Libre(c + d)) { vus.Add(c + d); file.Enqueue(c + d); }
+            }
+            }
+            // Au départ : la chambre d'Elias est verrouillée et l'atelier caché.
+            Parcourir();
+            Assert.IsFalse(vus.Contains(new Vector2Int(26, 53)), "chambre d'Elias ouverte");
+            Assert.IsFalse(vus.Contains(new Vector2Int(100, 11)), "atelier ouvert");
+            Assert.IsTrue(vus.Contains(new Vector2Int(81, 35)), "penderie fermée");
+            racine.Find("Meubles/Porte d'Elias").gameObject.SetActive(false);
+            var fond = Object.FindAnyObjectByType<FondSecret>();
+            fond.Utiliser();
+            yield return Jusqua(() => fond.Ouvert, 3, "fond ouvert");
+            Physics.SyncTransforms();
+            Parcourir();
+            void Atteint(string nom, float x, float z) =>
+                Assert.IsTrue(vus.Contains(new Vector2Int(Mathf.RoundToInt(x * 10), Mathf.RoundToInt(z * 10))), nom + " inaccessible");
+            Atteint("palier", 5, 1.5f);
+            Atteint("entrée", 6.5f, 4.2f);
+            Atteint("interphone", 4.9f, 4);
+            Atteint("salon, derrière la chaise", 6.2f, 9.8f);
+            Atteint("salon, à droite de la chaise", 7f, 10.4f);
+            Atteint("prise réseau", 8.5f, 10.8f);
+            Atteint("lampe", 5, 6.3f);
+            Atteint("mur d'enquête", 8, 7);
+            Atteint("radio", 6.3f, 7.2f);
+            Atteint("cuisine, photo", 2.2f, 8.2f);
+            Atteint("cuisine, plan de travail", 2, 10.7f);
+            Atteint("chambre d'Elias", 2.6f, 5.3f);
+            Atteint("chambre d'Hélène", 11, 9.4f);
+            Atteint("salle de bain", 11, 5);
+            Atteint("penderie", 8.1f, 3.5f);
+            Atteint("atelier, ordinateur", 10, 1.1f);
+            Debug.Log("DIAG surface au sol : " + (vus.Count * 0.01f).ToString("0.0") + " m²");
+            yield break;
+        }
+
+        void Avancer(Vector2 but)
+        {
+            for (int i = 0; i < 400; i++)
+            {
+                Vector3 vers = new Vector3(but.x, 0, but.y) - Place;
+                vers.y = 0;
+                if (vers.magnitude < 0.05f) return;
+                corps.Move(Vector3.ClampMagnitude(vers, 0.05f) + Vector3.down * 0.1f);
+            }
+            Assert.Fail($"bloqué en {Place}, vers {but}");
+        }
+
+        [UnityTest]
+        public IEnumerator L_Escalier_Se_Descend_Et_Se_Remonte()
+        {
+            elias.enabled = false;
+            elias.Placer(Monde(4, 0.05f, 2.25f), 270, false);
+            Avancer(new Vector2(0.7f, 2.25f));
+            Assert.AreEqual(-1.5f, Place.y, 0.06f, "demi-palier");
+            Avancer(new Vector2(0.7f, 0.85f));
+            Avancer(new Vector2(3.9f, 0.85f));
+            Assert.AreEqual(-3f, Place.y, 0.06f, "bas de l'escalier");
+            Avancer(new Vector2(0.7f, 0.85f));
+            Avancer(new Vector2(0.7f, 2.25f));
+            Avancer(new Vector2(4, 2.25f));
+            Assert.AreEqual(0f, Place.y, 0.06f, "retour au palier");
+
+            // Avec la vraie touche : une volée dans chaque sens, à la vitesse normale.
+            elias.enabled = true;
+            InputSystem.QueueStateEvent(clavier, new KeyboardState(Key.W));
+            elias.Placer(Monde(4, 0.05f, 2.25f), 270, false);
+            for (int i = 0; i < 75; i++) yield return null;
+            Assert.AreEqual(-1.5f, Place.y, 0.06f, "descendu en marchant");
+            Assert.Less(Place.x, 0.9f);
+            elias.Placer(elias.transform.position, 90, false);
+            for (int i = 0; i < 75; i++) yield return null;
+            Assert.AreEqual(0f, Place.y, 0.06f, "remonté en marchant");
+            Assert.Greater(Place.x, 3.8f);
+        }
+
+        // On pousse Elias contre tout, dans 16 directions, debout puis accroupi. Il ne monte sur aucun meuble.
+        // Le petit soulèvement dans un coin est corrigé par DeplacementElias, testé plus bas.
+        [UnityTest]
+        public IEnumerator Elias_Ne_Traverse_Rien_Et_Ne_Tombe_Pas()
+        {
+            elias.enabled = false;
+            foreach (float taille in new[] { 1.8f, 0.9f })
+            {
+                corps.height = taille; corps.center = Vector3.up * taille / 2;
+                foreach (var d in new[] { new Vector2(5.5f, 2), new Vector2(4.2f, 0.8f), new Vector2(6.5f, 4.2f), new Vector2(8.1f, 3.4f), new Vector2(8.5f, 0.8f), new Vector2(10, 1), new Vector2(6.5f, 9.8f), new Vector2(8.4f, 10.7f), new Vector2(5, 6.5f), new Vector2(2.2f, 8.2f), new Vector2(2, 10.6f), new Vector2(2.6f, 5.3f), new Vector2(11, 9), new Vector2(11, 5), new Vector2(0.7f, 1.5f) })
+                    for (int a = 0; a < 16; a++)
+                    {
+                        corps.enabled = false;
+                        elias.transform.position = Monde(d.x, d.x < 1 ? -1.45f : 0.05f, d.y);
+                        corps.enabled = true;
+                        Vector3 dir = Quaternion.Euler(0, a * 22.5f, 0) * Vector3.forward;
+                        for (int i = 0; i < 200; i++) corps.Move(dir * 0.05f + Vector3.down * 0.05f);
+                        Vector3 p = Place;
+                        bool escalier = p.x < 4.5f && p.z < 3;
+                        Assert.IsTrue(p.x > 0 && p.x < 13 && p.z > 0.1f && p.z < 12 && p.y < 0.3f && p.y > (escalier ? -3.05f : -0.05f),
+                            $"départ {d}, direction {a * 22.5f}°, taille {taille} : arrivé en {p}");
+                    }
+            }
+            yield break;
+        }
+
+        // Coincé entre deux meubles, Elias ne doit pas rester perché sur leur bord. Joué avec la vraie touche.
+        [UnityTest, Timeout(120000)]
+        public IEnumerator Elias_Ne_Reste_Pas_Perche_Dans_Un_Coin()
+        {
+            Camera.main.enabled = false;
+            int perches = 0;
+            InputSystem.QueueStateEvent(clavier, new KeyboardState(Key.W));
+            for (int z = 0; z <= 10; z++)
+                for (int angle = 40; angle <= 140; angle += 5)
+                {
+                    elias.Placer(Monde(10.6f, 0.05f, 9.2f + z * 0.07f), angle, false);
+                    for (int i = 0; i < 55; i++) yield return null;
+                    if (Place.y > 0.1f) perches++;
+                }
+            Debug.Log("DIAG perché dans le coin : " + perches + " sur 231");
+            Assert.AreEqual(0, perches);
+        }
+
+        // Les objets créés dans Blender tiennent dans les cubes validés, qui servent encore aux collisions.
+        [UnityTest]
+        public IEnumerator Les_Objets_Gardent_Les_Proportions()
+        {
+            var paires = new (string modele, string[] cubes)[]
+            {
+                ("Canape", new[] { "Canapé", "Dossier du canapé" }), ("TableBasse", new[] { "Table basse" }), ("BureauMoka", new[] { "Bureau de Moka" }), ("Moka", new[] { "Moka" }), ("Chaise", new[] { "Chaise de Moka" }),
+                ("Telephone", new[] { "Téléphone" }), ("PorteElias", new[] { "Porte d'Elias" }), ("FondPenderie", new[] { "Penderie, fond" }), ("PriseReseau", new[] { "Prise réseau" }), ("Radio", new[] { "Radio" }), ("Lampe", new[] { "Lampe" }), ("Plante", new[] { "Plante" }), ("MurEnquete", new[] { "Mur d'enquête" }),
+                ("Penderie", new[] { "Penderie, côté gauche", "Penderie, côté droit", "Penderie, dessus" }), ("MeubleEntree", new[] { "Meuble de l'entrée" }), ("Interphone", new[] { "Interphone" }),
+                ("PlanTravailHaut", new[] { "Plan de travail, haut" }), ("PlanTravailGauche", new[] { "Plan de travail, gauche" }), ("TableCuisine", new[] { "Table de la cuisine" }),
+                ("ArmoireElias", new[] { "Armoire d'Elias" }), ("LitElias", new[] { "Lit d'Elias", "Oreiller d'Elias" }), ("BureauElias", new[] { "Bureau d'Elias" }),
+                ("Bibliotheque", new[] { "Bibliothèque" }), ("LitHelene", new[] { "Lit d'Hélène", "Oreiller d'Hélène" }), ("Chevet", new[] { "Chevet d'Hélène" }), ("CommodeHelene", new[] { "Commode d'Hélène" }),
+                ("Lavabo", new[] { "Lavabo" }), ("Baignoire", new[] { "Baignoire" }),
+                ("Ascenseur", new[] { "Ascenseur" }),
+                ("BureauAtelier", new[] { "Bureau de l'atelier" }), ("Ordinateur", new[] { "Ordinateur" }), ("MeubleAtelier", new[] { "Petit meuble de l'atelier" }),
+            };
+            foreach (var (modele, cubes) in paires)
+            {
+                var place = racine.Find("Meubles/" + cubes[0]).GetComponent<Collider>().bounds;
+                foreach (string cube in cubes)
+                {
+                    var objet = racine.Find("Meubles/" + cube);
+                    Assert.IsNull(objet.GetComponent<Renderer>(), cube + " doit être invisible");
+                    place.Encapsulate(objet.GetComponent<Collider>().bounds);
+                }
+                // L'écran relevé dépasse du cube, qui ne marquait que la place de l'ordinateur.
+                if (modele == "Ordinateur") place.max += Vector3.up * 0.25f;
+                var vu = Objet(modele).GetComponentInChildren<Renderer>().bounds;
+                Debug.Log($"DIAG {modele} : {vu.size:F2} dans {place.size:F2}");
+                Assert.AreEqual(place.min.y, vu.min.y, 0.02f, modele + " ne touche pas son support");
+                place.Expand(0.04f);
+                Assert.IsTrue(place.Contains(vu.min) && place.Contains(vu.max), $"{modele} dépasse : {vu} hors de {place}");
+            }
+            foreach (var rendu in racine.GetComponentsInChildren<MeshRenderer>())
+                if (rendu.GetComponentInParent<Transform>().parent.name.EndsWith("objets"))
+                    foreach (var mat in rendu.sharedMaterials) StringAssert.Contains("Universal Render Pipeline", mat.shader.name, rendu.name);
+            yield break;
+        }
+
+        // Les objets d'une pièce sont rangés dans « Salon, objets », « Entrée, objets »…
+        Transform Objet(string modele)
+        {
+            foreach (Transform piece in racine)
+                if (piece.name.EndsWith(", objets") && piece.Find(modele) is { } objet) return objet;
+            Assert.Fail(modele + " introuvable");
+            return null;
+        }
+
+        // ---------- Réveil de Moka ----------
+
+        VisualElement Affichage => GameObject.Find("Affichage de la pause").GetComponent<UIDocument>().rootVisualElement;
+        string Invite => Affichage.Q("invite").resolvedStyle.display == DisplayStyle.None ? null : Affichage.Q<Label>("invite").text;
+        Lampes Groupe(string nom) => racine.GetComponentsInChildren<Lampes>().Single(l => l.name == nom);
+
+        IEnumerator Appuyer(Key touche)
+        {
+            InputSystem.QueueStateEvent(clavier, new KeyboardState(touche));
+            yield return null;
+            yield return null;
+            InputSystem.QueueStateEvent(clavier, new KeyboardState());
+            yield return null;
+            yield return null;
+        }
+
+        // Regard vers le bas avec la vraie souris.
+        IEnumerator Baisser(float degres)
+        {
+            InputSystem.QueueStateEvent(souris, new MouseState { delta = new Vector2(0, -degres * 10) });
+            yield return null;
+            InputSystem.QueueStateEvent(souris, new MouseState());
+            yield return null;
+            Assert.AreEqual(degres, Camera.main.transform.localEulerAngles.x, 1f);
+        }
+
+        IEnumerator Attendre(int images) { for (int i = 0; i < images; i++) yield return null; }
+
+        IEnumerator Jusqua(System.Func<bool> condition, float max, string quoi)
+        {
+            float fin = Time.time + max;
+            while (!condition() && Time.time < fin) yield return null;
+            Assert.IsTrue(condition(), quoi + " : pas arrivé en " + max + " s");
+        }
+
+        [UnityTest]
+        public IEnumerator Au_Depart_Seul_Le_Voyant_De_Moka_Clignote()
+        {
+            Assert.IsNull(Affichage.Q<Label>("alerteTexte").resolvedStyle.display == DisplayStyle.Flex && Affichage.Q("alerte").resolvedStyle.display == DisplayStyle.Flex ? "" : null, "pas de bandeau d'alerte");
+            Assert.AreEqual(DisplayStyle.None, Affichage.Q("voile").resolvedStyle.display);
+            var voyant = Groupe("Voyant de Moka");
+            int allume = 0, changements = 0;
+            bool avant = voyant.Puissance > 0;
+            for (int i = 0; i < 60 * 8; i++)
+            {
+                yield return null;
+                bool brille = voyant.Puissance > 0;
+                if (brille) allume++;
+                if (brille != avant) changements++;
+                avant = brille;
+                foreach (var lumiere in racine.GetComponentsInChildren<Light>())
+                    if (lumiere.enabled && lumiere.name != "Lueur du voyant") Assert.AreEqual("Palier, objets", lumiere.transform.parent.name, lumiere.name);
+            }
+            Assert.That(changements, Is.InRange(9, 11), "un clignotement toutes les 1,6 s");
+            Assert.That(allume, Is.InRange(70, 110));
+            // Aucun autre objet ne brille : ni écran, ni abat-jour, ni câble.
+            var bloc = new MaterialPropertyBlock();
+            foreach (var rendu in racine.GetComponentsInChildren<MeshRenderer>())
+            {
+                if (!rendu.enabled || rendu.name.StartsWith("Ville") || rendu.name == "MokaVoyant" || rendu.transform.parent.name == "Palier, objets") continue;
+                for (int i = 0; i < rendu.sharedMaterials.Length; i++)
+                {
+                    if (!rendu.sharedMaterials[i].IsKeywordEnabled("_EMISSION")) continue;
+                    rendu.GetPropertyBlock(bloc, i);
+                    Assert.IsTrue(bloc.HasColor("_EmissionColor") && bloc.GetColor("_EmissionColor").maxColorComponent == 0f, rendu.name + " brille");
+                }
+            }
+            Assert.IsFalse(GameObject.Find("Image de Moka").GetComponent<Renderer>().enabled);
+
+            // Pas encore de téléphone, ni d'ordinateur.
+            var interfaces = Object.FindAnyObjectByType<Interfaces>();
+            yield return Appuyer(Key.T);
+            Assert.IsNull(interfaces.Ouvert);
+            yield return Appuyer(Key.O);
+            Assert.IsNull(interfaces.Ouvert);
+            StringAssert.DoesNotContain("téléphone", Affichage.Q<Label>("aide").text);
+            elias.Placer(Monde(7.1f, 0.05f, 10.5f), 0, false);
+            yield return Baisser(50);
+            yield return null; yield return null;
+            Assert.IsFalse(Object.FindAnyObjectByType<TelephonePose>().Appelle);
+            Assert.IsNull(Invite, "le téléphone ne se prend pas avant d'avoir allumé Moka");
+        }
+
+        [UnityTest]
+        public IEnumerator On_S_Assoit_Moka_S_Allume_Puis_On_Prend_Le_Telephone()
+        {
+            var moka = Object.FindAnyObjectByType<Moka>();
+            var piratage = Object.FindAnyObjectByType<Piratage>();
+            var interfaces = Object.FindAnyObjectByType<Interfaces>();
+            elias.Placer(Monde(6.5f, 0.05f, 6), 0, false);
+            yield return null; yield return null;
+            Assert.IsNull(Invite, "trop loin");
+            elias.Placer(Monde(6.7f, 0.05f, 9.85f), 340, false);
+            yield return null; yield return null; yield return null;
+            StringAssert.Contains("asseoir", Invite);
+            Vector3 debout = elias.transform.position;
+            yield return Baisser(12);
+            Vector3 regard = Camera.main.transform.forward;
+
+            yield return Appuyer(Key.E);
+            Assert.IsTrue(elias.EstAssis);
+            yield return Jusqua(() => elias.Installe, 2, "assis");
+            Vector3 yeux = racine.InverseTransformPoint(Camera.main.transform.position);
+            Assert.AreEqual(1.22f, yeux.y, 0.02f);
+            Assert.AreEqual(10.5f, yeux.z, 0.02f);
+            // Rien ne démarre sans Entrée. On peut aussi se relever sans l'allumer.
+            for (int i = 0; i < 120; i++) yield return null;
+            Assert.IsFalse(moka.Demarre || moka.Allume);
+            Assert.AreEqual("Entrée allumer Moka  ·  E se lever", Invite);
+            yield return Appuyer(Key.E);
+            yield return Jusqua(() => !elias.EstAssis, 2, "relevé sans allumer");
+            Assert.Less(Vector3.Angle(regard, Camera.main.transform.forward), 1f, "le regard revient comme avant");
+            yield return null;
+            Assert.AreEqual("E s’asseoir", Invite);
+            yield return Appuyer(Key.Enter);
+            Assert.IsFalse(moka.Demarre, "debout, Entrée ne fait rien");
+            yield return Appuyer(Key.E);
+            yield return Jusqua(() => elias.Installe, 2, "assis");
+            yield return null;
+            yield return Appuyer(Key.Enter);
+            Assert.IsTrue(moka.Demarre);
+            // On ne se lève pas et on ne marche pas pendant le démarrage.
+            yield return Appuyer(Key.E);
+            yield return Appuyer(Key.W);
+            Assert.IsTrue(elias.Installe && moka.Demarre);
+            Assert.AreEqual("Entrée passer", Invite);
+
+            var ordre = new[] { "Lampes de l'entrée", "Lampes de la cuisine", "Lampes de la chambre d'Elias", "Lampes de la chambre d'Hélène", "Lampes de la salle de bain" }.Select(Groupe).ToArray();
+            float debut = Time.time;
+            yield return Jusqua(() => ordre[0].Puissance > 0, 25, "première lampe");
+            Assert.AreEqual(0, ordre[1].Puissance, "les lampes s'allument une par une");
+            // La pause arrête tout.
+            yield return Appuyer(Key.Backquote);
+            int lignes = moka.Lignes.childCount;
+            for (int i = 0; i < 120; i++) yield return null;
+            Assert.AreEqual(lignes, moka.Lignes.childCount);
+            yield return Appuyer(Key.Backquote);
+            yield return Jusqua(() => !moka.Demarre, 30, "fin du démarrage");
+            Debug.Log("DIAG démarrage : " + (Time.time - debut).ToString("0.0") + " s");
+            yield return Jusqua(() => ordre.All(l => l.Puissance == 1), 3, "lampes allumées");
+            Assert.AreEqual(0, Groupe("Lampe du salon").Puissance, "la lampe du salon attend light");
+            string texte = string.Join("\n", moka.Lignes.Children().Select(l => ((Label)l).text));
+            StringAssert.DoesNotContain("telier", texte);
+            StringAssert.EndsWith("Moka est prêt.", texte);
+            var dernier = moka.Lignes.Children().Last();
+            Assert.LessOrEqual(dernier.worldBound.yMax, 300.5f, "dernière ligne coupée");
+            Assert.LessOrEqual(moka.Lignes.Children().Max(l => l.worldBound.xMax), 390);
+
+            yield return null;
+            Assert.AreEqual("E se lever", Invite);
+            // Le téléphone appelle : deux petits coups toutes les 3 secondes, visible depuis la chaise.
+            var pose = Object.FindAnyObjectByType<TelephonePose>();
+            Vector3 repos = racine.Find("Salon, objets/Telephone").localPosition;
+            int coups = 0;
+            for (int i = 0; i < 60 * 9; i++)
+            {
+                bool avant = pose.Vibre;
+                yield return null;
+                if (pose.Vibre && !avant) coups++;
+                Assert.Less(Vector3.Distance(repos, pose.transform.localPosition), 0.006f);
+            }
+            Assert.IsTrue(pose.Appelle);
+            Assert.That(coups, Is.InRange(5, 7));
+            Assert.AreEqual(1, Groupe("Appel du téléphone").Puissance);
+            // Mesuré en 16:9 : la fenêtre des tests est plus étroite qu'un écran de PC.
+            Debug.Log("Format de la fenêtre des tests : " + Camera.main.aspect);
+            Camera.main.aspect = 16f / 9f;
+            Vector3 aLEcran = Camera.main.WorldToViewportPoint(pose.transform.position);
+            Camera.main.ResetAspect();
+            Debug.Log("Téléphone vu depuis la chaise : " + aLEcran);
+            Assert.IsTrue(aLEcran.z > 0 && aLEcran.x > 0 && aLEcran.x < 1 && aLEcran.y > 0 && aLEcran.y < 1, "téléphone hors de la vue : " + aLEcran);
+            yield return Appuyer(Key.E);
+            yield return Jusqua(() => !elias.EstAssis, 2, "debout");
+            Assert.Less(Vector3.Distance(debout, elias.transform.position), 0.05f);
+            Assert.AreEqual(1.65f, Camera.main.transform.localPosition.y, 0.01f);
+            Assert.IsNull(interfaces.Ouvert);
+
+            // Le téléphone : à prendre avec E, puis à sortir avec T.
+            yield return Appuyer(Key.T);
+            Assert.IsNull(interfaces.Ouvert);
+            elias.Placer(Monde(7.1f, 0.05f, 10.5f), 0, false);
+            yield return Baisser(50);
+            yield return null; yield return null; yield return null;
+            StringAssert.Contains("prendre le téléphone", Invite);
+            yield return Appuyer(Key.E);
+            Assert.IsTrue(piratage.ATelephone);
+            Assert.IsFalse(piratage.AOrdinateur);
+            Assert.IsNull(racine.GetComponentInChildren<TelephonePose>());
+            Assert.AreEqual(0, Groupe("Appel du téléphone").Puissance);
+            StringAssert.Contains("téléphone", Affichage.Q<Label>("aide").text);
+            StringAssert.DoesNotContain("ordinateur", Affichage.Q<Label>("aide").text);
+            yield return Appuyer(Key.T);
+            Assert.IsNotNull(interfaces.Ouvert);
+            Assert.IsFalse(interfaces.Ouvert.Racine.Query<Label>().ToList().Any(l => l.resolvedStyle.display != DisplayStyle.None && l.text.ToLower().Contains("atelier")));
+            yield return Appuyer(Key.T);
+            Assert.IsNull(interfaces.Ouvert);
+
+            // On peut se rasseoir : Moka reste allumé et le texte ne recommence pas.
+            elias.Placer(Monde(6.7f, 0.05f, 9.85f), 340, false);
+            yield return null; yield return null; yield return null;
+            int total = moka.Lignes.childCount;
+            yield return Appuyer(Key.E);
+            yield return Jusqua(() => elias.Installe, 2, "assis de nouveau");
+            Assert.IsFalse(moka.Demarre);
+            Assert.AreEqual(total, moka.Lignes.childCount);
+            yield return Appuyer(Key.E);
+            yield return Jusqua(() => !elias.EstAssis, 2, "debout de nouveau");
+        }
+
+        [UnityTest]
+        public IEnumerator Entree_Passe_Le_Demarrage_Sans_Rien_Oublier()
+        {
+            var moka = Object.FindAnyObjectByType<Moka>();
+            moka.Utiliser();
+            yield return Jusqua(() => elias.Installe, 3, "assis");
+            yield return Appuyer(Key.Enter);
+            Assert.IsTrue(moka.Demarre);
+            yield return Attendre(90);
+            Assert.IsTrue(moka.Demarre);
+            Assert.AreEqual("Entrée passer", Invite);
+            yield return Appuyer(Key.Enter);
+            yield return Jusqua(() => !moka.Demarre, 0.5f, "passé");
+            Assert.IsTrue(moka.Allume);
+            // Même résultat que sans passer : tout le texte, et toutes les lampes sauf celle du salon.
+            var lignes = moka.Lignes.Children().Select(l => ((Label)l).text).ToArray();
+            Assert.AreEqual(17, lignes.Length);
+            Assert.AreEqual("MOKA", lignes[0]);
+            Assert.AreEqual("Moka est prêt.", lignes.Last());
+            yield return Attendre(120);
+            foreach (string nom in new[] { "Lampes de l'entrée", "Lampes de la cuisine", "Lampes de la chambre d'Elias", "Lampes de la chambre d'Hélène", "Lampes de la salle de bain", "Appareils du salon" })
+                Assert.AreEqual(1, Groupe(nom).Puissance, nom);
+            Assert.AreEqual(0, Groupe("Lampe du salon").Puissance);
+            Assert.AreEqual("E se lever", Invite);
+        }
+
+        [UnityTest]
+        public IEnumerator Moka_Parle_Une_Fois_Et_Aide_Si_On_Le_Demande()
+        {
+            var moka = Object.FindAnyObjectByType<Moka>();
+            var voix = Object.FindAnyObjectByType<VoixMoka>();
+            var piratage = Object.FindAnyObjectByType<Piratage>();
+            var interfaces = Object.FindAnyObjectByType<Interfaces>();
+            var porte = Object.FindAnyObjectByType<PorteBattante>();
+            string dossier = System.Environment.GetEnvironmentVariable("BELHORIZON_CAPTURES");
+            string Texte() => Affichage.Q("voix").resolvedStyle.display == DisplayStyle.None ? null : Affichage.Q<Label>("voixTexte").text;
+            string Aide() => Affichage.Q<Label>("aide").text;
+            // Moka compte en temps réel, pas en images.
+            IEnumerator Reel(System.Func<bool> condition, float max)
+            {
+                float fin = Time.unscaledTime + max;
+                while (!condition() && Time.unscaledTime < fin) yield return null;
+            }
+            IEnumerator Dit(string phrase)
+            {
+                yield return Reel(() => Texte() == phrase, 2);
+                yield return null;
+                Assert.AreEqual(phrase, Texte());
+                var bande = Affichage.Q("voix").worldBound;
+                Assert.IsTrue(bande.xMin >= 0 && bande.xMax <= Affichage.worldBound.xMax && bande.yMax < 72, "bandeau mal placé : " + bande);
+            }
+            IEnumerator Silence() { yield return Reel(() => Texte() == null, 12); Assert.IsNull(Texte(), "il ne s'arrête pas"); yield return Reel(() => false, 1.2f); Assert.IsNull(Texte(), "il répète"); }
+            IEnumerator Indice(string phrase)
+            {
+                StringAssert.Contains("H indice", Aide());
+                yield return Appuyer(Key.H);
+                yield return null;
+                Assert.AreEqual(phrase, Texte());
+            }
+            // Le bandeau n'est pas vu par la caméra : on dessine l'affichage à part, puis on l'ajoute à l'image.
+            IEnumerator Prendre(string nom)
+            {
+                if (string.IsNullOrEmpty(dossier)) yield break;
+                var image = new RenderTexture(1600, 900, 24);
+                var vue = Camera.main;
+                void Garder(string fin)
+                {
+                    RenderTexture.active = image;
+                    var texture = new Texture2D(1600, 900, TextureFormat.RGBA32, false);
+                    texture.ReadPixels(new Rect(0, 0, 1600, 900), 0, 0);
+                    File.WriteAllBytes(Path.Combine(dossier, nom + fin + ".png"), texture.EncodeToPNG());
+                    RenderTexture.active = null;
+                }
+                vue.targetTexture = image;
+                yield return Attendre(2);
+                vue.Render();
+                Garder("-fond");
+                vue.targetTexture = null;
+                var panneau = GameObject.Find("Affichage de la pause").GetComponent<UIDocument>().panelSettings;
+                panneau.targetTexture = image;
+                panneau.clearColor = true;
+                yield return Attendre(4);
+                Garder("-texte");
+                panneau.targetTexture = null;
+                panneau.clearColor = false;
+                yield return Attendre(2);
+            }
+
+            // Éteint, il ne dit rien et n'aide pas.
+            yield return Appuyer(Key.H);
+            yield return Reel(() => false, 1.2f);
+            Assert.IsNull(Texte());
+            StringAssert.DoesNotContain("indice", Aide());
+            moka.Utiliser();
+            yield return Jusqua(() => elias.Installe, 3, "assis");
+            moka.Valider();
+            yield return Attendre(30);
+            yield return Attendre(300);
+            Assert.IsFalse(voix.AUnIndice, "il aide pendant qu'il démarre");
+            yield return Prendre("moka-passer");
+            moka.Valider();
+            yield return Jusqua(() => !moka.Demarre, 1, "prêt");
+            yield return Reel(() => false, 1.2f);
+            Assert.IsNull(Texte());
+            yield return Indice("Prends le téléphone, juste à côté de moi.");
+            moka.Utiliser();
+            yield return Jusqua(() => !elias.EstAssis, 3, "debout");
+
+            Object.FindAnyObjectByType<TelephonePose>().Utiliser();
+            yield return Dit("Tape scan : il trouve les appareils autour de toi.");
+            yield return Prendre("moka-telephone");
+            yield return Silence();
+            // La pause l'arrête, et H ne marche pas.
+            yield return Appuyer(Key.Backquote);
+            yield return Appuyer(Key.H);
+            Assert.IsNull(Texte());
+            yield return Appuyer(Key.Backquote);
+            yield return Indice("Sors le téléphone et lance un scan.");
+            elias.Placer(Monde(6.6f, 0.05f, 7), 0, false);
+            yield return null;
+            yield return Appuyer(Key.T);
+            // Pendant la frappe, H écrit un h.
+            yield return Silence();
+            interfaces.Ouvert.Ecrire();
+            yield return Attendre(3);
+            yield return Appuyer(Key.H);
+            Assert.IsNull(Texte());
+            interfaces.Ouvert.TerminerSaisie();
+            yield return Attendre(3);
+            piratage.Executer("scan", Outil.Telephone);
+            yield return Dit("light allume et éteint. Essaie la lampe du salon.");
+            yield return Attendre(30);
+            yield return Prendre("moka-scan");
+            yield return Appuyer(Key.T);
+            // Une action rapide coupe la phrase d'avant. Ensuite, il laisse chercher.
+            piratage.Executer("light salon on", Outil.Telephone);
+            yield return Reel(() => false, 1.2f);
+            Assert.IsNull(Texte());
+            piratage.Executer("light salon off", Outil.Telephone);
+            yield return Indice("Hélène range toujours son ordinateur au chaud, derrière les manteaux.");
+            // Même là où le téléphone n'a plus de signal.
+            elias.Placer(Monde(8.1f, 0.05f, 2), 0, false);
+            yield return Silence();
+            yield return Indice("Hélène range toujours son ordinateur au chaud, derrière les manteaux.");
+            Object.FindAnyObjectByType<OrdinateurPose>(FindObjectsInactive.Include).Utiliser();
+            yield return Dit("Il lui faut un câble. Il y a une prise réseau dans le salon.");
+            yield return Indice("La prise est à droite de mon bureau.");
+
+            elias.Placer(Monde(8.5f, 0.05f, 10.8f), 0, false);
+            yield return Appuyer(Key.O);
+            piratage.Brancher();
+            yield return Dit("info montre ce qui est relié à quoi.");
+            yield return Prendre("moka-cable");
+            yield return Indice("Regarde à quoi ta porte est reliée.");
+            piratage.Debrancher();
+            piratage.Brancher();
+            yield return Silence();
+            piratage.Executer("info p-02", Outil.Ordinateur);
+            yield return Dit("read ouvre un message. J’en garde un vieux.");
+            yield return Indice("Choisis-moi sur le plan.");
+            piratage.Executer("read elias.txt", Outil.Ordinateur);
+            yield return Dit("login demande un code. Je ne l’ai pas.");
+            yield return Indice("La photo est sur la table de la cuisine.");
+            piratage.RetenirCode(porte);
+            yield return null; yield return null;
+            Assert.IsNull(Texte());
+            yield return Indice("Tu as le code. Rebranche-toi et choisis ta porte.");
+            piratage.Executer("login p-02 1406", Outil.Ordinateur);
+            yield return Dit("door ouvre la porte.");
+            yield return Indice("Tape door 02 open.");
+            piratage.Executer("door 02 open", Outil.Ordinateur);
+            yield return Dit("Ta chambre. Rien n’a bougé.");
+            StringAssert.DoesNotContain("indice", Aide());
+            yield return Silence();
+        }
+
+        // ---------- Premiers hacks ----------
+
+        [UnityTest]
+        public IEnumerator Scan_Trouve_Trois_Appareils_Et_Les_Commandes_Agissent()
+        {
+            var piratage = Object.FindAnyObjectByType<Piratage>();
+            var radio = Object.FindAnyObjectByType<Radio>();
+            var lampe = Groupe("Lampe du salon");
+            void Dire(string commande, bool reussie, string texte)
+            {
+                var r = piratage.Executer(commande, Outil.Telephone);
+                Assert.AreEqual(texte, r.Texte);
+                Assert.AreEqual(reussie, r.Reussie, commande);
+            }
+            Object.FindAnyObjectByType<TelephonePose>().Utiliser();
+            elias.Placer(Monde(6.6f, 0.05f, 7), 0, false);
+            yield return null;
+
+            // Rien avant scan.
+            CollectionAssert.AreEquivalent(new[] { "LAM-01", "RAD-01", "INT-01" }, piratage.Appareils.Where(a => a.Reseau == Reseau.Public).Select(a => a.Id).ToArray());
+            Assert.IsFalse(piratage.AccesA(piratage.Appareils.Single(a => a.Id == "P-02"), Outil.Telephone).Visible, "le téléphone ne voit pas le réseau privé");
+            Assert.IsTrue(piratage.Appareils.All(a => !piratage.AccesA(a, Outil.Telephone).Utilisable));
+            Dire("light salon on", false, "LAM-01 : pas encore détecté");
+            Dire("scan", true, "3 appareils trouvés");
+            Assert.IsTrue(piratage.Appareils.Where(a => a.Reseau == Reseau.Public).All(a => piratage.AccesA(a, Outil.Telephone).Utilisable));
+            foreach (string mot in new[] { "info LAM-01", "door 1 open", "link", "power off", "read note" }) Dire(mot, false, mot.Split(' ')[0] + " : pas encore disponible");
+
+            // La lampe reste comme on la laisse.
+            Dire("light", false, "écris : light salon off, ou on");
+            Dire("light salon on", true, "zone salon allumée");
+            for (int i = 0; i < 60 * 20; i++) yield return null;
+            Assert.AreEqual(1, lampe.Puissance);
+            Dire("light salon off", true, "zone salon éteinte");
+            for (int i = 0; i < 60 * 20; i++) yield return null;
+            Assert.AreEqual(0, lampe.Puissance);
+
+            // L'interphone bipe quatre secondes.
+            var interphone = Object.FindAnyObjectByType<Sonnerie>();
+            Dire("ring INT-01", true, "INT-01 sonne");
+            Assert.AreEqual(4, interphone.Restante, 0.05f);
+            for (int i = 0; i < 60 * 5; i++) yield return null;
+            Assert.AreEqual(0, interphone.Restante);
+
+            // La radio s'allume et se coupe avec la même commande.
+            var son = radio.GetComponent<AudioSource>();
+            Assert.IsFalse(son.isPlaying);
+            Dire("ring RAD-01", true, "la radio joue");
+            yield return null; yield return null;
+            Assert.IsTrue(radio.Allumee);
+            Assert.IsNotNull(son.clip);
+            Dire("ring RAD-01", true, "la radio est coupée");
+            yield return null;
+            Assert.IsFalse(son.isPlaying);
+            Dire("ring LAM-01", false, "ring marche avec un appareil qui fait du bruit");
+        }
+
+        // Éteinte, l'émission avance quand même. Les trois morceaux s'enchaînent, puis recommencent.
+        [UnityTest]
+        public IEnumerator La_Radio_Tourne_En_Boucle_Meme_Eteinte()
+        {
+            var radio = Object.FindAnyObjectByType<Radio>();
+            Assert.IsFalse(radio.Allumee);
+            double avant = radio.Position;
+            float debut = Time.unscaledTime;
+            for (int i = 0; i < 60; i++) yield return null;
+            Assert.AreEqual(Time.unscaledTime - debut, radio.Position - avant, 0.1, "elle avance éteinte");
+
+            yield return Appuyer(Key.Backquote);
+            yield return null;
+            avant = radio.Position;
+            for (int i = 0; i < 30; i++) yield return null;
+            Assert.AreEqual(avant, radio.Position, "la pause l'arrête");
+            yield return Appuyer(Key.Backquote);
+
+            var poste = typeof(Radio).GetProperty("Position");
+            foreach (int attendu in new[] { 1, 2, 0, 1 })
+            {
+                var clips = (AudioClip[])typeof(Radio).GetField("morceaux", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(radio);
+                Assert.AreEqual(3, clips.Length);
+                poste.SetValue(radio, (double)clips[radio.Morceau].length - 0.01);
+                float fin = Time.unscaledTime + 1;
+                while (radio.Morceau != attendu && Time.unscaledTime < fin) yield return null;
+                Assert.AreEqual(attendu, radio.Morceau);
+                Assert.Less(radio.Position, 3);
+            }
+        }
+
+        // ---------- Pièce secrète ----------
+
+        [UnityTest]
+        public IEnumerator Le_Signal_Tombe_A_Zero_Devant_La_Penderie()
+        {
+            var piratage = Object.FindAnyObjectByType<Piratage>();
+            var vibreur = Object.FindAnyObjectByType<VibreurTelephone>();
+            IEnumerator Aller(float x, float z) { elias.Placer(Monde(x, 0.05f, z), 180, false); yield return null; yield return null; }
+
+            yield return Aller(8.1f, 4);
+            Assert.AreEqual(0, vibreur.Coups, "pas de téléphone, pas de vibration");
+            Object.FindAnyObjectByType<TelephonePose>().Utiliser();
+            yield return Aller(6.6f, 9);
+            Assert.AreEqual(1, piratage.Signal);
+            piratage.Executer("scan", Outil.Telephone);
+            var lampe = piratage.Appareils.Single(a => a.Id == "LAM-01");
+            Assert.IsTrue(piratage.AccesA(lampe, Outil.Telephone).Utilisable);
+            float avant = 1;
+            foreach (var (x, z) in new[] { (6.6f, 6.4f), (6.8f, 5.6f), (7.2f, 5), (7.8f, 4.6f) })
+            {
+                yield return Aller(x, z);
+                Assert.Less(piratage.Signal, avant, $"en {x} ; {z}");
+                Assert.IsFalse(piratage.SansSignal);
+                avant = piratage.Signal;
+            }
+            Assert.AreEqual(0, vibreur.Coups);
+            yield return Aller(8, 4.1f);
+            Assert.IsTrue(piratage.SansSignal);
+            Assert.AreEqual(1, vibreur.Coups);
+            Assert.AreEqual("aucun signal", piratage.AccesA(lampe, Outil.Telephone).Etat);
+            Assert.AreEqual("aucun signal", piratage.Executer("scan", Outil.Telephone).Texte);
+            // Un seul coup, même en restant ou en bougeant un peu au bord.
+            for (int i = 0; i < 6; i++) yield return Aller(8, i % 2 == 0 ? 4.6f : 4.2f);
+            Assert.AreEqual(1, vibreur.Coups);
+            yield return Aller(6.6f, 8);
+            yield return Aller(8, 4.1f);
+            Assert.AreEqual(2, vibreur.Coups);
+            // Seule la penderie trahit l'endroit : ni le palier ni la salle de bain.
+            foreach (var (x, z) in new[] { (6.8f, 2.4f), (6, 1), (9.5f, 3.6f), (5.5f, 4), (4.8f, 4) })
+            {
+                yield return Aller(x, z);
+                Assert.IsFalse(piratage.SansSignal, $"signal perdu en {x} ; {z}");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator On_Pousse_Le_Fond_On_Prend_L_Ordinateur_Et_On_Le_Branche()
+        {
+            var piratage = Object.FindAnyObjectByType<Piratage>();
+            var interfaces = Object.FindAnyObjectByType<Interfaces>();
+            var fond = Object.FindAnyObjectByType<FondSecret>();
+
+            elias.Placer(Monde(8.1f, 0.05f, 3.6f), 180, false);
+            yield return Attendre(4);
+            Assert.IsNull(Invite, "il faut d'abord le téléphone");
+            Object.FindAnyObjectByType<TelephonePose>().Utiliser();
+            elias.Placer(Monde(8.1f, 0.05f, 4.4f), 180, false);
+            yield return Attendre(4);
+            Assert.IsNull(Invite, "rien d'affiché avant d'être tout près");
+            // Fermé, on ne passe pas.
+            InputSystem.QueueStateEvent(clavier, new KeyboardState(Key.W));
+            yield return Attendre(90);
+            InputSystem.QueueStateEvent(clavier, new KeyboardState());
+            yield return Attendre(3);
+            Assert.Greater(Place.z, 3.3f, "traverse le fond fermé");
+            Assert.AreEqual("E pousser", Invite);
+            // Sur un côté du fond aussi, mais pas en tournant le dos.
+            elias.Placer(Monde(7.85f, 0.05f, 3.5f), 180, false);
+            yield return Attendre(3);
+            Assert.AreEqual("E pousser", Invite);
+            elias.Placer(Monde(8.1f, 0.05f, 3.5f), 0, false);
+            yield return Attendre(3);
+            Assert.IsNull(Invite);
+            elias.Placer(Monde(8.1f, 0.05f, 3.5f), 180, false);
+            yield return Attendre(3);
+            yield return Appuyer(Key.E);
+            yield return Jusqua(() => fond.Ouvert, 3, "fond ouvert");
+            yield return null;
+            Assert.IsNull(Invite);
+            // Ouvert, il est entièrement caché dans le mur, et on passe.
+            var planche = racine.InverseTransformPoint(Objet("FondPenderie").GetComponentInChildren<Renderer>().bounds.min);
+            Assert.GreaterOrEqual(planche.x, 8.595f);
+            InputSystem.QueueStateEvent(clavier, new KeyboardState(Key.W));
+            yield return Attendre(70);
+            InputSystem.QueueStateEvent(clavier, new KeyboardState());
+            yield return Attendre(3);
+            Assert.Less(Place.z, 1.5f, "bloqué dans la penderie");
+            Assert.IsTrue(piratage.SansSignal && piratage.EntoureDeBeton);
+            Assert.AreEqual("aucun appareil à portée", piratage.Executer("scan", Outil.Telephone).Texte);
+            Assert.IsTrue(piratage.Plan.zoneAbsente.Contains(piratage.Plan.VersPlan(elias.transform.position)), "Elias dessiné hors de l'appartement");
+
+            // L'ordinateur.
+            yield return Appuyer(Key.O);
+            Assert.IsNull(interfaces.Ouvert);
+            elias.Placer(Monde(10.05f, 0.05f, 1.1f), 0, false);
+            yield return Baisser(45);
+            yield return Attendre(3);
+            Assert.AreEqual("E prendre l’ordinateur", Invite);
+            yield return Appuyer(Key.E);
+            Assert.IsTrue(piratage.AOrdinateur);
+            StringAssert.Contains("ordinateur", Affichage.Q<Label>("aide").text);
+            yield return Appuyer(Key.O);
+            var ecran = interfaces.Ouvert;
+            Assert.IsNotNull(ecran);
+            yield return Attendre(5);
+            Assert.IsNull(piratage.PriseProche());
+            Assert.AreEqual("rien : branche le câble", piratage.Executer("scan", Outil.Ordinateur).Texte);
+            string Lu() => string.Join("|", ecran.Racine.Query<Label>().ToList().Where(l => l.resolvedStyle.display != DisplayStyle.None).Select(l => l.text));
+            StringAssert.DoesNotContain("telier", Lu());
+            yield return Appuyer(Key.O);
+
+            // La prise du salon.
+            elias.Placer(Monde(8.5f, 0.05f, 10.8f), 0, false);
+            yield return Appuyer(Key.O);
+            Assert.IsNotNull(piratage.PriseProche());
+            piratage.Brancher();
+            Assert.AreEqual("branché", piratage.Journal.Last().Texte);
+            Assert.IsFalse(piratage.PeutRelier, "link n'est pas encore appris");
+            CollectionAssert.AreEqual(new[] { "MOK-01", "P-02" }, piratage.Appareils.Where(a => piratage.AccesA(a, Outil.Ordinateur).Utilisable).Select(a => a.Id).ToArray());
+            Assert.AreEqual("2 appareils trouvés", piratage.Executer("scan", Outil.Ordinateur).Texte);
+            ecran.Plan.Choisir(piratage.Appareils.Single(a => a.Id == "P-02"), false);
+            yield return Attendre(3);
+            Assert.AreEqual("Voir les liens", ecran.Racine.Q<Label>("agirTexte").text);
+            foreach (string interdit in new[] { "telier", "link", "read", "login", "door", "iaisons" })
+                StringAssert.DoesNotContain(interdit, Lu());
+            yield return Appuyer(Key.O);
+            elias.Placer(Monde(6.6f, 0.05f, 7), 0, false);
+            yield return Attendre(3);
+            Assert.IsNull(piratage.PriseBranchee, "trop loin, le câble se débranche");
+        }
+
+        // ---------- Chambre d'Elias ----------
+
+        [UnityTest]
+        public IEnumerator Le_Message_Puis_La_Photo_Ouvrent_La_Chambre_D_Elias()
+        {
+            var piratage = Object.FindAnyObjectByType<Piratage>();
+            var interfaces = Object.FindAnyObjectByType<Interfaces>();
+            var porte = Object.FindAnyObjectByType<PorteBattante>();
+            var photo = Object.FindAnyObjectByType<NoteCode>();
+            var annonces = new List<string>();
+            piratage.Annonce += annonces.Add;
+            Object.FindAnyObjectByType<TelephonePose>().Utiliser();
+            Object.FindAnyObjectByType<OrdinateurPose>(FindObjectsInactive.Include).Utiliser();
+            void Dire(string commande, bool reussie, string texte)
+            {
+                var r = piratage.Executer(commande, Outil.Ordinateur);
+                Assert.AreEqual(texte, r.Texte);
+                Assert.AreEqual(reussie, r.Reussie, commande);
+            }
+            IEnumerator Marcher(Vector2 de, float angle, int images)
+            {
+                elias.Placer(Monde(de.x, 0.05f, de.y), angle, false);
+                InputSystem.QueueStateEvent(clavier, new KeyboardState(Key.W));
+                yield return Attendre(images);
+                InputSystem.QueueStateEvent(clavier, new KeyboardState());
+                yield return Attendre(3);
+            }
+            IEnumerator RegarderLaPhoto()
+            {
+                elias.Placer(Monde(2.2f, 0.05f, 8.2f), 0, false);
+                yield return Baisser(48);
+                yield return Attendre(5);
+            }
+
+            // Fermée, on n'entre pas. Et la photo ne dit rien tant qu'on n'a pas lu le message.
+            yield return Marcher(new Vector2(5, 6.5f), 270, 60);
+            Assert.Greater(Place.x, 4.2f, "traverse la porte fermée");
+            yield return RegarderLaPhoto();
+            Assert.IsFalse(photo.Lue);
+
+            // Chaque commande s'apprend au moment où elle sert.
+            elias.Placer(Monde(8.5f, 0.05f, 10.8f), 0, false);
+            yield return Appuyer(Key.O);
+            var ecran = interfaces.Ouvert;
+            string Bouton() => ecran.Racine.Q<Label>("agirCommande").text;
+            var document = ecran.Racine.Q("document");
+            Assert.IsFalse(piratage.Connait("info"));
+            annonces.Clear();
+            piratage.Brancher();
+            Dire("read elias.txt", false, "read : pas encore disponible");
+            ecran.Plan.Choisir(piratage.Appareils.Single(a => a.Id == "P-02"), false);
+            yield return Attendre(3);
+            Assert.AreEqual("info P-02", Bouton());
+            Dire("info p-02", true, "relié à : MOK-01, qui garde un message");
+            Dire("login p-02 1406", false, "login : pas encore disponible");
+            ecran.Plan.Choisir(piratage.Appareils.Single(a => a.Id == "MOK-01"), false);
+            yield return Attendre(3);
+            Assert.AreEqual("read elias.txt", Bouton());
+            Assert.AreEqual(DisplayStyle.None, document.resolvedStyle.display);
+            Dire("read cle.txt", false, "fichier introuvable : cle.txt");
+            Dire("read elias.txt", true, "elias.txt ouvert");
+            yield return Attendre(3);
+            Assert.AreEqual(DisplayStyle.Flex, document.resolvedStyle.display);
+            var texte = ecran.Racine.Q<Label>("documentTexte");
+            StringAssert.Contains("photo dans la cuisine", texte.text);
+            Assert.LessOrEqual(texte.layout.yMax, document.layout.height - 5, "le message dépasse de son cadre");
+            Dire("door 02 open", false, "door : pas encore disponible");
+            ecran.Plan.Choisir(piratage.Appareils.Single(a => a.Id == "P-02"), false);
+            yield return Attendre(3);
+            Assert.AreEqual("login P-02 ", Bouton());
+            Dire("login p-02 0000", false, "code refusé, encore 2 essais");
+            yield return Attendre(3);
+            Assert.AreEqual(DisplayStyle.None, document.resolvedStyle.display, "le message se ferme avec la commande suivante");
+            yield return Appuyer(Key.O);
+
+            // La photo donne le code.
+            yield return RegarderLaPhoto();
+            Assert.IsTrue(photo.Lue);
+            Assert.AreEqual("photo de la cuisine", piratage.Journal.Last().Commande);
+            CollectionAssert.AreEqual(new[] { "Nouvelle commande : info", "Nouvelle commande : read", "Nouvelle commande : login", "Code noté : 1406" }, annonces);
+
+            elias.Placer(Monde(8.5f, 0.05f, 10.8f), 0, false);
+            yield return Appuyer(Key.O);
+            Dire("login p-02 1406", false, "P-02 : inaccessible, branche le câble");
+            piratage.Brancher();
+            ecran.Plan.Choisir(piratage.Appareils.Single(a => a.Id == "P-02"), false);
+            yield return Attendre(3);
+            Assert.AreEqual("login P-02 1406", Bouton());
+            var cadenas = porte.GetComponentsInChildren<Renderer>().Where(r => r.name.StartsWith("Cadenas")).ToDictionary(r => r.name, r => r);
+            Assert.IsTrue(cadenas["CadenasFerme"].enabled && !cadenas["CadenasOuvert"].enabled);
+            Dire("login p-02 1406", true, "code accepté, tu peux ouvrir");
+            yield return Attendre(3);
+            Assert.IsTrue(!cadenas["CadenasFerme"].enabled && cadenas["CadenasOuvert"].enabled);
+            Assert.AreEqual("door 02 open", Bouton());
+            Dire("door 02 open", true, "P-02 ouverte");
+            yield return Attendre(3);
+            Assert.AreEqual("door 02 close", Bouton());
+            Assert.AreEqual("Ouverte.", ecran.Racine.Q<Label>("info").text);
+            yield return Appuyer(Key.O);
+
+            // Elle reste ouverte, et on entre puis on ressort.
+            for (int i = 0; i < 60 * 15; i++) yield return null;
+            Assert.IsTrue(porte.Ouverte);
+            yield return Marcher(new Vector2(5, 6.5f), 270, 50);
+            Assert.Less(Place.x, 3.2f, "bloqué à l'entrée de la chambre");
+            yield return Marcher(new Vector2(2.6f, 6.5f), 90, 50);
+            Assert.Greater(Place.x, 4.5f, "bloqué dans la chambre");
+
+            // Elle attend qu'on s'écarte pour bouger, dans les deux sens.
+            var collision = racine.Find("Meubles/Porte d'Elias").GetComponent<Collider>();
+            elias.Placer(Monde(3.4f, 0.05f, 6.5f), 270, false);
+            yield return null;
+            Assert.IsFalse(porte.Fermer(), "se referme sur Elias");
+            elias.Placer(Monde(5, 0.05f, 6.5f), 270, false);
+            yield return Attendre(3);
+            Assert.IsTrue(porte.Fermer());
+            yield return Jusqua(() => !porte.Ouverte, 6, "refermée");
+            Assert.AreEqual(4f, racine.InverseTransformPoint(collision.bounds.center).x, 0.01f);
+            elias.Placer(Monde(3.4f, 0.05f, 6.5f), 90, false);
+            yield return Attendre(3);
+            porte.Ouvrir();
+            yield return Attendre(120);
+            Assert.AreEqual(4f, racine.InverseTransformPoint(collision.bounds.center).x, 0.01f, "la porte pousse Elias");
+            elias.Placer(Monde(2.4f, 0.05f, 5), 90, false);
+            yield return Jusqua(() => racine.InverseTransformPoint(collision.bounds.center).x < 3.6f, 6, "ouverte une fois la place libre");
+        }
+
+        [UnityTest, Timeout(170000)]
+        public IEnumerator Images_De_Controle()
+        {
+            string dossier = System.Environment.GetEnvironmentVariable("BELHORIZON_CAPTURES");
+            if (string.IsNullOrEmpty(dossier)) Assert.Ignore("seulement pendant les contrôles");
+            var vue = Camera.main;
+            void Prendre(string nom, int largeur, int hauteur)
+            {
+                var image = new RenderTexture(largeur, hauteur, 24);
+                vue.targetTexture = image;
+                vue.Render();
+                RenderTexture.active = image;
+                var texture = new Texture2D(largeur, hauteur);
+                texture.ReadPixels(new Rect(0, 0, largeur, hauteur), 0, 0);
+                File.WriteAllBytes(Path.Combine(dossier, nom + ".png"), texture.EncodeToPNG());
+                RenderTexture.active = null;
+                vue.targetTexture = null;
+            }
+            // Le réveil, vu par les yeux d'Elias.
+            var moka = Object.FindAnyObjectByType<Moka>();
+            var voyant = Groupe("Voyant de Moka");
+            foreach (var (nom, x, z, angle) in new[] { ("noir-palier", 5.5f, 2.2f, 0f), ("noir-entree", 6.2f, 4.2f, 0f), ("noir-salon", 6.6f, 6.2f, 0f), ("noir-moka", 6.6f, 9.6f, 350f) })
+            {
+                elias.Placer(Monde(x, 0.05f, z), angle, false);
+                yield return Jusqua(() => voyant.Puissance > 0, 3, "voyant");
+                yield return null;
+                Prendre(nom, 1200, 675);
+            }
+            yield return Jusqua(() => voyant.Puissance == 0, 3, "voyant éteint");
+            yield return null;
+            Prendre("noir-voyant-eteint", 1200, 675);
+            moka.Utiliser();
+            yield return Jusqua(() => elias.Installe, 3, "assis");
+            moka.Valider();
+            yield return Jusqua(() => moka.Lignes.childCount == 7, 20, "texte");
+            Prendre("reveil-1", 1200, 675);
+            yield return Jusqua(() => Groupe("Lampes de la chambre d'Elias").Puissance > 0.5f, 25, "lampes");
+            Prendre("reveil-2", 1200, 675);
+            yield return Jusqua(() => !moka.Demarre, 25, "prêt");
+            Prendre("reveil-3", 1200, 675);
+            for (int i = 0; i < 300; i++) yield return null;
+            Prendre("reveil-4", 1200, 675);
+            typeof(DeplacementElias).GetField("angleVertical", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).SetValue(elias, 55f);
+            yield return null;
+            yield return null;
+            Prendre("assis-bas", 1200, 675);
+            var temoin = new GameObject("Témoin").AddComponent<Camera>();
+            temoin.transform.position = elias.transform.position + elias.transform.rotation * new Vector3(1.7f, 1.5f, -0.5f);
+            temoin.transform.LookAt(elias.transform.position + Vector3.up * 0.8f);
+            var vraie = vue;
+            vue = temoin;
+            Prendre("assis-dehors", 1200, 675);
+            vue = vraie;
+            Object.Destroy(temoin.gameObject);
+            moka.Utiliser();
+            yield return Jusqua(() => !elias.EstAssis, 3, "debout");
+            foreach (var (nom, x, z, angle, bas) in new[] { ("apres-salon", 6.6f, 6.2f, 0f, 10f), ("apres-telephone", 7f, 10.3f, 5f, 45f), ("apres-entree", 7, 9.5f, 185f, 10f) })
+            {
+                elias.Placer(Monde(x, 0.05f, z), angle, false);
+                yield return Baisser(bas);
+                yield return null;
+                Prendre(nom, 1200, 675);
+            }
+            Object.FindAnyObjectByType<TelephonePose>().Utiliser();
+            elias.Placer(Monde(6.6f, 0.05f, 7), 0, false);
+            yield return Appuyer(Key.T);
+            for (int i = 0; i < 40; i++) yield return null;
+            Prendre("telephone-plan", 1200, 675);
+            var piratage = Object.FindAnyObjectByType<Piratage>();
+            var ouvert = Object.FindAnyObjectByType<Interfaces>().Ouvert;
+            ouvert.Proposer("scan");
+            yield return Jusqua(() => !ouvert.Occupe, 5, "scan");
+            for (int i = 0; i < 5; i++) yield return null;
+            Prendre("telephone-scan", 1200, 675);
+            ouvert.Proposer("light salon on");
+            yield return Jusqua(() => !ouvert.Occupe, 5, "light");
+            piratage.Executer("ring RAD-01", Outil.Telephone);
+            ouvert.Plan.Choisir(piratage.Appareils.Single(a => a.Id == "RAD-01"), false);
+            yield return Jusqua(() => Groupe("Lampe du salon").Puissance == 1, 8, "lampe");
+            for (int i = 0; i < 30; i++) yield return null;
+            Prendre("telephone-radio", 1200, 675);
+            yield return Appuyer(Key.T);
+            for (int i = 0; i < 40; i++) yield return null;
+
+            // La pièce secrète.
+            IEnumerator Voir(string nom, float x, float z, float angle, float bas)
+            {
+                elias.Placer(Monde(x, 0.05f, z), angle, false);
+                yield return Baisser(bas);
+                for (int i = 0; i < 40; i++) yield return null;
+                Prendre(nom, 1200, 675);
+            }
+            var interfaces = Object.FindAnyObjectByType<Interfaces>();
+            yield return Voir("secret-porte-elias", 5.4f, 7, 250, 8);
+            yield return Voir("secret-penderie", 7.9f, 4.95f, 178, 14);
+            yield return Voir("secret-cable", 8.1f, 4.3f, 178, 50);
+            yield return Voir("secret-signal", 7.9f, 4.35f, 178, 10);
+            yield return Appuyer(Key.T);
+            for (int i = 0; i < 40; i++) yield return null;
+            Prendre("secret-signal", 1200, 675);
+            yield return Appuyer(Key.T);
+            var fond = Object.FindAnyObjectByType<FondSecret>();
+            fond.Utiliser();
+            for (int i = 0; i < 48; i++) yield return null;
+            Prendre("secret-glisse", 1200, 675);
+            yield return Jusqua(() => fond.Ouvert, 3, "fond ouvert");
+            yield return Voir("secret-ouvert", 7.9f, 4.35f, 178, 10);
+            yield return Voir("secret-atelier", 8.1f, 2.7f, 130, 14);
+            Object.FindAnyObjectByType<OrdinateurPose>().Utiliser();
+            yield return Appuyer(Key.O);
+            for (int i = 0; i < 40; i++) yield return null;
+            Prendre("ordi-atelier", 1200, 675);
+            yield return Appuyer(Key.O);
+            elias.Placer(Monde(8.5f, 0.05f, 10.8f), 0, false);
+            yield return Appuyer(Key.O);
+            piratage.Brancher();
+            interfaces.Ouvert.Plan.Choisir(piratage.Appareils.Single(a => a.Id == "P-02"), false);
+            for (int i = 0; i < 40; i++) yield return null;
+            Prendre("ordi-branche", 1200, 675);
+            piratage.Executer("info p-02", Outil.Ordinateur);
+            interfaces.Ouvert.Plan.Choisir(piratage.Appareils.Single(a => a.Id == "P-02"), true);
+            for (int i = 0; i < 10; i++) yield return null;
+            Prendre("chambre-info", 1200, 675);
+            piratage.Executer("read elias.txt", Outil.Ordinateur);
+            interfaces.Ouvert.Plan.Choisir(piratage.Appareils.Single(a => a.Id == "MOK-01"), false);
+            for (int i = 0; i < 10; i++) yield return null;
+            Prendre("chambre-message", 1200, 675);
+            yield return Appuyer(Key.O);
+            yield return Voir("chambre-photo", 2.2f, 8.2f, 0, 48);
+            yield return Voir("chambre-photo-entree", 3.4f, 9.6f, 245, 38);
+            yield return Voir("chambre-fermee", 5.1f, 6.9f, 262, 22);
+            piratage.Executer("scan", Outil.Ordinateur);
+            var porte = Object.FindAnyObjectByType<PorteBattante>();
+            porte.Identifier("1406");
+            porte.Ouvrir();
+            for (int i = 0; i < 40; i++) yield return null;
+            Prendre("chambre-souvre", 1200, 675);
+            yield return Attendre(80);
+            Prendre("chambre-ouverte", 1200, 675);
+            yield return Voir("chambre-dedans", 1.9f, 5, 45, 8);
+            yield return Appuyer(Key.O);
+            yield return Appuyer(Key.O);
+            for (int i = 0; i < 40; i++) yield return null;
+
+            // Puis toutes les pièces, lampe du salon comprise.
+            Groupe("Lampe du salon").Allumer(true, true);
+            vue.transform.SetParent(null);
+            foreach (var (nom, x, z, angle) in new[] { ("appart-depart", 5.5f, 2.2f, 0f), ("appart-salon", 6.5f, 6, 0f), ("salon-moka", 6.3f, 9.9f, 0f), ("salon-lampe", 7.6f, 10.4f, 215f), ("salon-enquete", 6.2f, 7.1f, 90f), ("salon-canape", 7.9f, 9.6f, 235f), ("salon-table", 6.9f, 6.6f, 345f), ("appart-elias", 3.6f, 6.5f, 215f), ("appart-entree", 5.2f, 4.9f, 140f), ("entree-penderie", 7.9f, 5.1f, 178f), ("entree-interphone", 6.4f, 4.7f, 240f), ("entree-fond", 8.5f, 3.95f, 285f), ("entree-depuis-salon", 6.5f, 7.2f, 180f), ("appart-escalier", 5, 2.2f, 262f),
+                ("cuisine-1", 4.7f, 9.9f, 270f), ("cuisine-2", 3.5f, 8.1f, 325f), ("cuisine-3", 3.3f, 10.8f, 222f), ("elias-1", 3.6f, 6.6f, 215f), ("elias-2", 1.9f, 6, 155f), ("elias-3", 3.4f, 4.4f, 318f),
+                ("helene-1", 9.4f, 9.9f, 95f), ("helene-2", 12.5f, 8.2f, 312f), ("helene-3", 11.8f, 9.6f, 222f), ("bain-1", 9.5f, 4.4f, 75f), ("bain-2", 11.6f, 6.4f, 150f), ("bain-3", 12.3f, 4.6f, 300f),
+                ("palier-1", 3.9f, 1.9f, 95f), ("palier-2", 6, 1.9f, 255f), ("atelier-1", 8.1f, 2.6f, 135f), ("atelier-2", 8.2f, 0.9f, 72f), ("atelier-3", 10.7f, 1.1f, 285f) })
+            {
+                vue.transform.SetPositionAndRotation(Monde(x, 1.65f, z), Quaternion.Euler(18, angle, 0));
+                Prendre(nom, 1200, 675);
+                yield return null;
+            }
+            vue.transform.SetPositionAndRotation(Monde(0.7f, 0.15f, 0.8f), Quaternion.Euler(18, 75, 0));
+            Prendre("palier-3", 1200, 675);
+            foreach (var (nom, x, y, z, angle, bas) in new[] { ("pres-rampe", 4.2f, 1.65f, 2.3f, 227f, 32f), ("pres-rampe-escalier", 2.6f, 1.1f, 2.3f, 130f, 8f), ("pres-interphone", 5, 1.65f, 4.3f, 206f, 14f), ("pres-bol", 4.65f, 1.25f, 3.75f, 209f, 50f),
+                ("pres-sac", 4.95f, 1.65f, 4.75f, 270f, 15f), ("pres-casserole", 2.5f, 1.65f, 11.1f, 350f, 48f), ("pres-bols", 1.9f, 1.8f, 8.4f, 180f, 20f), ("pres-fruits", 2.9f, 1.4f, 9.8f, 207f, 45f) })
+            {
+                vue.transform.SetPositionAndRotation(Monde(x, y, z), Quaternion.Euler(bas, angle, 0));
+                Prendre(nom, 1200, 675);
+                yield return null;
+            }
+            racine.Find("Plafonds").gameObject.SetActive(false);
+            vue.orthographic = true;
+            vue.orthographicSize = 6.4f;
+            vue.nearClipPlane = 12.6f; // coupe juste sous le plafond
+            vue.transform.SetPositionAndRotation(Monde(6.5f, 15, 6), Quaternion.Euler(90, 0, 0));
+            Prendre("appart-plan", 1500, 1400);
+        }
+    }
+}

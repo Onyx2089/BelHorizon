@@ -1,0 +1,28 @@
+# Unity : refait automatiquement à l'ouverture
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+*.csproj
+*.sln
+*.slnx
+*.pidb
+*.booproj
+*.unityproj
+.vs/
+.idea/
+/Assets/InitTestScene*
+
+# Blender et Python
+*.blend1
+__pycache__/
+
+# Réglages propres à chaque PC
+.claude/settings.local.json
+Thumbs.db
+.DS_Store

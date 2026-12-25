@@ -1,0 +1,1 @@
+{ "name": "Belhorizon.Editor", "rootNamespace": "Belhorizon", "references": ["Belhorizon", "Unity.InputSystem", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Runtime", "Unity.RenderPipelines.Universal.Editor"], "includePlatforms": ["Editor"] }

@@ -1,0 +1,4 @@
+# Fichiers gardés tels quels, sans changer les fins de ligne.
+* -text
+*.unity linguist-generated
+*.asset linguist-generated

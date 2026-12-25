@@ -1,0 +1,90 @@
+/* Couleurs de CLAUDE.md : nuit #07112a, plan #0b1a3e, fiche #11244f, texte #eef3ff, vert #5fe39a, orange #ff9a45, rouge #ff6f61, gris #7484a8 */
+.ecran, .pause, .aide, .voix, .annonce, .alerte, .voile, .moka { -unity-font-definition: url("Police.asset"); }
+.ecran { flex-grow: 1; background-color: #07112a; color: #eef3ff; font-size: 15px; }
+.ligne { flex-direction: row; align-items: center; }
+.entre { justify-content: space-between; }
+.titre { font-size: 18px; -unity-font-style: bold; }
+.doux { color: #8fa6d6; font-size: 14px; }
+Label { margin: 0; padding: 0; }
+.puce { background-color: #123a33; color: #5fe39a; border-radius: 16px; padding: 5px 12px; font-size: 14px; }
+.puce-non { background-color: #1b2a50; color: #8fa6d6; }
+.plan { background-color: #0b1a3e; overflow: hidden; }
+.plan Label { position: absolute; font-size: 10px; color: #8fa6d6; translate: -50% -50%; -unity-text-align: middle-center; }
+.plan .appareil { font-size: 11px; -unity-font-style: bold; background-color: #0b1a3e; border-radius: 4px; padding: 0 3px; }
+.fiche { background-color: #11244f; }
+.nom { font-size: 19px; -unity-font-style: bold; }
+.info { color: #c3d1f0; white-space: normal; }
+.point { width: 9px; height: 9px; border-radius: 5px; margin-right: 6px; }
+.bouton { background-color: #ff9a45; border-radius: 14px; height: 54px; align-items: center; justify-content: center; overflow: hidden; }
+.bouton Label { color: #2a1300; font-size: 18px; -unity-font-style: bold; }
+.bouton .commande { font-size: 13px; -unity-font-style: normal; }
+.bouton-non { background-color: #2a3c69; }
+.bouton-non Label { color: #93a5cf; }
+.progres { position: absolute; left: 0; top: 0; bottom: 0; background-color: rgba(255, 255, 255, 0.33); }
+.saisie { background-color: #081531; border-radius: 10px; padding: 0 10px; height: 42px; }
+.saisie > Label { color: #5fe39a; margin-right: 8px; }
+.saisie TextField { flex-grow: 1; margin: 0; }
+.saisie .unity-base-text-field__input { background-color: rgba(0, 0, 0, 0); border-width: 0; color: #eef3ff; --unity-cursor-color: #ff9a45; }
+.saisie-active { border-width: 2px; border-color: #ff9a45; }
+.suggestions { flex-direction: row; flex-wrap: wrap; overflow: hidden; height: 34px; }
+.suggestions Label { height: 34px; background-color: #1b3268; color: #d5e2ff; border-radius: 8px; padding: 0 11px; margin-right: 6px; font-size: 14px; -unity-text-align: middle-center; flex-shrink: 0; }
+.ok { color: #5fe39a; }
+.erreur { color: #ff6f61; }
+.aide { position: absolute; left: 16px; bottom: 8px; padding: 3px 10px; border-radius: 6px; font-size: 14px; color: #c3d1f0; background-color: rgba(7, 17, 42, 0.7); }
+.invite-fond { position: absolute; left: 0; right: 0; top: 58%; align-items: center; }
+.invite-bas { top: 87%; }
+.annonce-fond { position: absolute; left: 0; right: 0; bottom: 70px; align-items: center; }
+.annonce { padding: 8px 20px; border-radius: 10px; font-size: 20px; color: #eef3ff; background-color: rgba(7, 17, 42, 0.88); border-width: 1px; border-color: #ffd84d; }
+.alerte-fond { position: absolute; left: 0; right: 0; top: 54px; align-items: center; }
+.alerte { display: none; flex-direction: row; align-items: center; padding: 7px 20px 7px 8px; border-radius: 12px; font-size: 20px; color: #eef3ff; background-color: rgba(7, 17, 42, 0.92); border-width: 2px; border-color: #ffd84d; }
+.alerte-icone { width: 32px; height: 32px; margin-right: 12px; border-radius: 16px; font-size: 22px; -unity-font-style: bold; -unity-text-align: middle-center; color: #07112a; background-color: #ffd84d; }
+.alerte-jauge { height: 6px; margin-top: 5px; border-radius: 3px; background-color: #35487a; }
+.alerte-niveau { height: 6px; border-radius: 3px; background-color: #ffd84d; }
+.alerte.poursuite { border-color: #ff6f61; border-width: 3px; }
+.alerte.poursuite .alerte-icone { background-color: #ff6f61; border-radius: 4px; }
+.alerte.poursuite .alerte-niveau { background-color: #ff6f61; }
+.voix-fond { position: absolute; left: 0; right: 0; top: 12px; align-items: center; }
+.voix-tel { right: 27%; }
+.voix { display: none; flex-direction: row; align-items: center; padding: 7px 20px 7px 8px; border-radius: 6px; font-size: 20px; color: #ff8a3c; background-color: rgba(26, 9, 3, 0.95); border-width: 2px; border-color: #ff8a3c; }
+.voix-nom { margin-right: 12px; padding: 2px 9px; border-radius: 3px; font-size: 16px; -unity-font-style: bold; color: #3a1500; background-color: #ff8a3c; }
+.voile { display: none; position: absolute; left: 0; right: 0; top: 0; bottom: 0; align-items: center; justify-content: center; color: #eef3ff; background-color: #050a18; }
+.echec-titre { font-size: 46px; -unity-font-style: bold; color: #ff6f61; margin-bottom: 14px; }
+.echec-info { font-size: 20px; -unity-text-align: middle-center; }
+.moka { flex-grow: 1; justify-content: flex-end; overflow: hidden; -unity-overflow-clip-box: content-box; padding: 12px 18px 13px 18px; background-color: #1a0903; color: #ff8a3c; font-size: 20px; }
+.moka Label { height: 25px; flex-shrink: 0; }
+.moka-pret { background-color: #ff5a10; color: #3a1500; -unity-font-style: bold; }
+.pause-fond { position: absolute; left: 0; right: 0; top: 0; bottom: 0;  flex-grow: 1; align-items: center; justify-content: flex-start; padding-top: 30px; }
+.pause { background-color: #07112a; color: #eef3ff; font-size: 26px; padding: 10px 28px; border-radius: 12px; border-width: 2px; border-color: #a9c3f2; }
+
+.tel .barre { padding: 10px 24px 2px 24px; -unity-font-style: bold; }
+.signal { flex-direction: row; align-items: flex-end; height: 15px; }
+.signal VisualElement { width: 4px; margin-left: 3px; background-color: #35487a; border-radius: 1px; }
+.signal .plein { background-color: #eef3ff; }
+.tel .tete { padding: 6px 18px 10px 18px; }
+.tel .plan { height: 337px; }
+.tel .fiche { flex-grow: 1; padding: 12px 16px; justify-content: space-between; }
+.tel .reponse { font-size: 14px; height: 20px; }
+
+.ordi { padding: 8px; }
+.ordi .tete { height: 44px; padding: 0 10px; }
+.ordi .titre { font-size: 20px; margin-right: 18px; }
+.ordi .corps { flex-direction: row; flex-grow: 1; margin-bottom: 8px; }
+.ordi .plan { flex-grow: 1; border-radius: 8px; }
+.ordi .droite { width: 440px; margin-left: 8px; }
+.video { height: 238px; border-radius: 8px; background-color: #050a18; margin-bottom: 8px; align-items: center; justify-content: center; overflow: hidden; }
+.video .legende { position: absolute; left: 10px; top: 8px; background-color: rgba(7, 17, 42, 0.8); border-radius: 6px; padding: 2px 9px; }
+.document { display: none; position: absolute; left: 0; right: 0; top: 0; bottom: 0; padding: 14px 20px; background-color: #11244f; }
+.document Label { white-space: normal; font-size: 18px; }
+.document .doux { font-size: 14px; margin-bottom: 10px; }
+.session { flex-grow: 1; flex-basis: 0; background-color: #081531; border-radius: 8px; padding: 8px 12px; justify-content: space-between; }
+.session .saisie { background-color: #0f2350; }
+.journal { flex-grow: 1; flex-basis: 0; overflow: hidden; justify-content: flex-end; font-size: 13px; }
+.session .suggestions { margin: 6px 0; }
+.ordi .fiche { height: 104px; border-radius: 8px; flex-direction: row; align-items: center; padding: 0 16px; }
+.ordi .fiche .bloc { width: 230px; }
+.ordi .fiche .info { flex-grow: 1; flex-basis: 0; margin: 0 16px; }
+.ordi .fiche .bouton { width: 220px; }
+.ordi .fiche .cable { width: 190px; background-color: #223a75; margin-right: 16px; }
+.ordi .fiche .cable Label { color: #dbe6ff; font-size: 16px; -unity-font-style: normal; }
+.ordi .fiche .cable-non { background-color: #182a55; }
+.ordi .fiche .cable-non Label { color: #7f92c0; }

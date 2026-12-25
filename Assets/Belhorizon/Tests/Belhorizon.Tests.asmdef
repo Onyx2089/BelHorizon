@@ -1,0 +1,1 @@
+{ "name": "Belhorizon.Tests", "rootNamespace": "Belhorizon", "references": ["Belhorizon", "Unity.InputSystem", "UnityEngine.TestRunner", "UnityEditor.TestRunner"], "overrideReferences": true, "precompiledReferences": ["nunit.framework.dll"], "autoReferenced": false, "defineConstraints": ["UNITY_INCLUDE_TESTS"] }

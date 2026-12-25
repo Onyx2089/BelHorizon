@@ -1,0 +1,188 @@
+using System.Collections;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Belhorizon
+{
+    /// <summary>
+    /// Moka, la vieille tour du salon. Éteint, seul son voyant clignote. Elias s'assoit devant lui et valide :
+    /// le texte défile sur l'écran, puis les lampes des autres pièces se rallument une par une.
+    /// </summary>
+    public class Moka : Interactif
+    {
+        [Header("Chaise")]
+        [SerializeField] DeplacementElias elias;
+        [Tooltip("Sol sous la chaise.")]
+        [SerializeField] Transform chaise;
+        [SerializeField, Min(0.5f)] float hauteurYeuxAssis = 1.22f;
+        [SerializeField] Camera vue;
+        [Tooltip("Champ de vision pendant qu'Elias lit l'écran, en degrés.")]
+        [SerializeField, Range(20, 90)] float champLecture = 40f;
+
+        [Header("Écran")]
+        [SerializeField] Renderer ecran;
+        [SerializeField] UIDocument affichage;
+        [Tooltip("Lettres affichées par seconde.")]
+        [SerializeField, Min(1)] float lettresParSeconde = 20f;
+        [Tooltip("Attente entre deux lignes, en secondes.")]
+        [SerializeField, Min(0)] float entreLignes = 0.7f;
+        [Tooltip("Attente après chaque lampe rallumée, en secondes.")]
+        [SerializeField, Min(0)] float entreLampes = 1f;
+        [Tooltip("Attente sur le dernier message avant de pouvoir se lever, en secondes.")]
+        [SerializeField, Min(0)] float finDeLecture = 2f;
+
+        [Header("Voyant")]
+        [SerializeField] Lampes voyant;
+        [Tooltip("Temps entre deux clignotements, en secondes.")]
+        [SerializeField, Min(0.2f)] float periodeVoyant = 1.6f;
+        [SerializeField, Min(0.05f)] float dureeVoyant = 0.3f;
+
+        [Header("Lumières")]
+        [SerializeField] Lampes lueurEcran;
+        [Tooltip("Rallumées l'une après l'autre, dans cet ordre.")]
+        [SerializeField] Lampes[] pieces;
+        [Tooltip("Rallumées à la fin, sans rien afficher.")]
+        [SerializeField] Lampes[] appareils;
+        [Tooltip("Clarté de la nuit tant que tout est éteint. 1 : comme lampes allumées.")]
+        [SerializeField, Range(0, 1)] float clarteEteinte = 0.4f;
+
+        [Header("Sons")]
+        [SerializeField] AudioSource son;
+        [SerializeField, Range(0, 1)] float volumeVoyant = 0.12f;
+        [SerializeField, Range(0, 1)] float volumeLigne = 0.2f;
+
+        const int Frequence = 22050;
+
+        VisualElement lignes;
+        AudioClip bipVoyant, bipLigne;
+        Color ambiance;
+        float clarte, clarteVoulue, champ;
+        bool passe;
+
+        public bool Allume { get; private set; }
+        public bool Demarre { get; private set; }
+        public VisualElement Lignes => lignes;
+
+        public override string Invite => Demarre ? null : elias.EstAssis ? "aide.lever" : "aide.asseoir";
+        public override bool APortee => elias.EstAssis ? elias.Installe : base.APortee;
+
+        void Awake()
+        {
+            bipVoyant = Bip(1320f, 0.07f);
+            bipLigne = Bip(620f, 0.045f);
+            champ = vue.fieldOfView;
+            ambiance = RenderSettings.ambientLight;
+            clarte = clarteVoulue = clarteEteinte;
+            RenderSettings.ambientLight = ambiance * clarte;
+            ecran.enabled = false;
+        }
+
+        void OnEnable() => lignes = affichage.rootVisualElement.Q("moka");
+
+        void OnDestroy()
+        {
+            Destroy(bipVoyant);
+            Destroy(bipLigne);
+        }
+
+        public override void Utiliser()
+        {
+            if (Demarre) return;
+            if (elias.EstAssis) { elias.SeLever(); return; }
+            elias.Asseoir(chaise.position, hauteurYeuxAssis, ecran.transform.position);
+            elias.RegardLibre = Allume;
+        }
+
+        public override string InviteValider => Demarre ? "aide.passer" : elias.EstAssis && !Allume ? "aide.demarrer" : null;
+        public override void Valider()
+        {
+            if (Demarre) passe = true;
+            else if (!Allume) StartCoroutine(Demarrer());
+        }
+
+        void Update()
+        {
+            if (!Allume && !Demarre)
+            {
+                bool brille = Mathf.Repeat(Time.time, periodeVoyant) < dureeVoyant;
+                if (brille != voyant.Puissance > 0f)
+                {
+                    voyant.Allumer(brille, true);
+                    if (brille) son.PlayOneShot(bipVoyant, volumeVoyant);
+                }
+            }
+
+            if (clarte != clarteVoulue)
+            {
+                clarte = Mathf.MoveTowards(clarte, clarteVoulue, Time.deltaTime * 0.2f);
+                RenderSettings.ambientLight = ambiance * clarte;
+            }
+            bool lit = Demarre || (elias.EstAssis && !elias.RegardLibre);
+            vue.fieldOfView = Mathf.Lerp(vue.fieldOfView, lit ? champLecture : champ, 1f - Mathf.Exp(-4f * Time.deltaTime));
+        }
+
+        IEnumerator Demarrer()
+        {
+            Demarre = true;
+            voyant.Allumer(true, true);
+            yield return Attendre(0.4f);
+
+            lignes.Clear();
+            ecran.enabled = true;
+            lueurEcran.Allumer(true);
+            var textes = piratage.Textes;
+            foreach (string ligne in textes["moka.demarrage"].Split('\n')) yield return Ecrire(ligne, entreLignes);
+            clarteVoulue = 1f;
+            foreach (var piece in pieces)
+            {
+                piece.Allumer(true);
+                yield return Ecrire(textes[piece.Ligne], entreLampes);
+            }
+            // La lampe du salon reste éteinte : Elias l'allumera avec light.
+            yield return Ecrire(textes["moka.lampe.salon"], entreLampes);
+            foreach (var appareil in appareils) appareil.Allumer(true);
+            yield return Ecrire("", 0f);
+            yield return Ecrire(textes["moka.pret"], 0f);
+            lignes.AddToClassList("moka-pret");
+            Allume = true;
+            yield return Attendre(finDeLecture);
+            elias.RegardLibre = true;
+            Demarre = false;
+        }
+
+        IEnumerator Ecrire(string texte, float attente)
+        {
+            var ligne = new Label { enableRichText = false, pickingMode = PickingMode.Ignore };
+            lignes.Add(ligne);
+            if (passe) { ligne.text = texte; yield break; }
+            if (texte != "") son.PlayOneShot(bipLigne, volumeLigne);
+            for (float n = 0f; n < texte.Length;)
+            {
+                yield return null;
+                n = passe ? texte.Length : Mathf.Min(texte.Length, n + lettresParSeconde * Time.deltaTime);
+                ligne.text = texte[..(int)n];
+            }
+            yield return Attendre(attente);
+        }
+
+        // S'arrête dès que le joueur passe la suite.
+        IEnumerator Attendre(float secondes)
+        {
+            for (float t = 0f; t < secondes && !passe; t += Time.deltaTime) yield return null;
+        }
+
+        // Son provisoire, fabriqué ici : une note courte et douce.
+        public static AudioClip Bip(float note, float duree)
+        {
+            var donnees = new float[(int)(Frequence * duree)];
+            for (int i = 0; i < donnees.Length; i++)
+            {
+                float t = (float)i / Frequence;
+                donnees[i] = Mathf.Sin(2f * Mathf.PI * note * t) * Mathf.Clamp01(Mathf.Min(t, duree - t) * 200f);
+            }
+            var clip = AudioClip.Create("Bip provisoire", donnees.Length, 1, Frequence, false);
+            clip.SetData(donnees, 0);
+            return clip;
+        }
+    }
+}

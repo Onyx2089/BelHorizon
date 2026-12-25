@@ -1,0 +1,99 @@
+PERSONNAGE MASCULIN - LOW POLY SCI-FI CHARACTERS (JustCreate)
+https://assetstore.unity.com/packages/3d/characters/humanoids/sci-fi/low-poly-sci-fi-characters-328669
+
+Description faite d'après les images de la page, où il est presque toujours
+de face. Le dos n'a pas été vu.
+
+Jeune homme athlétique en low poly à facettes : un seul corps, 5 têtes et
+6 tenues interchangeables.
+
+
+STYLE
+- Grandes facettes bien visibles, aplats de couleur, sans texture détaillée.
+- Plis des vêtements sculptés dans la forme.
+- Proportions semi-réalistes : environ 6 têtes de haut, tête un peu grosse.
+  Ce n'est pas un style « chibi ».
+
+
+CORPS
+- Carrure : épaules larges, taille fine, torse en V, pectoraux et abdominaux
+  marqués par quelques arêtes.
+- Membres : jambes longues, bras assez fins, mains à doigts séparés, pieds nus
+  avec orteils.
+- Peau : beige clair. Short orange dans la version déshabillée.
+
+
+VISAGE PAR DÉFAUT
+- Forme : triangle inversé, pommettes hautes, mâchoire qui se resserre vers un
+  petit menton plat.
+- Yeux : simples disques bleu-vert foncé, sans blanc ni paupières.
+- Sourcils : épais, foncés, inclinés vers le nez. Air sérieux et déterminé.
+- Nez : une simple arête.
+- Bouche : aucune.
+- Oreilles : grandes, simples et décollées.
+- Cheveux : bruns, courts, en mèches anguleuses, frange balayée sur le côté,
+  pattes fines.
+
+
+LES 5 TÊTES
+1. Frange balayée, sans barbe (par défaut).
+2. Mèches relevées en houppe, sans barbe.
+3. Cheveux en bataille hérissés, barbe courte et moustache.
+4. Coupe courte et plate, fin collier de barbe et bouc.
+5. Cyborg : cheveux ras, yeux noirs, moustache tombante, nez et menton en métal
+   gris, mâchoire et oreilles orange.
+
+Couleurs de peau, de cheveux et d'yeux modifiables.
+
+
+LES 6 TENUES
+
+1. Déshabillé
+   - Short orange.
+
+2. De base
+   - Blouson rouge ouvert à col montant, écussons gris, plaques d'épaule.
+   - Foulard bleu nuit, t-shirt crème.
+   - Ceinture brune à boucle grise.
+   - Pantalon noir, sangles de cuisse brunes, genouillères grises.
+   - Mitaines et bottes brunes.
+
+3. Explorateur
+   - Combinaison spatiale orange et jaune, casque bulle bleuté.
+   - Écran bleu sur la poitrine, ventre et avant-bras blancs.
+   - Genouillères grises, bottes brunes.
+
+4. Soldat
+   - Armure intégrale blanc cassé et orange.
+   - Casque fermé à visière bleue, avant-bras gris-violet.
+
+5. Garde
+   - Uniforme brun foncé près du corps, plastron, col montant.
+   - Insigne orange sur la poitrine, 5 grades.
+   - Ceinture à sacoches, genouillères, mains nues.
+
+6. Mécanicien
+   - Salopette orange sur t-shirt jaune pâle, bretelles grises et brunes.
+   - Ceinture à outils, gants jaunes.
+   - Avant-bras gris et bleus d'aspect mécanique.
+   - Hautes bottes brunes.
+
+
+ACCESSOIRES
+- Deux masques respiratoires blanc et gris.
+- Lunettes de protection orange à verres bleu clair.
+
+
+TECHNIQUE
+- Squelette Humanoid, compatible Mixamo.
+- Aucune animation incluse.
+- URP par défaut, Unity 2022.3 ou plus récent.
+- Prix relevé le 25/12/2026 : 18,39 € hors taxes.
+- Nombre de polygones : non trouvé sur la page.
+
+
+POUR BELHORIZON
+- La tenue Garde est la plus utile.
+- La tenue de base pourrait aller à Elias sans les genouillères ni les sangles,
+  si elles sont séparables (la page ne le précise pas).
+- L'explorateur et le soldat font trop « espace » pour le jeu.

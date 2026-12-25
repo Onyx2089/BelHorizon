@@ -1,0 +1,22 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements"><Style src="Piratage.uss" />
+  <ui:VisualElement class="alerte-fond" picking-mode="Ignore">
+    <ui:VisualElement name="alerte" class="alerte" picking-mode="Ignore">
+      <ui:Label name="alerteIcone" class="alerte-icone" picking-mode="Ignore" />
+      <ui:VisualElement picking-mode="Ignore">
+        <ui:Label name="alerteTexte" picking-mode="Ignore" />
+        <ui:VisualElement name="alerteJauge" class="alerte-jauge" picking-mode="Ignore"><ui:VisualElement name="alerteNiveau" class="alerte-niveau" picking-mode="Ignore" /></ui:VisualElement>
+      </ui:VisualElement>
+    </ui:VisualElement>
+  </ui:VisualElement>
+  <ui:VisualElement name="voile" class="voile" picking-mode="Ignore">
+    <ui:Label name="echecTitre" class="echec-titre" picking-mode="Ignore" />
+    <ui:Label name="echecInfo" class="echec-info" picking-mode="Ignore" />
+  </ui:VisualElement>
+  <ui:VisualElement class="pause-fond" picking-mode="Ignore"><ui:Label name="pause" class="pause" picking-mode="Ignore" /></ui:VisualElement>
+  <ui:VisualElement name="voixFond" class="voix-fond" picking-mode="Ignore">
+    <ui:VisualElement name="voix" class="voix" picking-mode="Ignore"><ui:Label name="voixNom" class="voix-nom" picking-mode="Ignore" /><ui:Label name="voixTexte" picking-mode="Ignore" /></ui:VisualElement>
+  </ui:VisualElement>
+  <ui:VisualElement class="annonce-fond" picking-mode="Ignore"><ui:Label name="annonce" class="annonce" picking-mode="Ignore" /></ui:VisualElement>
+  <ui:VisualElement class="invite-fond" picking-mode="Ignore"><ui:Label name="invite" class="annonce" picking-mode="Ignore" /></ui:VisualElement>
+  <ui:Label name="aide" class="aide" picking-mode="Ignore" />
+</ui:UXML>

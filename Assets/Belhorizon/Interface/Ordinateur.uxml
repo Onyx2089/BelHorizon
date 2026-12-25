@@ -1,0 +1,25 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements"><Style src="Piratage.uss" />
+  <ui:VisualElement class="ecran ordi">
+    <ui:VisualElement class="ligne entre tete">
+      <ui:VisualElement class="ligne"><ui:Label name="titre" class="titre" /><ui:Label name="sousTitre" class="doux" /></ui:VisualElement>
+      <ui:VisualElement class="ligne"><ui:Label name="liaisons" class="doux" style="margin-right: 10px;" /><ui:Label name="puce" class="puce" /></ui:VisualElement>
+    </ui:VisualElement>
+    <ui:VisualElement class="corps">
+      <ui:VisualElement name="plan" class="plan" />
+      <ui:VisualElement class="droite">
+        <ui:VisualElement name="video" class="video"><ui:Label name="videoVide" class="doux" /><ui:Label name="videoNom" class="legende" /><ui:VisualElement name="document" class="document"><ui:Label name="documentNom" class="doux" /><ui:Label name="documentTexte" /></ui:VisualElement></ui:VisualElement>
+        <ui:VisualElement class="session">
+          <ui:VisualElement name="journal" class="journal" />
+          <ui:VisualElement name="suggestions" class="suggestions" />
+          <ui:VisualElement name="ligneSaisie" class="ligne saisie"><ui:Label text="›" /><ui:TextField name="saisie" /></ui:VisualElement>
+        </ui:VisualElement>
+      </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:VisualElement class="fiche">
+      <ui:VisualElement class="bloc"><ui:Label name="nom" class="nom" /><ui:VisualElement class="ligne"><ui:VisualElement name="point" class="point" /><ui:Label name="etat" /></ui:VisualElement></ui:VisualElement>
+      <ui:Label name="info" class="info" />
+      <ui:VisualElement name="cable" class="bouton cable"><ui:Label name="cableTexte" /></ui:VisualElement>
+      <ui:VisualElement name="agir" class="bouton"><ui:VisualElement name="progres" class="progres" /><ui:Label name="agirTexte" /><ui:Label name="agirCommande" class="commande" /></ui:VisualElement>
+    </ui:VisualElement>
+  </ui:VisualElement>
+</ui:UXML>
