@@ -22,12 +22,16 @@ namespace Belhorizon
                 Regler(papier, ("piratage", piratage), ("texte", "mot." + nom), ("style", style), ("affichage", affichage), ("interfaces", interfaces), ("distance", distance), ("angle", angle));
                 if (apres != null) Regler(papier, ("apres", apres));
             }
-            void Penser(string nom, Pensee.Quand quand, Transform parent, float x, float y, float z, float distance = 2, float angle = 20, Document document = null)
+            Pensee Penser(string nom, Pensee.Quand quand, Transform parent, float x, float y, float z, float distance = 2, float angle = 20, Document document = null)
             {
                 var pensee = Point("Pensée, " + nom, parent, x, y, z).gameObject.AddComponent<Pensee>();
                 Regler(pensee, ("texte", "pensee." + nom), ("quand", (int)quand), ("piratage", piratage), ("interfaces", interfaces), ("affichage", affichage), ("distance", distance), ("angle", angle));
                 if (document != null) Regler(pensee, ("document", document));
+                return pensee;
             }
+
+            // ---------- Au départ, il sait déjà pourquoi il vient ----------
+            Regler(Penser("depart", Pensee.Quand.Proche, rez, 1.1f, 1.6f, 3.6f, 1), ("attente", 1.5f));
 
             // ---------- La clé, dans la boîte aux lettres des Morel ----------
             var objetCle = objets.Find("CleMorel");
@@ -50,7 +54,6 @@ namespace Belhorizon
             son.playOnAwake = false;
             son.spatialBlend = 1;
             Regler(serrure, ("piratage", piratage), ("charniere", charniere), ("collision", collision), ("rotation", 180f), ("distance", 1.9f), ("angle", 45f));
-            Regler(new GameObject("Objectif").AddComponent<Objectif>(), ("piratage", piratage), ("porte", serrure), ("affichage", affichage));
 
             // ---------- Rez-de-chaussée ----------
             Papier("travaux", "altea", rez, 8.6f, 1.58f, 5.53f);
@@ -75,7 +78,9 @@ namespace Belhorizon
             Penser("fenetre", Pensee.Quand.Regarde, racine, 7.1f, 1.6f, 11.85f, 2.6f, 18);
             Penser("plante", Pensee.Quand.Regarde, racine, 4.5f, 0.7f, 11.5f, 1.9f, 18);
             Penser("porte", Pensee.Quand.Regarde, racine, 8.88f, 1.45f, 9.9f, 1.5f, 30);
-            Papier("enquete", "", racine, 8.7f, 1.3f, 7.1f, 1.8f, 28);
+            Penser("tableau", Pensee.Quand.Regarde, racine, 8.7f, 1.4f, 7.1f, 2, 25);
+            var tableau = Enquete(racine, piratage, interfaces, affichage, nom => Penser(nom, Pensee.Quand.SurOrdre, racine, 8.7f, 1.4f, 7.1f));
+            Regler(new GameObject("Objectif").AddComponent<Objectif>(), ("piratage", piratage), ("porte", serrure), ("tableau", tableau), ("affichage", affichage));
             Papier("cartes", "blanc", racine, 0.97f, 0.6f, 4.2f, 1.9f, 20);
             Papier("dessin", "blanc", racine, 2.92f, 0.78f, 3.71f, 1.7f, 18);
             Papier("carnet", "blanc", racine, 10.87f, 0.78f, 1.8f, 1.7f, 18);

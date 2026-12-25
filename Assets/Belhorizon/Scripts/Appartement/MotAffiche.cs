@@ -22,7 +22,7 @@ namespace Belhorizon
 
         public override void Utiliser() => Montrer(!Ouvert);
 
-        void Montrer(bool ouvert)
+        protected void Montrer(bool ouvert)
         {
             Ouvert = ouvert;
             var papier = affichage.rootVisualElement.Q("mot");

@@ -149,31 +149,6 @@ def pan4(o, P, q, mats, nu, nv, d, g=0):
     def f(i, j): a, b = Vector(q[0]).lerp(Vector(q[1]), i / nu), Vector(q[3]).lerp(Vector(q[2]), i / nu); w = a.lerp(b, j / nv); return P(w.x, w.y, d)
     grille(o, f, nu, nv, mats, 15, g, double=False)
 def poly(o, P, pts, mat, d): maille(o, [P(u, v, d + 0.0022) for u, v in pts], [(mat, tuple(range(len(pts))))])
-def photo(o, y, z, t, sujet, g, l=0.2, h=0.25, scotch=False):
-    P = fiche(o, y, z, l, h, ("Papier", "PapierOmbre", "Papier"), t, g, 0.01); a, b, c = l * 0.42, -h * 0.28, h * 0.42; R = lambda x1, y1, x2, y2, m, d=0.0026: poly(o, P, [(x1, y1), (x2, y1), (x2, y2), (x1, y2)], m, d)
-    ciel = trio("PhotoBleue" if g % 2 else "PhotoGrise"); pan4(o, P, [(-a, b), (a, b), (a, c), (-a, c)], ciel, 4, 4, 0.0014, g); s = "TapisFond" if g % 2 else "MokaCadre"
-    if sujet == "tour":  # La tour, fenêtres allumées
-        poly(o, P, [(-0.034, b), (0.03, b), (0.026, 0.082), (-0.012, 0.094), (-0.03, 0.08)], s, 0.0026); R(-a, b, -0.045, -0.02, s); R(0.04, b, a, -0.035, s)
-        for i in range(5):
-            for j in range(3):
-                if (i * 3 + j * 5 + g) % 4: R(-0.024 + j * 0.017, -0.045 + i * 0.023, -0.014 + j * 0.017, -0.033 + i * 0.023, "CarreauClair", 0.0036)
-    elif sujet == "camera":  # Une caméra au mur
-        R(0.045, 0.0, a, 0.035, s); poly(o, P, [(0.05, 0.01), (0.05, 0.028), (0.01, 0.045), (0.004, 0.03)], s, 0.003); poly(o, P, [(-0.055, 0.002), (0.012, 0.028), (0.0, 0.062), (-0.068, 0.036)], "CarreauClair", 0.0036); poly(o, P, [(-0.074, 0.0), (-0.055, 0.002), (-0.068, 0.036), (-0.084, 0.03)], "Eclat", 0.0042); R(0.02, 0.05, 0.027, 0.057, "FilRouge", 0.0046)
-    elif sujet == "grille":  # Rideau de fer baissé
-        R(-0.062, b, 0.062, 0.062, s)
-        for i in range(8): R(-0.054, b + 0.004 + i * 0.0155, 0.054, b + 0.013 + i * 0.0155, "CarreauClair" if i % 2 else "MetalOmbre", 0.0052)
-        R(-0.07, 0.062, 0.07, 0.08, "OrangeSombre", 0.0036)
-    else:  # Passerelle entre deux immeubles
-        R(-a, b, -0.045, 0.07, s); R(0.042, b, a, 0.05, s); poly(o, P, [(-0.045, 0.0), (0.042, -0.006), (0.042, 0.012), (-0.045, 0.02)], "CarreauClair", 0.0034)
-        for k in range(5): u = -0.04 + k * 0.019; R(u, 0.018, u + 0.003, 0.036, "CarreauClair", 0.0034)
-        for u, w in ((-0.07, 0.03), (-0.062, -0.02), (0.06, 0.02), (0.068, -0.03)): R(u, w, u + 0.009, w + 0.011, "NoteJaune", 0.0038)
-    traits(o, [[(-0.05 + k * 0.02, -h * 0.4 + 0.004 * perlin(Vector((k * 0.9, g, 1)))) for k in range(5 if g % 2 else 4)]], lambda u, v: P(u, v, 0.003), 0.0032, "Encre")
-    if scotch: papier(o, lambda u, v, d=0: P(u * 0.9 + v * 0.3, v + h * 0.47 - u * 0.25, 0.004), 0.07, 0.024, trio("Plaid"), 3, 1, g, double=False)
-    return punaise(o, P(0.0, h * (0.44 if not scotch else 0.38), 0.001)) if not scotch else P(0, h * 0.42, 0.007)
-def lignes(o, P, l, h, n, g):
-    H = random.Random(g)
-    for i in range(n):
-        w = l * (0.38 if i < n - 1 else 0.02); v = h * 0.26 - i * h * 0.115; traits(o, [[(-l * 0.38 + (w + l * 0.38) * k / 7, v + 0.0025 * H.uniform(-1, 1)) for k in range(8)]], lambda u, v: P(u, v, 0.003), 0.0042, "Encre")
 def fil(o, a, b, mou_=0.02, mat="FilRouge"):
     a, b = Vector(a), Vector(b); L = (b - a).length; o.tube([a.lerp(b, t / 7) + Vector((-0.004 - 0.008 * math.sin(math.pi * t / 7), 0, -4 * mou_ * L * t / 7 * (1 - t / 7))) for t in range(8)], 0.0026, mat, 4)
     for p in (a, b): boucle(o, [p + Vector((-0.001, 0.0095 * math.cos(k * math.pi / 3), 0.0095 * math.sin(k * math.pi / 3))) for k in range(6)], 0.0022, mat, 3)
@@ -181,39 +156,6 @@ def tableau(o, g):
     def P(i, j): return Vector((0.0445 + 0.0022 * perlin(Vector((i * 0.7, j * 0.9, g))), 1.17 - 2.34 * i / 24, 0.78 + 1.19 * j / 12))
     grille(o, P, 24, 12, ("Liege", "LiegeSombre", "LiegeClair"), 7, g, double=False); o.boite(0.052, -1.17, 0.78, 0.092, 1.17, 1.97, "Liege", 0)
     for y1, z1, y2, z2, k in ((-1.2, 0.75, 1.2, 0.793, 1), (-1.2, 1.957, 1.2, 2.0, 2), (-1.2, 0.78, -1.157, 1.97, 3), (1.157, 0.78, 1.2, 1.97, 4)): planche(o, 0.024, y1, z1, 0.1, y2, z2, "BoisFonce", k, 0.007, 0.16, 0.002)
-BLOCS = (("TOUR ALTÉA", [(-0.42, 0.06), (-0.17, 0.09), (-0.17, 0.29), (-0.42, 0.29)], "CarreauBleu", (-0.295, 0.255)), ("LA PLACE", [(-0.14, 0.09), (0.13, 0.07), (0.13, 0.29), (-0.14, 0.29)], "Poire", (-0.005, 0.255)), ("PASSERELLE", [(0.16, 0.07), (0.42, 0.04), (0.42, 0.29), (0.16, 0.29)], "CartePlan", (0.29, 0.255)),
-    ("CHEZ NOUS", [(-0.42, -0.32), (-0.2, -0.32), (-0.17, 0.06), (-0.42, 0.03)], "AfficheOrange", (-0.305, -0.29)), ("GALERIE", [(-0.17, -0.32), (0.1, -0.32), (0.13, 0.04), (-0.14, 0.06)], "CouetteRoseClair", (-0.035, -0.29)), ("PARKING", [(0.13, -0.32), (0.42, -0.32), (0.42, 0.01), (0.16, 0.04)], "CarreauVert", (0.275, -0.29)))
-def carte(o):
-    """Plan du quartier : un bloc de couleur par endroit, avec son nom ; les endroits fermés par Altéa sont barrés de rouge."""
-    pl = plan((FX, 0.03, 1.455), "-X", 1); P = lambda u, v, d=0: pl(u, v) + Vector((-(0.004 + d + (0.011 * lisse((abs(u) - 0.42) / 0.05) * lisse((-v - 0.1) / 0.25))), 0, 0))
-    papier(o, lambda u, v, d=0: P(u, v + 0.015, d), 0.94, 0.76, ("Papier", "PapierOmbre", "Papier"), 12, 10, 3); e = 0.0035
-    for i, (nom, q, m, (u, v)) in enumerate(BLOCS):
-        pan4(o, P, q, trio(m), 5, 5, e, i)
-        p = P(u, v, e + 0.0026); o.texte(nom, p.x, p.y, p.z, 0.021, "Encre", "-X", 1)
-    pan4(o, P, [(-0.31, 0.105), (-0.27, 0.105), (-0.274, 0.225), (-0.306, 0.225)], trio("CarreauClair"), 2, 4, e + 0.0016, 2)
-    for i in range(3): pan4(o, P, [(-0.13 + i * 0.075, -0.17), (-0.075 + i * 0.075, -0.17), (-0.07 + i * 0.075, -0.09), (-0.125 + i * 0.075, -0.09)], trio("CouetteRose"), 2, 2, e + 0.0016, i)
-    h = 0.0032
-    for q, m in (([(-0.34, -0.2), (-0.26, -0.2), (-0.26, -0.1), (-0.34, -0.1)], "Papier"), ([(-0.364, -0.1), (-0.236, -0.1), (-0.3, -0.04)], "LivreRouge")):  # la maison
-        poly(o, P, q, m, e + 0.002)
-    poly(o, P, [(-0.31, -0.2), (-0.288, -0.2), (-0.288, -0.155), (-0.31, -0.155)], "BoisFonce", e + h + 0.001)
-    # Rues au crayon et croix rouges
-    rouge = lambda u, v: P(u, v, e + 0.0045)
-    for u, v in ((-0.005, 0.158), (0.29, 0.146), (0.275, -0.13)):
-        traits(o, [[(u - 0.09, v - 0.06), (u - 0.04, v - 0.02), (u, v + 0.003), (u + 0.092, v + 0.062)]], rouge, 0.013, "FilRouge"); traits(o, [[(u - 0.088, v + 0.06), (u + 0.004, v - 0.004), (u + 0.09, v - 0.062)]], lambda a, b: P(a, b, e + 0.0052), 0.013, "FilRouge")
-        traits(o, [[(u + 0.118 * math.cos(t * 0.42 + 0.3) * (1 + t * 0.004), v + 0.072 * math.sin(t * 0.42 + 0.3) * (1 + t * 0.004)) for t in range(17)]], lambda a, b: P(a, b, e + 0.006), 0.006, "FilRouge")
-    for u, v in ((-0.455, 0.375), (0.455, 0.375), (-0.455, -0.345), (0.455, -0.345)): punaise(o, P(u, v, 0.001), "MetalClair")
-    return punaise(o, P(0.0, 0.33, 0.001)), punaise(o, P(0.09, -0.25, e))
-def note(o, y, z, t):
-    P = fiche(o, y, z, 0.3, 0.17, trio("NoteJaune"), t, 9, 0.006)
-    ecrit(o, "Ce n'est pas", lambda u, v: P(u, v + 0.026, 0.0035), 0.021, 0.0036, "Encre", 2); ecrit(o, "une panne.", lambda u, v: P(u + 0.01, v - 0.034, 0.0035), 0.021, 0.0036, "Encre", 5); return punaise(o, P(0, 0.073, 0.001))
-def enquete(o):
-    tableau(o, 2); jaune, blanc = trio("NoteJaune"), ("Papier", "PapierOmbre", "Papier"); c = carte(o)
-    # Bien rangé : photos épinglées, fils rouges
-    e = [photo(o, -0.9, 1.72, 5, "tour", 1), photo(o, -0.64, 1.46, -4, "camera", 2), photo(o, 0.66, 1.74, -3, "grille", 4), photo(o, 0.96, 1.56, 6, "passerelle", 3)]
-    for y, z, t, g in ((-0.94, 1.17, -6, 5), (0.7, 1.22, 4, 6)): P = fiche(o, y, z, 0.17, 0.17, jaune, t, g, 0.018, n=4); lignes(o, P, 0.17, 0.17, 4, g); e.append(punaise(o, P(0, 0.07, 0.001)))
-    for y, z, t, g in ((1.0, 1.05, -3, 7), (-0.62, 1.0, 3, 8)): P = fiche(o, y, z, 0.24, 0.31, blanc, t, g, 0.02); lignes(o, P, 0.24, 0.31, 6, g); punaise(o, P(0, 0.137, 0.001))
-    n = note(o, 0.02, 0.925, -3)
-    for a, b in ((e[0], e[1]), (e[1], c[0]), (e[4], c[0]), (c[0], e[2]), (e[2], e[3]), (c[1], e[5]), (n, c[1])): fil(o, a, b)
 TISSUS = ["LivreBleu", "LivreVert", "LivreRouge", "LivreOcre", "LivrePrune", "Plaid", "BleuEmail", "OrangeSombre"]
 def livre(o, y, l, h, p, m, g, penche=0, z=0.042, x=0.076):
     """Livre debout, tranche vers la pièce."""

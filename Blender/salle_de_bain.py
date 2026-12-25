@@ -40,11 +40,17 @@ o = Objet("BainObjets")
 # Robinet de la baignoire, douche et rideau
 pose(o, robinetbain, 12.885, 3.625, 0.8, -90); pose(o, pomme, 12.885, 3.625, 0.8, -90); pose(o, rideaudouche, 11.0, 4.08, 0)
 # Armoire à miroir et rampe lumineuse
-o.boite(12.76, 5.28, 1.4, 12.89, 6.02, 2.0, "MeubleCuisine", 0.005); o.boite(12.752, 5.3, 1.42, 12.762, 5.645, 1.98, "Miroir", 0.002); o.boite(12.752, 5.655, 1.42, 12.762, 6.0, 1.98, "Miroir", 0.002)
+for a in ((12.878, 5.28, 1.4, 12.89, 6.02, 2.0), (12.776, 5.28, 1.4, 12.88, 5.294, 2.0), (12.776, 5.643, 1.4, 12.88, 5.657, 2.0), (12.776, 6.006, 1.4, 12.88, 6.02, 2.0),
+          (12.776, 5.28, 1.4, 12.88, 6.02, 1.414), (12.776, 5.28, 1.986, 12.88, 6.02, 2.0), (12.782, 5.65, 1.598, 12.88, 6.01, 1.61), (12.76, 5.28, 1.4, 12.775, 5.649, 2.0)): o.boite(*a, "MeubleCuisine", 0.002)
+o.boite(12.752, 5.3, 1.42, 12.762, 5.633, 1.98, "Miroir", 0.002)
 pose(o, lampebain, 12.885, 5.65, 2.07, -90)
 # Robinet du lavabo, savon à droite, gobelet et brosses à gauche
 pose(o, robinetlav, 12.76, 5.65, 0.82, -90); pose(o, savonh, 12.73, 5.335, 0.82, -100); pose(o, potdents, 12.74, 5.98, 0.82, -90)
 # Serviettes au mur du haut, tapis de bain
 pose(o, serviettes, 10.95, 6.885, 1.45); pose(o, tapisbain, 11.825, 4.53, 0.007)
+o.fini()
+# Porte gauche de l'armoire à miroir : elle s'ouvre. Origine sur la charnière.
+o = Objet("PorteMiroir", (12.7675, 6.02, 1.7))
+o.boite(-0.0075, -0.369, -0.3, 0.0075, 0, 0.3, "MeubleCuisine", 0.002); o.boite(-0.0155, -0.353, -0.28, -0.0055, -0.02, 0.28, "Miroir", 0.002)
 o.fini()
 enregistre("salle_de_bain")

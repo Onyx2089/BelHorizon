@@ -31,6 +31,13 @@ namespace Belhorizon
         [Tooltip("Attente sur le dernier message avant de pouvoir se lever, en secondes.")]
         [SerializeField, Min(0)] float finDeLecture = 2f;
 
+        [Header("Cassette")]
+        [Tooltip("Durée d'une phrase d'Hélène, en secondes, plus un temps par lettre.")]
+        [SerializeField, Min(0)] float dureePhrase = 1.4f;
+        [SerializeField, Min(0)] float dureeParLettre = 0.03f;
+        [Tooltip("Hauteur des barres de la voix, en points.")]
+        [SerializeField, Min(1)] float hauteurVoix = 26f;
+
         [Header("Voyant")]
         [SerializeField] Lampes voyant;
         [Tooltip("Temps entre deux clignotements, en secondes.")]
@@ -55,7 +62,8 @@ namespace Belhorizon
 
         const int Frequence = 22050;
 
-        VisualElement lignes;
+        VisualElement lignes, visage, barres;
+        Label parole;
         AudioClip bipVoyant, bipLigne;
         Color ambiance;
         float clarte, clarteVoulue, champ;
@@ -79,7 +87,13 @@ namespace Belhorizon
             ecran.enabled = false;
         }
 
-        void OnEnable() => lignes = affichage.rootVisualElement.Q("moka");
+        void OnEnable()
+        {
+            lignes = affichage.rootVisualElement.Q("moka");
+            visage = affichage.rootVisualElement.Q("visage");
+            barres = visage.Q("barres");
+            parole = visage.Q<Label>("parole");
+        }
 
         void OnDestroy()
         {
@@ -150,6 +164,52 @@ namespace Belhorizon
             yield return Attendre(finDeLecture);
             elias.RegardLibre = true;
             Demarre = false;
+        }
+
+        /// <summary>Elias s'assoit et écoute un message d'Hélène : son visage à l'écran, une phrase à la fois.</summary>
+        public void Ecouter(string message, System.Action fin)
+        {
+            if (Demarre || !Allume) return;
+            elias.Asseoir(chaise.position, hauteurYeuxAssis, ecran.transform.position);
+            elias.RegardLibre = false;
+            StartCoroutine(Jouer(piratage.Textes[message].Split('\n'), fin));
+        }
+
+        IEnumerator Jouer(string[] phrases, System.Action fin)
+        {
+            Demarre = true;
+            passe = false;
+            parole.text = "";
+            Parler(false);
+            while (!elias.Installe) yield return null;
+            lignes.style.display = DisplayStyle.None;
+            visage.style.display = DisplayStyle.Flex;
+            yield return Attendre(0.8f);
+            foreach (string phrase in phrases)
+            {
+                son.PlayOneShot(bipLigne, volumeLigne);
+                for (float n = 0f; n < phrase.Length && !passe;)
+                {
+                    yield return null;
+                    n += lettresParSeconde * Time.deltaTime;
+                    parole.text = phrase[..Mathf.Min(phrase.Length, (int)n)];
+                    Parler(true);
+                }
+                parole.text = phrase;
+                Parler(false);
+                yield return Attendre(dureePhrase + dureeParLettre * phrase.Length);
+            }
+            // La dernière phrase reste à l'écran.
+            elias.RegardLibre = true;
+            Demarre = false;
+            fin();
+        }
+
+        // Barres de la voix : elles bougent quand elle parle, et se couchent quand elle se tait.
+        void Parler(bool parle)
+        {
+            for (int i = 0; i < barres.childCount; i++)
+                barres[i].style.height = parle ? 3f + hauteurVoix * Mathf.PerlinNoise(Time.time * 7f, i * 3.7f) : 3f;
         }
 
         IEnumerator Ecrire(string texte, float attente)

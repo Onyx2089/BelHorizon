@@ -79,6 +79,11 @@ namespace Belhorizon
             set { bloquees = value; if (value) Basculer(null); }
         }
         bool bloquees;
+        /// <summary>Vrai pendant une animation que la touche pour valider peut passer.</summary>
+        public bool Passable { get; set; }
+        /// <summary>Vrai quand une pensée d'Elias gênerait : il lit un écran, ou une animation passe.</summary>
+        public bool Occupe => bloquees || Ouvert != null || Assis;
+        public bool Assis => elias.EstAssis;
         public bool AfficherTouches { get => afficherTouches; set => afficherTouches = value; }
         public bool PauseAutomatique { get => pauseAutomatique; set => pauseAutomatique = value; }
         public EcranPiratage Ouvert => ecranTelephone.Ouvert ? ecranTelephone : OrdinateurOuvert ? ecranOrdinateur : null;
@@ -100,7 +105,7 @@ namespace Belhorizon
         Label textePause, aide, annonce, invite;
         VisualElement voix;
         float finAnnonce;
-        (EcranPiratage, bool, bool, bool, bool, bool, bool, string) situationAide;
+        (EcranPiratage, bool, bool, bool, bool, bool, bool, bool, string) situationAide;
 
         void Start()
         {
@@ -196,15 +201,17 @@ namespace Belhorizon
 
         void AfficherAide(EcranPiratage ouvert)
         {
-            aide.style.display = afficherTouches && !bloquees ? DisplayStyle.Flex : DisplayStyle.None;
-            var situation = (ouvert, elias.EstAccroupi, EnPause, elias.EstAssis, piratage.ATelephone, piratage.AOrdinateur, AIndice, Keyboard.current?.keyboardLayout);
+            aide.style.display = afficherTouches && (!bloquees || Passable) ? DisplayStyle.Flex : DisplayStyle.None;
+            var situation = (ouvert, elias.EstAccroupi, EnPause, elias.EstAssis, piratage.ATelephone, piratage.AOrdinateur, AIndice, Passable, Keyboard.current?.keyboardLayout);
             if (aide.text != "" && situation.Equals(situationAide)) return;
             situationAide = situation;
 
             string pauseOuReprendre = Aide(EnPause ? "aide.reprendre" : "aide.pause", pause);
             string aideMoka = AIndice ? Aide("aide.indice", indice) : null;
             string[] lignes;
-            if (ouvert == ecranTelephone)
+            if (Passable)
+                lignes = new[] { Aide("aide.passer", ecrire), pauseOuReprendre };
+            else if (ouvert == ecranTelephone)
                 lignes = new[] { Aide("aide.pivoter", pivoter), Aide("aide.ranger", fermer), aideMoka, pauseOuReprendre };
             else if (ouvert != null)
                 lignes = new[] { Aide("aide.ranger", fermer), aideMoka, pauseOuReprendre };

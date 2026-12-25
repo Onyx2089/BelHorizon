@@ -12,7 +12,8 @@ namespace Belhorizon
     public class VoixMoka : MonoBehaviour
     {
         // Avancée d'Elias dans l'appartement. Textes : « voix.scan » et « indice.scan », par exemple. Sans texte : Moka se tait.
-        static readonly string[] Etapes = { "allume", "telephone", "scan", "lampe", "ordinateur", "cable", "info", "message", "photo", "code", "porte", "signal" };
+        static readonly string[] Etapes = { "allume", "telephone", "scan", "lampe", "ordinateur", "cable", "info", "message", "photo", "code", "porte", "signal", "cassette", "fin" };
+        static readonly int Signal = System.Array.IndexOf(Etapes, "signal");
 
         [SerializeField] Moka moka;
         [SerializeField] Piratage piratage;
@@ -20,6 +21,7 @@ namespace Belhorizon
         [SerializeField] Eclairage lampe;
         [SerializeField] Document message;
         [SerializeField] PorteCode porte;
+        [SerializeField] TableauEnquete tableau;
 
         [Header("Bandeau")]
         [Tooltip("Attente avant de parler, en secondes réelles.")]
@@ -44,10 +46,12 @@ namespace Belhorizon
         float attente, reste, prochainBip, silence;
 
         string Cle(string genre) => etape < 0 ? null : genre + "." + Etapes[etape];
+        // Une fois le signal capté, il aide à compléter le tableau, dans n'importe quel ordre.
+        string CleIndice => etape < Signal || tableau.Complet ? Cle("indice") : tableau.AEcouter ? "indice.ecouter" : tableau.AEpingler ? "indice.epingler" : "indice.piece." + tableau.Manque;
         /// <summary>Phrase affichée, ou null.</summary>
         public string Phrase => reste > 0f ? texte.text : null;
         /// <summary>Vrai si Moka peut aider maintenant.</summary>
-        public bool AUnIndice => etape >= 0 && piratage.Textes.Existe(Cle("indice"));
+        public bool AUnIndice => etape >= 0 && !tableau.Joue && piratage.Textes.Existe(CleIndice);
 
         void Awake()
         {
@@ -79,12 +83,14 @@ namespace Belhorizon
             "code" => porte.CodeAccepte,
             "porte" => porte.Ouverte,
             "signal" => silence >= avantSignal,
+            "cassette" => etape >= Signal && tableau.AEcouter,
+            "fin" => tableau.Complet,
             _ => false,
         };
 
         public void DonnerIndice()
         {
-            if (AUnIndice) Dire(piratage.Textes[Cle("indice")]);
+            if (AUnIndice) Dire(piratage.Textes[CleIndice]);
         }
 
         void Dire(string phrase)
@@ -99,7 +105,13 @@ namespace Belhorizon
         void Update()
         {
             // En temps réel : le ralenti ne le freine pas, la pause l'arrête.
-            if (!moka.Allume || moka.Demarre || Time.timeScale == 0f) return;
+            if (!moka.Allume || Time.timeScale == 0f) return;
+            if (moka.Demarre || tableau.Joue)
+            {
+                reste = 0f;
+                bandeau.style.display = DisplayStyle.None;
+                return;
+            }
             // On ne revient jamais en arrière, et sauter une étape ne le fait pas parler deux fois.
             for (int i = Etapes.Length - 1; i > etape; i--)
             {
@@ -110,6 +122,7 @@ namespace Belhorizon
                 break;
             }
 
+            if (etape >= Signal && attente <= 0f) tableau.Eclairer();
             float pas = Time.unscaledDeltaTime;
             reste = Mathf.Max(0f, reste - pas);
             if (etape >= 0 && Etapes[etape] == "porte" && attente <= 0f && reste <= 0f) silence += pas;

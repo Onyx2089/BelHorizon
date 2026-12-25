@@ -8,6 +8,7 @@ from mathutils import Vector
 from outils import *
 from perlin import *
 from salon_objets import *
+from enquete_objets import *
 from murs import murs
 
 random.seed(7)
@@ -131,11 +132,18 @@ o.fini()
 
 o = Objet("BureauObjets", (6.5, 11.35, 0.75)); clavier(o); cahiers(o); crayons(o)
 o.boite(0.72, -0.35, 0, 0.93, -0.06, 0.004, "Papier", 0, -7)
-o.boite(-0.95, -0.3, 0, -0.87, -0.22, 0.003, "NoteJaune", 0, 9)
+o.boite(-1.21, -0.3, 0, -1.13, -0.22, 0.003, "NoteJaune", 0, 9)
 o.fini()
 
 o = Objet("Moka", (6.25, 11.4, 0.75)); moka(o)
 o.fini()
+
+# Lecteur de cassette, à gauche de Moka. La cassette n'y est que pendant l'écoute.
+o = Objet("Lecteur", (5.69, 11.06, 0.7515)); lecteur(o); o.fini()
+o = Objet("LecteurCassette", (5.69, 11.06, 0.7515)); fusion(o, couchee("cassette", 0.6), 0, -0.041, 0.0595); o.fini()
+# Les pièces du tableau, telles qu'on les trouve dans l'appartement.
+for nom, k, place in (("lettre", 0.9, (2.62, 8.82, 0.752)), ("badge", 0.42, (12.7, 5.5, 0.823)), ("cassette", 0.52, (3.5, 3.64, 0.753)), ("carnet", 0.6, (10.62, 1.69, 0.752))):
+    o = Objet("Trouve" + nom.capitalize(), place); fusion(o, couchee(nom, k)); o.fini()
 
 # Voyant à part, pour qu'il puisse clignoter.
 o = Objet("MokaVoyant", (6.54, 11.4, 1.125)); o.rond(0, 0, -0.309, -0.295, 0.011, 0.012, "MokaEcran", 10, "Y"); o.fini()
@@ -207,6 +215,11 @@ o.fini()
 # Mur d'enquête : tableau de liège et meuble bas. La face regarde vers -X.
 o = Objet("MurEnquete", (8.775, 7.1, 0)); enquete(o); bibliotheque(o)
 o.fini()
+# Ce qui change pendant le jeu : la première zone, les places vides, les pièces épinglées.
+for nom, fini in (("TableauAttente", False), ("TableauFinal", True)): o = Objet(nom, (8.775, 7.1, 0)); premiere(o, fini); o.fini()
+for nom, q in TROUS.items():
+    o = Objet("Vide" + nom.capitalize(), (8.775, 7.1, 0)); place_vide(o, nom, *q); o.fini()
+    o = Objet("Pose" + nom.capitalize(), (8.775, 7.1, 0)); PIECES[nom][0](o, *q); o.fini()
 
 # Câble orange de Moka, jusqu'à la penderie. Le mou fait une boucle devant le bureau.
 def libre(p): return lisse((p.y - 4.0) / 0.5) * lisse((10.9 - p.y) / 0.3) * (0.35 if p.y > 10.15 and p.x > 7.6 else 1) * (0.5 if 5 < p.y < 5.9 else 1)

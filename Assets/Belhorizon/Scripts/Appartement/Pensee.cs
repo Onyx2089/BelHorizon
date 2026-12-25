@@ -6,7 +6,7 @@ namespace Belhorizon
     /// <summary>Une phrase qu'Elias pense, une seule fois, en regardant cet endroit ou après un événement.</summary>
     public class Pensee : MonoBehaviour
     {
-        public enum Quand { Regarde, ApresLaCle, ApresLecture }
+        public enum Quand { Regarde, ApresLaCle, ApresLecture, Proche, SurOrdre }
 
         [Tooltip("Clé du texte dans fr.txt.")]
         [SerializeField] string texte;
@@ -31,9 +31,11 @@ namespace Belhorizon
         Transform yeux;
         Label ligne;
         float vu, reste;
-        bool active;
+        bool active, demandee;
 
         public bool Dite { get; private set; }
+        /// <summary>Pour « sur ordre » : il y pense dès qu'il a les mains libres.</summary>
+        public void Penser() => demandee = true;
 
         void Start()
         {
@@ -45,11 +47,13 @@ namespace Belhorizon
         {
             Quand.ApresLaCle => piratage.ACle,
             Quand.ApresLecture => document.Lu,
+            Quand.Proche => Vector3.Distance(yeux.position, transform.position) < distance,
+            Quand.SurOrdre => demandee,
             _ => Regard.Vise(yeux, transform.position, distance, angle),
         };
 
         // Une seule pensée à la fois, les mains libres, et jamais par-dessus un papier.
-        bool Libre => ligne.resolvedStyle.display == DisplayStyle.None && !interfaces.Bloquees && interfaces.Ouvert == null && affichage.rootVisualElement.Q("mot").resolvedStyle.display == DisplayStyle.None;
+        bool Libre => ligne.resolvedStyle.display == DisplayStyle.None && !interfaces.Occupe && affichage.rootVisualElement.Q("mot").resolvedStyle.display == DisplayStyle.None;
 
         void Update()
         {
@@ -57,7 +61,7 @@ namespace Belhorizon
             if (active)
             {
                 reste -= Time.unscaledDeltaTime;
-                if (reste > 0f && !interfaces.Bloquees) return;
+                if (reste > 0f && !interfaces.Bloquees && !interfaces.Assis) return;
                 Cacher();
                 return;
             }
