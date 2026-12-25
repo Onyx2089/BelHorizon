@@ -20,8 +20,8 @@ def bande(vertical, fixe, vers, a, b, z1=0.09, z2=1.1):
     else: s.boite(a, f1, z1, b, f2, z2, "PeintureBleue", 0); s.boite(a, g1, z2, b, g2, z2 + 0.03, "Papier", 0)
 bande(True, X2, -1, Y1, Y2); bande(False, Y1, 1, 3.4, X2); bande(False, Y2, -1, 3.4, 4.94); bande(False, Y2, -1, 6.06, X2)
 # Cage d'escalier, sous le palier
-s.boite(X1, Y1, -3, X1 + E, Y2, 0, "BetonSombre", 0); s.boite(X1, Y1, -3, 4.4, Y1 + E, 0, "BetonSombre", 0); s.boite(X1, Y2 - E, -3, 4.4, Y2, 0, "BetonSombre", 0)
-s.boite(4.4 - E, Y1, -3, 4.4, Y2, -0.1, "BetonSombre", 0); s.boite(3.39, Y1, -0.1, 3.4, Y2, 0.004, "BetonSombreJoint", 0); s.boite(3.39, Y1, -0.108, 4.4, Y2, -0.1, "Plafond", 0)
+s.boite(X1, Y1, -3, X1 + E, Y2, 0, "BetonSombre", 0); s.boite(X1, Y1, -3, 3.4, Y1 + E, 0, "BetonSombre", 0); s.boite(X1, Y2 - E, -3, 3.4, Y2, 0, "BetonSombre", 0)
+s.boite(3.39, Y1, -0.1, 3.4, Y2, 0.004, "BetonSombreJoint", 0); s.boite(3.39, Y1, -0.108, 4.4, Y2, -0.1, "Plafond", 0)
 s.fini()
 
 o = Objet("EscalierBeton")
@@ -32,7 +32,7 @@ for i in range(1, 9):
     x2, z2 = 1.2 + (i - 1) * M, -1.5 - i * Z
     if z2 > -2.99: o.boite(x2, 0.2, -3, x2 + M, MI, z2, "Marche", 0); o.boite(x2 + M - 0.04, 0.22, z2 - 0.01, x2 + M - 0.005, MI - 0.02, z2 + 0.003, "NezMarche", 0)
 o.boite(BORD - 0.005, MI + 0.05, -0.01, BORD + 0.05, 2.88, 0.0085, "NezMarche", 0)
-o.boite(0.3, 0.2, -3, 1.2, 2.9, -1.5, "Marche", 0); o.boite(0.3, 0.2, -3.1, 4.6, 2.9, -3, "BetonSombre", 0)
+o.boite(0.3, 0.2, -3, 1.2, 2.9, -1.5, "Marche", 0); o.boite(0.3, 0.2, -3.1, 3.4, 2.9, -3, "BetonSombre", 0)
 # Garde-corps en métal : barreaux et main courante en bois
 PENTE = Z / M
 def rampe(a, b, n):

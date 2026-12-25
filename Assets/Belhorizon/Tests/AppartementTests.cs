@@ -198,6 +198,124 @@ namespace Belhorizon
             Assert.Greater(Place.x, 3.8f);
         }
 
+        // ---------- Rez-de-chaussée, dans le repère de son plan ----------
+
+        [UnityTest]
+        public IEnumerator Le_Rez_De_Chaussee_A_Les_Mesures_Du_Plan()
+        {
+            float Mesure(float x, float y, float z, Vector3 sens)
+            {
+                Assert.IsTrue(Physics.Raycast(new Vector3(x, y, z), sens, out var touche, 30), $"rien depuis {x} ; {z} vers {sens}");
+                return touche.distance;
+            }
+            void Piece(string nom, float x, float z, float largeur, float longueur)
+            {
+                Assert.AreEqual(largeur - 0.2f, Mesure(x, 2.5f, z, Vector3.left) + Mesure(x, 2.5f, z, Vector3.right), 0.01f, nom + ", largeur");
+                Assert.AreEqual(longueur - 0.2f, Mesure(x, 2.5f, z, Vector3.back) + Mesure(x, 2.5f, z, Vector3.forward), 0.01f, nom + ", longueur");
+                Assert.AreEqual(2.7f, Mesure(x, 2.5f, z, Vector3.up) + 2.5f, 0.01f, nom + ", plafond");
+            }
+            Piece("couloir", 3, 3.6f, 13.5f, 2.4f);
+            Piece("vélos", 11, 6, 4, 3.1f);
+            Piece("poubelles", 6, 1.5f, 5, 2.4f);
+            Piece("local technique", 15, 2.5f, 4.5f, 5);
+            void Passage(string nom, float x, float z, bool versX)
+            {
+                Vector3 a = versX ? Vector3.left : Vector3.back;
+                Assert.AreEqual(1.2f, Mesure(x, 1.8f, z, a) + Mesure(x, 1.8f, z, -a), 0.01f, nom);
+                Assert.AreEqual(2.2f, Mesure(x, 1.8f, z, Vector3.up) + 1.8f, 0.01f, nom + ", hauteur");
+            }
+            Passage("vélos", 11.5f, 4.8f, true);
+            Passage("poubelles", 7.6f, 2.4f, true);
+            Passage("local technique", 13.5f, 3.6f, false);
+            // Depuis l'armoire réseau, on voit la porte de sortie au bout du couloir.
+            Assert.IsTrue(Physics.Raycast(new Vector3(16.6f, 1.65f, 3.6f), Vector3.left, out var vu, 30));
+            Assert.AreEqual("Porte de sortie", vu.collider.name);
+            yield break;
+        }
+
+        [UnityTest]
+        public IEnumerator On_Descend_Partout_Au_Rez_De_Chaussee_Sans_Sortir()
+        {
+            void Aller(string nom, float x, float z, float hauteur = 0)
+            {
+                Avancer(new Vector2(x - racine.position.x, z - racine.position.z));
+                Assert.AreEqual(hauteur, elias.transform.position.y, 0.06f, nom);
+            }
+            elias.enabled = false;
+            elias.Placer(Monde(4, 0.05f, 2.25f), 270, false);
+            Aller("demi-palier", 3, 7.15f, 1.5f);
+            Aller("demi-palier", 3, 5.75f, 1.5f);
+            Aller("bas de l'escalier", 7, 5.75f);
+            Aller("couloir", 7, 3.7f);
+            Aller("sortie", 0.6f, 3.7f);
+            Aller("poubelles, passage", 7.6f, 3.6f);
+            Aller("poubelles", 7.6f, 1.6f);
+            Aller("couloir", 7.6f, 3.6f);
+            Aller("vélos, passage", 11.5f, 3.6f);
+            Aller("vélos", 11.5f, 6.5f);
+            Aller("couloir", 11.5f, 3.6f);
+            Aller("armoire réseau", 16.7f, 3.6f);
+
+            // On marche partout où il y a la place : on ne sort jamais du bâtiment.
+            corps.enabled = false;
+            Physics.SyncTransforms();
+            bool Libre(Vector2Int c)
+            {
+                var p = new Vector3(c.x * 0.1f, 0, c.y * 0.1f);
+                return Physics.Raycast(p + Vector3.up * 0.15f, Vector3.down, 0.2f) && !Physics.CheckCapsule(p + Vector3.up * 0.35f, p + Vector3.up * 1.5f, 0.3f);
+            }
+            var depart = new Vector2Int(70, 36);
+            Assert.IsTrue(Libre(depart));
+            var vus = new HashSet<Vector2Int> { depart };
+            var file = new Queue<Vector2Int>(vus);
+            while (file.Count > 0)
+            {
+                var c = file.Dequeue();
+                Assert.IsTrue(c.x > 0 && c.x < 180 && c.y > 0 && c.y < 79, $"sortie du rez-de-chaussée en {c}");
+                foreach (var d in new[] { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right })
+                    if (!vus.Contains(c + d) && Libre(c + d)) { vus.Add(c + d); file.Enqueue(c + d); }
+            }
+            Debug.Log("DIAG surface du rez-de-chaussée : " + (vus.Count * 0.01f).ToString("0.0") + " m²");
+            yield break;
+        }
+
+        [UnityTest]
+        public IEnumerator Images_Du_Rez_De_Chaussee()
+        {
+            string dossier = System.Environment.GetEnvironmentVariable("BELHORIZON_CAPTURES");
+            if (string.IsNullOrEmpty(dossier)) Assert.Ignore("seulement pendant les contrôles");
+            var vue = Camera.main;
+            elias.enabled = false;
+            void Prendre(string nom, int largeur, int hauteur)
+            {
+                var image = new RenderTexture(largeur, hauteur, 24);
+                vue.targetTexture = image;
+                vue.Render();
+                RenderTexture.active = image;
+                var texture = new Texture2D(largeur, hauteur);
+                texture.ReadPixels(new Rect(0, 0, largeur, hauteur), 0, 0);
+                File.WriteAllBytes(Path.Combine(dossier, nom + ".png"), texture.EncodeToPNG());
+                RenderTexture.active = null;
+                vue.targetTexture = null;
+            }
+            vue.transform.SetParent(null);
+            foreach (var rendu in elias.GetComponentsInChildren<Renderer>()) rendu.enabled = false;
+            foreach (var (nom, x, y, z, angle, bas) in new[] { ("rez-1-escalier", 3f, 3.1f, 5.7f, 88f, 24f), ("rez-2-arrivee", 6.6f, 1.65f, 7.2f, 150f, 14f), ("rez-3-sortie", 7f, 1.65f, 3.6f, 270f, 8f), ("rez-4-local", 9.5f, 1.65f, 3.6f, 90f, 8f), ("rez-5-depuis-local", 16.6f, 1.65f, 3.6f, 270f, 6f),
+                ("rez-6-velos", 11.5f, 1.65f, 4.6f, 0f, 14f), ("rez-7-poubelles", 7.6f, 1.65f, 2.6f, 190f, 18f), ("rez-8-remonter", 8f, 1.65f, 6f, 262f, 0f) })
+            {
+                vue.transform.SetPositionAndRotation(new Vector3(x, y, z), Quaternion.Euler(bas, angle, 0));
+                yield return null;
+                Prendre(nom, 1200, 675);
+            }
+            racine.gameObject.SetActive(false);
+            GameObject.Find("Rez-de-chaussée").transform.Find("Plafonds").gameObject.SetActive(false);
+            vue.orthographic = true;
+            vue.orthographicSize = 4.6f;
+            vue.transform.SetPositionAndRotation(new Vector3(9, 15, 4), Quaternion.Euler(90, 0, 0));
+            yield return null;
+            Prendre("rez-plan", 1500, 720);
+        }
+
         // On pousse Elias contre tout, dans 16 directions, debout puis accroupi. Il ne monte sur aucun meuble.
         // Le petit soulèvement dans un coin est corrigé par DeplacementElias, testé plus bas.
         [UnityTest]
@@ -217,6 +335,8 @@ namespace Belhorizon
                         for (int i = 0; i < 200; i++) corps.Move(dir * 0.05f + Vector3.down * 0.05f);
                         Vector3 p = Place;
                         bool escalier = p.x < 4.5f && p.z < 3;
+                        // Par l'escalier, il peut arriver dans le rez-de-chaussée.
+                        if (p.y < -2.9f && p.y > -3.05f && p.x > -2.3f && p.x < 15.7f && p.z > -4.9f && p.z < 3) continue;
                         Assert.IsTrue(p.x > 0 && p.x < 13 && p.z > 0.1f && p.z < 12 && p.y < 0.3f && p.y > (escalier ? -3.05f : -0.05f),
                             $"départ {d}, direction {a * 22.5f}°, taille {taille} : arrivé en {p}");
                     }

@@ -39,8 +39,8 @@ namespace Belhorizon
             ("Chambre d'Hélène, haut", 9, 10.4f, 9, 12, 0),
             ("Chambre d'Hélène et salle de bain", 9, 7, 13, 7, 0),
             ("Palier, gauche", 0.2f, 0.1f, 0.2f, 3, BasEscalier),
-            ("Palier, bas, escalier", 0.2f, 0.1f, 4.5f, 0.1f, BasEscalier),
-            ("Palier, bas", 4.5f, 0.1f, 7.2f, 0.1f, 0),
+            ("Palier, bas, escalier", 0.2f, 0.1f, 3.5f, 0.1f, BasEscalier),
+            ("Palier, bas", 3.5f, 0.1f, 7.2f, 0.1f, 0),
             ("Palier et atelier", 7.2f, 0.1f, 7.2f, 3, 0),
             ("Atelier, bas", 7.2f, 0.1f, 11.2f, 0.1f, 0),
             ("Atelier, droite", 11.2f, 0.1f, 11.2f, 3, 0),
@@ -185,10 +185,8 @@ namespace Belhorizon
                 }
                 Bloc("Demi-palier", parent, 0.3f, 0.2f, 1.2f, 2.9f, BasEscalier, -1.5f, moyen);
                 Bloc("Garde-corps du palier", parent, bord, 0.2f, bord + 0.1f, milieu + 0.05f, 0, 1, fonce);
-                Bloc("Bas de l'escalier", parent, 0.3f, 0.2f, 4.6f, 2.9f, BasEscalier - 0.1f, BasEscalier, moyen);
-                // Fermé tant que le rez-de-chaussée n'est pas construit.
-                Bloc("Fermeture du bas", parent, 4.4f, 0.2f, 4.6f, 2.9f, BasEscalier, -0.1f, clair);
-                Bloc("Mur sous l'appartement", parent, 0.3f, 2.9f, 4.6f, 3.1f, BasEscalier, -0.1f, clair);
+                Bloc("Bas de l'escalier", parent, 0.3f, 0.2f, 3.4f, 2.9f, BasEscalier - 0.1f, BasEscalier, moyen);
+                Bloc("Mur sous l'appartement", parent, 0.3f, 2.9f, 3.4f, 3.1f, BasEscalier, -0.1f, clair);
             }
 
             var couleurs = Couleurs();
@@ -196,6 +194,7 @@ namespace Belhorizon
             HabillerEntree(racine, meubles, couleurs);
             HabillerAutresPieces(racine, meubles, couleurs);
             racine.position = PlaceAppartement;
+            RezDeChaussee(clair, moyen, fonce);
             var elias = Elias(PlaceAppartement + new Vector3(5.5f, 0.05f, 2.2f));
             Nuit(elias.GetComponentInChildren<Camera>());
             ReveilDeMoka(racine, meubles, elias);
