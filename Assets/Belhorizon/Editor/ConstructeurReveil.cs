@@ -66,7 +66,7 @@ namespace Belhorizon
 
             var interphone = Appareil(entree.Find("Interphone"), "INT-01", Reseau.Public, Icone.Interphone, 4.8f, 3.9f);
             Haut(interphone, 1.5f, 14).loop = true;
-            Regler(interphone.gameObject.AddComponent<Sonnerie>(), ("duree", 4f));
+            Regler(interphone.gameObject.AddComponent<Sonnerie>(), ("duree", 4f), ("son", Clip("Interphone")));
 
             AudioSource Haut(Component objet, float pres, float loin)
             {
@@ -133,7 +133,7 @@ namespace Belhorizon
             chaise.SetParent(salon, false);
             chaise.localPosition = new Vector3(6.18f, 0, 10.5f);
             Regler(moka, ("piratage", piratage), ("elias", marche), ("chaise", chaise), ("vue", vue), ("ecran", rendu), ("affichage", document),
-                ("voyant", voyant), ("lueurEcran", lueur), ("pieces", pieces), ("appareils", appareils), ("son", son), ("ecoute", Entendre(moka, racine, elias, ToutAppartement)));
+                ("voyant", voyant), ("lueurEcran", lueur), ("pieces", pieces), ("appareils", appareils), ("son", son), ("bipVoyant", Clip("MokaVoyant")), ("touches", Enumerable.Range(1, 6).Select(i => (Object)Clip("MokaLigne" + i)).ToArray()), ("ecoute", Entendre(moka, racine, elias, ToutAppartement)));
 
             // Le téléphone vibre : il ne doit pas être fixe.
             var telephone = salon.Find("Telephone");
@@ -154,7 +154,7 @@ namespace Belhorizon
             Regler(lueurPose, ("lueurs", new Object[0]), ("duree", 0.3f));
 
             var pose = telephone.gameObject.AddComponent<TelephonePose>();
-            Regler(pose, ("piratage", piratage), ("moka", moka), ("elias", marche), ("collision", meubles.Find("Téléphone").gameObject), ("ecran", renduPose), ("lueur", lueurPose));
+            Regler(pose, ("piratage", piratage), ("coup", Clip("VibrationTable")), ("moka", moka), ("elias", marche), ("collision", meubles.Find("Téléphone").gameObject), ("ecran", renduPose), ("lueur", lueurPose));
 
             // ---------- Pièce secrète ----------
             void Zone<T>(string nom, float x1, float z1, float x2, float z2) where T : ZoneAuSol
@@ -171,7 +171,7 @@ namespace Belhorizon
             Haut(marche, 1, 10).spatialBlend = 0;
             var vibreur = elias.AddComponent<VibreurTelephone>();
             elias.GetComponent<AudioSource>().volume = 1;
-            Regler(vibreur, ("piratage", piratage));
+            Regler(vibreur, ("piratage", piratage), ("coup", Clip("VibrationPoche")));
 
             var fond = entree.Find("FondPenderie");
             foreach (var morceau in fond.GetComponentsInChildren<Transform>()) morceau.gameObject.isStatic = false;
@@ -190,7 +190,7 @@ namespace Belhorizon
             var zoneVetements = pousser.gameObject.AddComponent<BoxCollider>();
             zoneVetements.size = new Vector3(1.24f, 1.2f, 0.4f);
             Haut(pousser, 1, 10).volume = 1;
-            Regler(pousser.gameObject.AddComponent<FondSecret>(), ("piratage", piratage), ("fond", fond), ("collision", collisionFond),
+            Regler(pousser.gameObject.AddComponent<FondSecret>(), ("piratage", piratage), ("frottement", Clip("PassageSecret")), ("fond", fond), ("collision", collisionFond),
                 ("vetements", vetements), ("zone", zoneVetements), ("distance", 1.1f));
 
             var atelier = racine.Find("Atelier, objets");
@@ -234,7 +234,7 @@ namespace Belhorizon
             voix.transform.SetParent(racine, false);
             Haut(voix, 1, 10).spatialBlend = 0;
             voix.GetComponent<AudioSource>().volume = 1;
-            Regler(voix, ("moka", moka), ("piratage", piratage), ("affichage", pause), ("lampe", lampe.GetComponent<Eclairage>()), ("message", message), ("porte", serrure));
+            Regler(voix, ("moka", moka), ("voix", Clip("MokaVoix")), ("piratage", piratage), ("affichage", pause), ("lampe", lampe.GetComponent<Eclairage>()), ("message", message), ("porte", serrure));
             Regler(interfaces, ("indice", Commande("Indice")), ("moka", voix));
             MotEtSortie(elias, piratage, interfaces, pause);
             Histoire(racine, meubles, piratage, interfaces, pause);

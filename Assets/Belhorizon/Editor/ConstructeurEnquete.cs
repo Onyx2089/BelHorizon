@@ -50,7 +50,7 @@ namespace Belhorizon
             image.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
             vue.enabled = false;
 
-            Regler(tableau, ("piratage", piratage), ("distance", 2f), ("angle", 35f), ("noms", noms),
+            Regler(tableau, ("piratage", piratage), ("punaise", Clip("Punaise")), ("distance", 2f), ("angle", 35f), ("noms", noms),
                 ("places", noms.Select(n => (Object)Mobile("Vide" + Majuscule(n), salon, mur)).ToArray()),
                 ("pieces", noms.Select(n => (Object)Mobile("Pose" + Majuscule(n), salon, mur)).ToArray()),
                 ("pensees", noms.Select(n => (Object)penser(n)).ToArray()),

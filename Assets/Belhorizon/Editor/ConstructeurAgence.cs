@@ -193,7 +193,7 @@ namespace Belhorizon
             son.volume = 0.5f;
             son.minDistance = 2;
             son.maxDistance = 25;
-            Regler(cafe.gameObject.AddComponent<Sonnerie>(), ("endroit", new Vector2(5.8f, 1.5f)), ("signe", signe), ("alerte", alerte));
+            Regler(cafe.gameObject.AddComponent<Sonnerie>(), ("son", Clip("Interphone")), ("endroit", new Vector2(5.8f, 1.5f)), ("signe", signe), ("alerte", alerte));
 
             // ---------- L'armoire réseau, la porte à code et la clé ----------
             Regler(meubles.Find("Armoire réseau").gameObject.AddComponent<Prise>(), ("reseau", (int)Reseau.ARM));

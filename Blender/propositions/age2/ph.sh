@@ -1,0 +1,3 @@
+S="C:/Users/onyxp/AppData/Local/Temp/claude/s/279026496731/scratchpad/perlin"; B="C:/Users/onyxp/Desktop/Project/BelHorizon/Blender"
+timeout 400 "/c/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b --factory-startup -P "$S/age2/photos.py" -- "$B" "$S/age2" $1 </dev/null 2>&1 | grep -E "^OBJET|^PRET|Error|Traceback|line "
+for q in ${1//,/ }; do python "$S/feuille.py" "$S/age2" $q "$(case $q in cloison) echo "Cloisons, devant";; cloisondos) echo "Cloisons, derrière";; bureau) echo "Bureau des employés";; armoire) echo "Armoire réseau";; murs) echo "Murs des bureaux";; esac)" 2>&1 | tail -1; done

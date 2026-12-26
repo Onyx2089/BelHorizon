@@ -1,0 +1,16 @@
+Tous ces sons sont en licence CC0 (domaine public). Ils sont coupés, mis en mono et réglés en volume.
+
+De Joseph Sardin, https://LaSonotheque.org (il aime être cité, ce n'est pas obligé) :
+MokaLigne1 à 6 : « Clavier lent », n° 1733
+MokaVoix : « Clavier d'ordinateur », n° 0229
+Punaise : « Clou et marteau #1 », n° 0005
+VibrationTable, VibrationPoche : « Vibreur téléphone mobile #2 », n° 0023
+Ventilateur : « Hotte aspirante de cuisine », n° 0309
+Interphone : « Interphone, sonnerie #3 », n° 2375
+PassageSecret : « Portail automatique coulissant », n° 0513
+Ascenseur : « Gong doux », n° 1482
+
+D'OpenGameArt :
+PorteFermee : « Door Lock Sounds », par Cough-E. https://opengameart.org/content/door-lock-sounds
+
+MokaVoyant : note simple fabriquée pour le jeu.

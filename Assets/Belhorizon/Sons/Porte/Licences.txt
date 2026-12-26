@@ -1,0 +1,8 @@
+Ouverture.ogg : « 100 CC0 SFX » (fichier door_open.ogg), par rubberduck.
+Licence CC0 (domaine public).
+https://opengameart.org/content/100-cc0-sfx
+
+Cle.wav : « Key Jiggle », par spookymodem.
+Licence CC-BY 3.0 : il faut citer son auteur dans les crédits du jeu.
+https://opengameart.org/content/key-jiggle
+http://creativecommons.org/licenses/by/3.0/

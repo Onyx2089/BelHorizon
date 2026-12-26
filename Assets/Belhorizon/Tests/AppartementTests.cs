@@ -197,6 +197,12 @@ namespace Belhorizon
             Avancer(new Vector2(0.7f, 2.25f));
             Avancer(new Vector2(4, 2.25f));
             Assert.AreEqual(0f, Place.y, 0.06f, "retour au palier");
+            // La grille ferme l'escalier qui monte.
+            Avancer(new Vector2(4, 0.9f));
+            for (int i = 0; i < 80; i++) corps.Move(new Vector3(-0.05f, -0.02f, 0));
+            Assert.Greater(Place.x, 3.4f, "passe à travers la grille");
+            Assert.AreEqual(0f, Place.y, 0.06f, "monte plus haut");
+            Avancer(new Vector2(4, 2.25f));
 
             // Avec la vraie touche : une volée dans chaque sens, à la vitesse normale.
             elias.enabled = true;
@@ -297,7 +303,7 @@ namespace Belhorizon
         {
             var rez = GameObject.Find("Rez-de-chaussée").transform;
             foreach (var (modele, cube) in new[] { ("PorteSortie", "Porte de sortie"), ("BorneSortie", "Interphone de la sortie"), ("BoitesLettres", "Boîtes aux lettres"), ("AscenseurBas", "Ascenseur du bas"),
-                ("VeloPetit", "Petit vélo"), ("CartonLettres", "Carton de lettres"), ("VeloGauche", "Vélo, gauche"), ("VeloDroite", "Vélo, droite"), ("BacGauche", "Poubelle, gauche"), ("BacMilieu", "Poubelle, milieu"), ("BacDroite", "Poubelle, droite"),
+                ("VeloPetit", "Petit vélo"), ("CartonLettres", "Carton de lettres"), ("VeloGauche", "Vélo, gauche"), ("VeloDroite", "Vélo, droite"), ("BacGauche", "Poubelle, gauche"), ("Robinet", "Seau du robinet"), ("BacMilieu", "Poubelle, milieu"), ("BacDroite", "Poubelle, droite"),
                 ("Compteurs", "Compteurs"), ("EtabliLocal", "Meuble du local"), ("ArmoireRez", "Armoire réseau du local") })
             {
                 var objet = rez.Find("Meubles/" + cube);
@@ -337,7 +343,13 @@ namespace Belhorizon
             foreach (var rendu in elias.GetComponentsInChildren<Renderer>()) rendu.enabled = false;
             foreach (var (nom, x, y, z, angle, bas) in new[] { ("rez-1-escalier", 3f, 3.1f, 5.7f, 88f, 24f), ("rez-2-arrivee", 6.6f, 1.65f, 7.2f, 150f, 14f), ("rez-3-sortie", 7f, 1.65f, 3.6f, 270f, 8f), ("rez-4-local", 9.5f, 1.65f, 3.6f, 90f, 8f), ("rez-5-depuis-local", 16.6f, 1.65f, 3.6f, 270f, 6f),
                 ("rez-6-velos", 11.5f, 1.65f, 4.6f, 0f, 14f), ("rez-7-poubelles", 7.6f, 1.65f, 2.6f, 190f, 18f), ("rez-8-remonter", 8f, 1.65f, 6f, 262f, 0f),
-                ("rez-9-porte", 1.9f, 1.65f, 3.5f, 276f, 8f), ("rez-10-armoire", 15.4f, 1.65f, 3.3f, 82f, 14f), ("rez-11-boites", 3.4f, 1.65f, 4.3f, 205f, 22f), ("rez-12-etabli", 15.6f, 1.65f, 3.6f, 190f, 20f) })
+                ("rez-9-porte", 1.9f, 1.65f, 3.5f, 276f, 8f), ("rez-10-armoire", 15.4f, 1.65f, 3.3f, 82f, 14f), ("rez-11-boites", 3.4f, 1.65f, 4.3f, 205f, 22f), ("rez-12-etabli", 15.6f, 1.65f, 3.6f, 190f, 20f),
+                ("rez-13-affiche", 2f, 1.65f, 3.3f, 0f, 0f), ("rez-14-liege", 5.3f, 1.65f, 3.6f, 180f, 0f), ("rez-15-ascenseur", 6.8f, 1.65f, 5.9f, 90f, 4f), ("rez-16-morel", 3.05f, 1.6f, 3.6f, 184f, 34f),
+                ("rez-17-liege-gauche", 5.65f, 1.65f, 3.15f, 180f, 0f), ("rez-18-liege-droite", 4.95f, 1.65f, 3.15f, 180f, 0f), ("rez-19-papiers", 7.8f, 1.6f, 5.85f, 90f, 4f), ("rez-21-cle", 3.12f, 1.5f, 3.45f, 184f, 48f), ("rez-20-lettres", 2.9f, 1.1f, 3.9f, 190f, 50f),
+                ("rez-22-bacs", 7f, 1.65f, 2.2f, 180f, 24f), ("rez-23-retours", 9f, 1.5f, 1.9f, 162f, 42f), ("rez-24-robinet", 8.9f, 1.4f, 1.55f, 100f, 34f), ("rez-25-extincteur", 9.5f, 1.4f, 3.5f, 176f, 10f), ("rez-26-interphone", 0.6f, 1.45f, 3.7f, 344f, 34f),
+                ("rez-27-velos", 11.6f, 1.65f, 5f, 0f, 24f), ("rez-28-petitvelo", 12.1f, 1.4f, 5.9f, 90f, 36f), ("rez-29-casques", 11.1f, 1.6f, 6.05f, 270f, 6f),
+                ("rez-30-tuyaux", 1f, 1.65f, 3.4f, 78f, -14f), ("rez-31-milieu", 7.5f, 1.65f, 3f, 10f, -24f), ("rez-32-cables", 14.1f, 1.65f, 3f, 78f, -16f), ("rez-33-compteurs", 15.5f, 1.65f, 3.5f, 0f, 14f), ("rez-34-serveur", 15.7f, 1.6f, 3.6f, 90f, 12f), ("rez-35-table", 15.2f, 1.6f, 2.9f, 180f, 30f), ("rez-36-lampe", 7.6f, 1.6f, 2.8f, 0f, -48f), ("rez-37-murvelos", 10f, 1.65f, 5.2f, 48f, 4f), ("rez-38-murlocal", 17f, 1.65f, 5f, 232f, 6f), ("rez-39-murbacs", 9.5f, 1.65f, 2f, 245f, 8f), ("rez-40-pied", 8.3f, 1.65f, 3f, 325f, 4f),
+                ("pal-1", 8.5f, 4.65f, 7.2f, 251f, 8f), ("pal-2", 3.05f, 3.15f, 7.45f, 123f, -22f), ("pal-3", 6.1f, 4.65f, 7.3f, 114f, 10f), ("pal-4", 7.05f, 4.5f, 5.85f, 266f, 6f), ("pal-5", 6.6f, 4.5f, 5.9f, 270f, -35f), ("pal-6", 3f, 3.1f, 5.7f, 88f, 24f) })
             {
                 vue.transform.SetPositionAndRotation(new Vector3(x, y, z), Quaternion.Euler(bas, angle, 0));
                 yield return null;
@@ -602,7 +614,7 @@ namespace Belhorizon
 
             yield return null;
             Assert.AreEqual("E se lever", Invite);
-            // Le téléphone appelle : deux petits coups toutes les 3 secondes, visible depuis la chaise.
+            // Le téléphone appelle : une vibration toutes les 3 secondes, visible depuis la chaise.
             var pose = Object.FindAnyObjectByType<TelephonePose>();
             Vector3 repos = racine.Find("Salon, objets/Telephone").localPosition;
             int coups = 0;
@@ -614,7 +626,7 @@ namespace Belhorizon
                 Assert.Less(Vector3.Distance(repos, pose.transform.localPosition), 0.006f);
             }
             Assert.IsTrue(pose.Appelle);
-            Assert.That(coups, Is.InRange(5, 7));
+            Assert.That(coups, Is.InRange(2, 4));
             Assert.AreEqual(1, Groupe("Appel du téléphone").Puissance);
             // Mesuré en 16:9 : la fenêtre des tests est plus étroite qu'un écran de PC.
             Debug.Log("Format de la fenêtre des tests : " + Camera.main.aspect);
@@ -1091,6 +1103,22 @@ namespace Belhorizon
             yield return Attendre(2);
         }
 
+        [Test]
+        public void Tous_Les_Sons_Sont_Des_Fichiers()
+        {
+            int sons = 0;
+            foreach (var objet in Object.FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include))
+                foreach (var champ in objet.GetType().GetFields(System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance))
+                {
+                    if (champ.FieldType != typeof(AudioClip) || objet.GetType().Namespace != "Belhorizon") continue;
+                    var clip = (AudioClip)champ.GetValue(objet);
+                    Assert.IsTrue(clip, objet.name + " : pas de son pour " + champ.Name);
+                    StringAssert.DoesNotContain("provisoire", clip.name);
+                    sons++;
+                }
+            Assert.GreaterOrEqual(sons, 13);
+        }
+
         [UnityTest]
         public IEnumerator Le_Four_Et_La_Hotte_Ventilent_Sans_Sonner()
         {
@@ -1217,7 +1245,11 @@ namespace Belhorizon
             yield return Attendre(5);
             Assert.AreEqual("E ouvrir avec la clé", Invite);
             yield return Appuyer(Key.E);
-            yield return Attendre(65);
+            object Champ(string nom) => typeof(PorteACle).GetField(nom, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(porte);
+            AudioClip cles = (AudioClip)Champ("cles"), ouverture = (AudioClip)Champ("ouverture");
+            Assert.IsTrue(cles && ouverture, "pas de son");
+            Assert.Less(cles.length, (float)Champ("dureeCle") + 0.2f, "la porte bouge avant la fin du bruit des clés");
+            yield return Jusqua(() => (float)Champ("temps") > (float)Champ("dureeCle") + 0.7f, 4, "porte à moitié ouverte");
             yield return PrendreAvecTexte("hist-06-porte-mi-ouverte");
             yield return Jusqua(() => porte.Ouverte, 4, "porte ouverte");
             yield return Attendre(3);

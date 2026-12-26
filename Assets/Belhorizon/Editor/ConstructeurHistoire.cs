@@ -1,3 +1,4 @@
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -53,10 +54,10 @@ namespace Belhorizon
             var son = serrure.GetComponent<AudioSource>();
             son.playOnAwake = false;
             son.spatialBlend = 1;
-            Regler(serrure, ("piratage", piratage), ("charniere", charniere), ("collision", collision), ("rotation", 180f), ("distance", 1.9f), ("angle", 45f));
+            Regler(serrure, ("piratage", piratage), ("serrure", Clip("PorteFermee")), ("charniere", charniere), ("collision", collision), ("cles", AssetDatabase.LoadAssetAtPath<AudioClip>(Dossier + "/Sons/Porte/Cle.wav")), ("ouverture", AssetDatabase.LoadAssetAtPath<AudioClip>(Dossier + "/Sons/Porte/Ouverture.ogg")), ("rotation", 180f), ("distance", 1.9f), ("angle", 45f));
 
             // ---------- Rez-de-chaussée ----------
-            Papier("travaux", "altea", rez, 8.6f, 1.58f, 5.53f);
+            Papier("travaux", "altea", rez, 8.5f, 1.58f, 5.49f);
             Papier("velo", "blanc", rez, 13, 0.45f, 5.8f, 2, 25);
             Penser("velo", Pensee.Quand.Regarde, rez, 13, 0.5f, 5.95f, 2.4f, 25);
             Papier("lettres", "blanc", rez, 9.35f, 0.33f, 0.5f, 2, 22);

@@ -7,26 +7,18 @@ namespace Belhorizon
     public class VibreurTelephone : MonoBehaviour
     {
         [SerializeField] Piratage piratage;
-        [Tooltip("Durée du coup, en secondes.")]
-        [SerializeField, Min(0.05f)] float duree = 0.45f;
-        [SerializeField, Range(0, 1)] float volume = 0.35f;
+        [SerializeField] AudioClip coup;
+        [SerializeField, Range(0, 1)] float volume = 0.6f;
         [Tooltip("Le signal doit remonter jusque-là avant que le téléphone puisse vibrer de nouveau.")]
         [SerializeField, Range(0, 1)] float signalRetrouve = 0.4f;
 
         AudioSource source;
-        AudioClip coup;
         bool perdu;
 
         /// <summary>Nombre de fois où il a vibré.</summary>
         public int Coups { get; private set; }
 
-        void Awake()
-        {
-            source = GetComponent<AudioSource>();
-            coup = TelephonePose.Bourdonnement(duree);
-        }
-
-        void OnDestroy() => Destroy(coup);
+        void Awake() => source = GetComponent<AudioSource>();
 
         void Update()
         {

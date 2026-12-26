@@ -55,16 +55,16 @@ namespace Belhorizon
 
         [Header("Sons")]
         [SerializeField] AudioSource son;
+        [SerializeField] AudioClip bipVoyant;
+        [Tooltip("Touches de clavier, une au hasard par ligne.")]
+        [SerializeField] AudioClip[] touches;
         [Tooltip("D'où on entend le bip du voyant.")]
         [SerializeField] Ecoute ecoute;
         [SerializeField, Range(0, 1)] float volumeVoyant = 0.12f;
-        [SerializeField, Range(0, 1)] float volumeLigne = 0.2f;
-
-        const int Frequence = 22050;
+        [SerializeField, Range(0, 1)] float volumeLigne = 0.5f;
 
         VisualElement lignes, visage, barres;
         Label parole;
-        AudioClip bipVoyant, bipLigne;
         Color ambiance;
         float clarte, clarteVoulue, champ;
         bool passe;
@@ -78,8 +78,6 @@ namespace Belhorizon
 
         void Awake()
         {
-            bipVoyant = Bip(1320f, 0.07f);
-            bipLigne = Bip(620f, 0.045f);
             champ = vue.fieldOfView;
             ambiance = RenderSettings.ambientLight;
             clarte = clarteVoulue = clarteEteinte;
@@ -93,12 +91,6 @@ namespace Belhorizon
             visage = affichage.rootVisualElement.Q("visage");
             barres = visage.Q("barres");
             parole = visage.Q<Label>("parole");
-        }
-
-        void OnDestroy()
-        {
-            Destroy(bipVoyant);
-            Destroy(bipLigne);
         }
 
         public override void Utiliser()
@@ -187,7 +179,7 @@ namespace Belhorizon
             yield return Attendre(0.8f);
             foreach (string phrase in phrases)
             {
-                son.PlayOneShot(bipLigne, volumeLigne);
+                son.PlayOneShot(touches[Random.Range(0, touches.Length)], volumeLigne);
                 for (float n = 0f; n < phrase.Length && !passe;)
                 {
                     yield return null;
@@ -217,7 +209,7 @@ namespace Belhorizon
             var ligne = new Label { enableRichText = false, pickingMode = PickingMode.Ignore };
             lignes.Add(ligne);
             if (passe) { ligne.text = texte; yield break; }
-            if (texte != "") son.PlayOneShot(bipLigne, volumeLigne);
+            if (texte != "") son.PlayOneShot(touches[Random.Range(0, touches.Length)], volumeLigne);
             for (float n = 0f; n < texte.Length;)
             {
                 yield return null;
@@ -231,20 +223,6 @@ namespace Belhorizon
         IEnumerator Attendre(float secondes)
         {
             for (float t = 0f; t < secondes && !passe; t += Time.deltaTime) yield return null;
-        }
-
-        // Son provisoire, fabriqué ici : une note courte et douce.
-        public static AudioClip Bip(float note, float duree)
-        {
-            var donnees = new float[(int)(Frequence * duree)];
-            for (int i = 0; i < donnees.Length; i++)
-            {
-                float t = (float)i / Frequence;
-                donnees[i] = Mathf.Sin(2f * Mathf.PI * note * t) * Mathf.Clamp01(Mathf.Min(t, duree - t) * 200f);
-            }
-            var clip = AudioClip.Create("Bip provisoire", donnees.Length, 1, Frequence, false);
-            clip.SetData(donnees, 0);
-            return clip;
         }
     }
 }

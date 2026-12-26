@@ -51,16 +51,17 @@ namespace Belhorizon
             ("Porte de sortie", -0.1f, 3, 0.1f, 4.2f, 2.2f, true),
             ("Interphone de la sortie", 0.15f, 4.325f, 0.55f, 4.675f, 1, true),
             ("Boîtes aux lettres", 1, 2.5f, 4, 2.9f, 1.2f, false),
-            ("Ascenseur du bas", 8.6f, 5.1f, 9.4f, 6.5f, 2.4f, true),
-            ("Vélo, gauche", 9.8f, 7.15f, 11.5f, 7.45f, 1, false),
-            ("Vélo, droite", 11.7f, 7.15f, 13.4f, 7.45f, 1, false),
-            ("Petit vélo", 13, 5.4f, 13.4f, 6.5f, 0.65f, false),
-            ("Carton de lettres", 9.08f, 0.3f, 9.62f, 0.7f, 0.31f, false),
-            ("Poubelle, gauche", 5.2f, 0.15f, 6.2f, 1.1f, 1.1f, true),
-            ("Poubelle, milieu", 6.5f, 0.15f, 7.5f, 1.1f, 1.1f, true),
-            ("Poubelle, droite", 7.8f, 0.15f, 8.8f, 1.1f, 1.1f, true),
+            ("Ascenseur du bas", 8.5f, 4.98f, 9.4f, 6.77f, 2.7f, true),
+            ("Vélo, gauche", 9.8f, 7.16f, 11.5f, 7.8f, 1, false),
+            ("Vélo, droite", 11.7f, 7.16f, 13.4f, 7.8f, 1, false),
+            ("Petit vélo", 12.95f, 5.4f, 13.4f, 6.5f, 0.65f, false),
+            ("Carton de lettres", 9.08f, 0.3f, 9.62f, 0.7f, 0.33f, false),
+            ("Seau du robinet", 9.53f, 1.24f, 9.9f, 1.56f, 0.8f, false),
+            ("Poubelle, gauche", 5.2f, 0.13f, 6.2f, 1.16f, 1.1f, true),
+            ("Poubelle, milieu", 6.5f, 0.13f, 7.5f, 1.16f, 1.15f, true),
+            ("Poubelle, droite", 7.8f, 0.13f, 8.8f, 1.16f, 1.1f, true),
             ("Compteurs", 14.4f, 5.15f, 16.6f, 5.88f, 1.4f, false),
-            ("Meuble du local", 14.2f, 1.13f, 16.2f, 1.7f, 1, false),
+            ("Meuble du local", 14.2f, 1.13f, 16.2f, 1.75f, 1, false),
             ("Armoire réseau du local", 17.2f, 2.8f, 17.9f, 4.4f, 1.6f, true),
         };
 
@@ -79,18 +80,26 @@ namespace Belhorizon
             ("BorneSortie", 0.35f, 0, 4.5f, new[] { "Interphone de la sortie" }),
             ("BoitesLettres", 2.5f, 0, 2.7f, new[] { "Boîtes aux lettres" }),
             ("AscenseurBas", 9, 0, 5.8f, new[] { "Ascenseur du bas" }),
-            ("VeloGauche", 10.65f, 0, 7.3f, new[] { "Vélo, gauche" }),
-            ("VeloDroite", 12.55f, 0, 7.3f, new[] { "Vélo, droite" }),
+            ("VeloGauche", 10.65f, 0, 7.46f, new[] { "Vélo, gauche" }),
+            ("VeloDroite", 12.55f, 0, 7.46f, new[] { "Vélo, droite" }),
             ("VeloPetit", 13.17f, 0, 5.95f, new[] { "Petit vélo" }),
             ("CartonLettres", 9.35f, 0, 0.5f, new[] { "Carton de lettres" }),
-            ("LettreAuSol", 9.45f, 0, 0.8f, new string[0]),
+            ("LettreAuSol", 9.4f, 0, 0.92f, new string[0]),
+            ("Robinet", 9.892f, 0, 1.4f, new[] { "Seau du robinet" }),
+            ("Extincteur", 9.6f, 0, 2.508f, new string[0]),
+            ("PorteCasques", 9.608f, 1.66f, 6.15f, new string[0]),
             ("CourrierMorel", 2.5f, 0, 2.7f, new string[0]),
-            ("CleMorel", 3.11f, 1.06f, 2.89f, new string[0]),
+            ("AfficheRez", 2, 1.7f, 4.692f, new string[0]),
+            ("LiegeRez", 5.3f, 1.65f, 2.508f, new string[0]),
+            ("CleMorel", 3.1575f, 0.922f, 2.894f, new string[0]),
             ("BacGauche", 5.7f, 0, 0.625f, new[] { "Poubelle, gauche" }),
             ("BacMilieu", 7, 0, 0.625f, new[] { "Poubelle, milieu" }),
             ("BacDroite", 8.3f, 0, 0.625f, new[] { "Poubelle, droite" }),
             ("Compteurs", 15.5f, 0, 5.515f, new[] { "Compteurs" }),
             ("EtabliLocal", 15.2f, 0, 1.415f, new[] { "Meuble du local" }),
+            ("CartonsLocal", 15.2f, 0.232f, 1.415f, new string[0]),
+            ("OutilsLocal", 15.2f, 0.812f, 1.415f, new string[0]),
+            ("RezPlafond", 0, 0, 0, new string[0]),
             ("ArmoireRez", 17.55f, 0, 3.6f, new[] { "Armoire réseau du local" }),
         };
 
@@ -155,6 +164,13 @@ namespace Belhorizon
             Lampe("Hublot des vélos", 11.5f, 6.3f, chaud, 3);
             Lampe("Hublot des poubelles", 7.5f, 1.2f, froid, 2.6f);
             Lampe("Néon du local technique", 15.7f, 3.6f, froid, 5);
+
+            // Les hublots sont trop loin du tableau en liège : ses papiers doivent pouvoir se lire.
+            Faisceau("Lueur du tableau en liège", 5.3f, 2.35f, 3.8f, froid, 2.4f, 4, 30);
+            var lueur = lumieres.Find("Lueur du tableau en liège").GetComponent<Light>();
+            lueur.transform.rotation = Quaternion.Euler(30, 180, 0);
+            lueur.spotAngle = 95;
+            lueur.innerSpotAngle = 30;
         }
     }
 }

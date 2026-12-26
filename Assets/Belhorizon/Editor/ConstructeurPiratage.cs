@@ -88,7 +88,7 @@ namespace Belhorizon
             son.volume = 0.5f;
             son.minDistance = 2;
             son.maxDistance = 25;
-            Regler(distributeur.gameObject.AddComponent<Sonnerie>(), ("endroit", new Vector2(3.9f, 1.4f)), ("signe", signe), ("alerte", alerte));
+            Regler(distributeur.gameObject.AddComponent<Sonnerie>(), ("son", Clip("Interphone")), ("endroit", new Vector2(3.9f, 1.4f)), ("signe", signe), ("alerte", alerte));
 
             var eclairage = lumiere.gameObject.AddComponent<Eclairage>();
             Regler(eclairage, ("zone", "est"), ("noir", noirEst));

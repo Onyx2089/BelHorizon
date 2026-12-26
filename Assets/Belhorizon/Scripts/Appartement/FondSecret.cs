@@ -24,10 +24,11 @@ namespace Belhorizon
         [SerializeField, Min(0)] float course = 1f;
         [Tooltip("Durée pour s'ouvrir, en secondes.")]
         [SerializeField, Min(0.1f)] float duree = 2.2f;
+        [Tooltip("Joué quand on écarte les vêtements. Il dure le temps de l'ouverture.")]
+        [SerializeField] AudioClip frottement;
         [SerializeField, Range(0, 1)] float volume = 0.4f;
 
         AudioSource source;
-        AudioClip frottement;
         Vector3 placeFond, placeCollision;
         (Vector3 place, Quaternion tour, Vector3 taille, float but, float angle)[] depart;
         float avancement;
@@ -44,7 +45,6 @@ namespace Belhorizon
         void Awake()
         {
             source = GetComponent<AudioSource>();
-            frottement = Frottement(duree);
             placeFond = fond.localPosition;
             placeCollision = collision.localPosition;
             depart = new (Vector3, Quaternion, Vector3, float, float)[vetements.Length];
@@ -61,13 +61,11 @@ namespace Belhorizon
             }
         }
 
-        void OnDestroy() => Destroy(frottement);
-
         public override void Utiliser()
         {
             if (pousse) return;
             pousse = true;
-            source.PlayOneShot(frottement, volume);
+            if (frottement) source.PlayOneShot(frottement, volume);
         }
 
         void Update()
@@ -87,26 +85,6 @@ namespace Belhorizon
             fond.localPosition = placeFond + glisse;
             collision.localPosition = placeCollision + glisse;
             if (Ouvert) zone.enabled = false;
-        }
-
-        // Son provisoire, fabriqué ici : du bois qui glisse, puis un petit choc.
-        static AudioClip Frottement(float duree)
-        {
-            const int frequence = 22050;
-            var hasard = new System.Random(4);
-            var donnees = new float[(int)(frequence * (duree + 0.15f))];
-            float grave = 0f;
-            for (int i = 0; i < donnees.Length; i++)
-            {
-                float t = (float)i / frequence, bruit = (float)hasard.NextDouble() * 2f - 1f;
-                grave += (bruit - grave) * 0.09f;
-                float force = t < duree ? Mathf.Sin(Mathf.PI * t / duree) * (0.75f + 0.25f * Mathf.Sin(t * 38f)) : 0f;
-                float choc = t > duree - 0.05f ? Mathf.Sin(2f * Mathf.PI * 95f * t) * Mathf.Exp(-(t - duree + 0.05f) * 30f) * 0.6f : 0f;
-                donnees[i] = Mathf.Clamp(grave * 1.6f * force + choc, -1f, 1f);
-            }
-            var clip = AudioClip.Create("Frottement provisoire", donnees.Length, 1, frequence, false);
-            clip.SetData(donnees, 0);
-            return clip;
         }
     }
 }

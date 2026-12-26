@@ -33,17 +33,16 @@ namespace Belhorizon
         [Tooltip("Silence entre la chambre d'Elias ouverte et le signal d'Hélène, en secondes réelles.")]
         [SerializeField, Min(0)] float avantSignal = 3f;
 
-        [Header("Bips")]
-        [SerializeField, Range(0, 1)] float volume = 0.12f;
-        [SerializeField, Min(1)] int nombreBips = 3;
-        [SerializeField, Min(0.05f)] float entreBips = 0.11f;
+        [Header("Son")]
+        [Tooltip("Joué une fois à chaque phrase.")]
+        [SerializeField] AudioClip voix;
+        [SerializeField, Range(0, 1)] float volume = 0.5f;
 
         AudioSource son;
-        AudioClip bip;
         VisualElement bandeau;
         Label texte;
-        int etape = -1, bips;
-        float attente, reste, prochainBip, silence;
+        int etape = -1;
+        float attente, reste, silence;
 
         string Cle(string genre) => etape < 0 ? null : genre + "." + Etapes[etape];
         // Une fois le signal capté, il aide à compléter le tableau, dans n'importe quel ordre.
@@ -56,7 +55,6 @@ namespace Belhorizon
         void Awake()
         {
             son = GetComponent<AudioSource>();
-            bip = Moka.Bip(760f, 0.05f);
         }
 
         void OnEnable()
@@ -67,7 +65,6 @@ namespace Belhorizon
 
         void Start() => affichage.rootVisualElement.Q<Label>("voixNom").text = piratage.Textes["MOK-01.nom"];
 
-        void OnDestroy() => Destroy(bip);
 
         bool Atteinte(string nom) => nom switch
         {
@@ -98,17 +95,20 @@ namespace Belhorizon
             texte.text = phrase;
             attente = 0f;
             reste = duree + dureeParLettre * phrase.Length;
-            bips = nombreBips;
-            prochainBip = 0f;
+            son.Stop();
+            son.PlayOneShot(voix, volume);
         }
 
         void Update()
         {
             // En temps réel : le ralenti ne le freine pas, la pause l'arrête.
-            if (!moka.Allume || Time.timeScale == 0f) return;
+            if (!moka.Allume) return;
+            if (Time.timeScale == 0f) { son.Pause(); return; }
+            son.UnPause();
             if (moka.Demarre || tableau.Joue)
             {
                 reste = 0f;
+                son.Stop();
                 bandeau.style.display = DisplayStyle.None;
                 return;
             }
@@ -127,13 +127,6 @@ namespace Belhorizon
             reste = Mathf.Max(0f, reste - pas);
             if (etape >= 0 && Etapes[etape] == "porte" && attente <= 0f && reste <= 0f) silence += pas;
             if (attente > 0f && (attente -= pas) <= 0f) Dire(piratage.Textes[Cle("voix")]);
-            if (bips > 0 && (prochainBip -= pas) <= 0f)
-            {
-                son.pitch = Random.Range(0.85f, 1.25f);
-                son.PlayOneShot(bip, volume);
-                bips--;
-                prochainBip = entreBips;
-            }
             bandeau.style.display = reste > 0f ? DisplayStyle.Flex : DisplayStyle.None;
         }
     }

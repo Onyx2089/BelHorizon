@@ -29,16 +29,16 @@ namespace Belhorizon
                 source.maxDistance = 14;
                 return source;
             }
-            void Sonne(Appareil appareil, float duree, Sonnerie.Timbre timbre = Sonnerie.Timbre.Bips)
+            void Sonne(Appareil appareil, float duree, string son = "Interphone")
             {
                 Son(appareil);
-                Regler(appareil.gameObject.AddComponent<Sonnerie>(), ("duree", duree), ("timbre", (int)timbre));
+                Regler(appareil.gameObject.AddComponent<Sonnerie>(), ("duree", duree), ("son", Clip(son)));
             }
             var four = racine.Find("Four et hotte");
-            void Ventile(Appareil appareil, string pales, Vector3 axe, float vitesse, float volume, int moteur, Lampes lumiere)
+            void Ventile(Appareil appareil, string pales, Vector3 axe, float vitesse, float volume, Lampes lumiere)
             {
                 Son(appareil);
-                Regler(appareil.gameObject.AddComponent<Ventilateur>(), ("axe", axe), ("vitesse", vitesse), ("volume", volume), ("moteur", moteur));
+                Regler(appareil.gameObject.AddComponent<Ventilateur>(), ("axe", axe), ("vitesse", vitesse), ("volume", volume), ("souffle", Clip("Ventilateur")));
                 if (pales != null) Regler(appareil.GetComponent<Ventilateur>(), ("pales", four.Find(pales)));
                 if (lumiere != null) Regler(appareil.GetComponent<Ventilateur>(), ("lumiere", lumiere));
             }
@@ -63,9 +63,9 @@ namespace Belhorizon
             var palier = racine.Find("Palier, objets");
             Eclaire(Poser(racine, "LAM-07", Reseau.Public, Icone.Lumiere, new(5, 2.4f, 1.55f), 5.1f, 1.95f), "palier",
                 Allumees("Lampes du palier", palier, palier.GetComponentsInChildren<Light>(), Brillants(palier)));
-            Ventile(Poser(racine, "FOU-01", Reseau.Public, Icone.Four, new(2.54f, 0.45f, 11.28f), 1.4f, 11.1f), "FourVentilateur", Vector3.forward, 5, 0, 120,
+            Ventile(Poser(racine, "FOU-01", Reseau.Public, Icone.Four, new(2.54f, 0.45f, 11.28f), 1.4f, 11.1f), "FourVentilateur", Vector3.forward, 5, 0,
                 Allumees("Lumière du four allumée", four, four.GetComponentsInChildren<Light>(), Brillants(four), false));
-            Ventile(Poser(racine, "HOT-01", Reseau.Public, Icone.Hotte, new(2.52f, 1.7f, 11.7f), 3.05f, 11.1f), null, Vector3.up, 0, 0.12f, 90, null);
+            Ventile(Poser(racine, "HOT-01", Reseau.Public, Icone.Hotte, new(2.52f, 1.7f, 11.7f), 3.05f, 11.1f), null, Vector3.up, 0, 0.12f, null);
             Regler(Trouver("HOT-01").GetComponent<Ventilateur>(), ("ecoute", Entendre(Trouver("HOT-01"), racine, elias, ToutAppartement)));
 
             // ---------- Rez-de-chaussée, public ----------
@@ -73,7 +73,7 @@ namespace Belhorizon
             Lampes Groupe(string nom, string modele, params string[] lampes) => Allumees(nom, rez,
                 rez.Find("Lumières").GetComponentsInChildren<Light>().Where(l => lampes.Any(n => l.name.StartsWith(n))).ToArray(), Brillants(objets.Find(modele)));
             Sonne(Poser(rez, "INT-02", Reseau.Public, Icone.Interphone, new(0.35f, 0.8f, 4.5f), 2.75f, 3.85f), 4);
-            Sonne(Poser(rez, "ASC-01", Reseau.Public, Icone.Ascenseur, new(8.7f, 1.3f, 5.8f), 8.3f, 6.1f), 3, Sonnerie.Timbre.Carillon);
+            Sonne(Poser(rez, "ASC-01", Reseau.Public, Icone.Ascenseur, new(8.6f, 1.3f, 5.8f), 8.2f, 6.1f), 3, "Ascenseur");
             Eclaire(Poser(rez, "LAM-11", Reseau.Public, Icone.Lumiere, new(7.6f, 2.6f, 3.6f), 7, 3.6f), "couloir",
                 Groupe("Lampes du couloir", "RezLampeCouloir", "Hublot de la sortie", "Hublot du couloir", "Hublot du local", "Hublot de l'ascenseur"));
             Eclaire(Poser(rez, "LAM-12", Reseau.Public, Icone.Lumiere, new(11.5f, 2.6f, 6.3f), 12.3f, 6), "velos", Groupe("Lampes des vélos", "RezLampeVelos", "Hublot des vélos"));

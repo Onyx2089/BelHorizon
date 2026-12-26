@@ -106,7 +106,7 @@ namespace Belhorizon
             ("Commode d'Hélène", 9.4f, 7.15f, 11, 7.7f, 0, 0.9f, true),
             ("Lavabo", 12.15f, 5.2f, 12.85f, 6.1f, 0, 0.85f, false),
             ("Baignoire", 11, 3.15f, 12.85f, 4.1f, 0, 0.6f, false),
-            ("Ascenseur", 6.3f, 0.3f, 7.08f, 1.7f, 0, 2.4f, true),
+            ("Ascenseur", 6.2f, 0.2f, 7.09f, 1.82f, 0, Plafond, true),
             ("Bureau de l'atelier", 9.2f, 1.55f, 11.05f, 2.25f, 0, 0.75f, false),
             ("Ordinateur", 9.7f, 1.65f, 10.4f, 2.15f, 0.75f, 0.8f, true),
             ("Petit meuble de l'atelier", 7.4f, 1.4f, 7.8f, 1.8f, 0, 0.75f, true),
@@ -165,7 +165,8 @@ namespace Belhorizon
 
             var plafonds = Groupe("Plafonds");
             Bloc("Plafond de l'appartement", plafonds, -0.1f, 2.9f, 13.1f, 12.1f, Plafond, Plafond + 0.1f, clair);
-            Bloc("Plafond du palier", plafonds, 0.1f, 0, 11.3f, 2.9f, Plafond, Plafond + 0.1f, clair);
+            // Ouvert au-dessus de la cage : l'escalier continue vers le haut.
+            Bloc("Plafond du palier", plafonds, 3.4f, 0, 11.3f, 2.9f, Plafond, Plafond + 0.1f, clair);
 
             var meubles = Groupe("Meubles");
             foreach (var m in Meubles) Bloc(m.nom, meubles, m.x1, m.z1, m.x2, m.z2, m.bas, m.haut, m.fonce ? fonce : moyen);
@@ -187,7 +188,8 @@ namespace Belhorizon
                     if (y2 > BasEscalier + 0.01f) Bloc("Marche " + (i + 8), parent, x2, 0.2f, x2 + marche, milieu, BasEscalier, y2, i % 2 == 0 ? moyen : clair);
                 }
                 Bloc("Demi-palier", parent, 0.3f, 0.2f, 1.2f, 2.9f, BasEscalier, -1.5f, moyen);
-                Bloc("Garde-corps du palier", parent, bord, 0.2f, bord + 0.1f, milieu + 0.05f, 0, 1, fonce);
+                // La grille ferme la montée, du sol au plafond.
+                Bloc("Grille du palier", parent, bord, 0.2f, bord + 0.1f, milieu + 0.05f, 0, Plafond, fonce);
                 Bloc("Bas de l'escalier", parent, 0.3f, 0.2f, 3.4f, 2.9f, BasEscalier - 0.1f, BasEscalier, moyen);
                 Bloc("Mur sous l'appartement", parent, 0.3f, 2.9f, 3.4f, 3.1f, BasEscalier, -0.1f, clair);
             }

@@ -74,6 +74,13 @@ namespace Belhorizon
             EditorApplication.delayCall += EditorApplication.EnterPlaymode;
         }
 
+        /// <summary>Son du dossier Sons/Objets.</summary>
+        static AudioClip Clip(string nom)
+        {
+            var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(Dossier + "/Sons/Objets/" + nom + ".wav");
+            return clip ? clip : throw new System.ArgumentException("son introuvable : " + nom);
+        }
+
         public static void Construire()
         {
             Directory.CreateDirectory(Dossier + "/Scenes");

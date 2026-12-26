@@ -59,6 +59,7 @@ namespace Belhorizon
         {
             ("Palier", 0, 0, 0, new string[0]),
             ("EscalierBeton", 0, 0, 0, new string[0]),
+            ("GrillePalier", 0, 0, 0, new string[0]),
             ("PalierObjets", 0, 0, 0, new string[0]),
             ("Ascenseur", 6.69f, 0, 1.0f, new[] { "Ascenseur" }),
         };
@@ -105,6 +106,7 @@ namespace Belhorizon
             piece = Piece("Palier, objets", racine, meubles, ObjetsPalier, couleurs);
             Ampoule("Lumière du hublot", piece, new Vector3(5, 2.4f, 1.55f), froid, 2.6f, 7, LightShadows.Soft);
             Ampoule("Lumière de l'escalier", piece, new Vector3(1.1f, 0.6f, 1.3f), froid, 1.1f, 4.5f, LightShadows.None);
+            Ampoule("Lueur des étages du haut", piece, new Vector3(1.1f, 3.3f, 1.4f), froid, 0.6f, 3.5f, LightShadows.None);
 
             piece = Piece("Atelier, objets", racine, meubles, ObjetsAtelier, couleurs);
             Ampoule("Lumière de l'atelier", piece, new Vector3(9.7f, 1.92f, 1.75f), chaud, 1.8f, 5, LightShadows.Soft);

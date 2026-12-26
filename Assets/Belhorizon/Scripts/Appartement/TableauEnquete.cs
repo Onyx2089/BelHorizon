@@ -66,11 +66,11 @@ namespace Belhorizon
         [SerializeField] DeplacementElias elias;
         [SerializeField] Interfaces interfaces;
         [SerializeField] UIDocument affichage;
-        [SerializeField, Range(0, 1)] float volume = 0.4f;
+        [SerializeField] AudioClip punaise;
+        [SerializeField, Range(0, 1)] float volume = 0.8f;
 
         Etat[] etats;
         AudioSource source;
-        AudioClip punaise;
         bool ecoutee, passe;
 
         public int Total => noms.Length;
@@ -97,13 +97,10 @@ namespace Belhorizon
         {
             etats = new Etat[noms.Length];
             source = GetComponent<AudioSource>();
-            punaise = Moka.Bip(190f, 0.05f);
             vue.enabled = false;
             foreach (var piece in pieces) piece.SetActive(false);
             zoneApres.SetActive(false);
         }
-
-        void OnDestroy() => Destroy(punaise);
 
         public void Eclairer()
         {
