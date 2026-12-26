@@ -114,7 +114,7 @@ def tableau_blanc(d, a, b):
     trait(d, [(-a + .1, -b + .32), (-a + .1, -b + .08), (.02, -b + .08)], .004, "Encre", .01); trait(d, [(-a + .12, -b + .29), (-a + .2, -b + .27), (-a + .28, -b + .285), (-a + .33, -b + .11), (-.02, -b + .095)], .006, "RougeEmail", .012)
     mn(d, "poubelle", -a + .47, -b + .235, .024, "RougeEmail", 6, 4); trait(d, [(-a + .4, -b + .215), (-a + .345, -b + .15)], .003, "RougeEmail", .012); trait(d, [(-a + .375, -b + .165), (-a + .345, -b + .15), (-a + .35, -b + .185)], .003, "RougeEmail", .012)
     mn(d, "Bravo tous !", .33, -.03, .034, "OrangeEmail", 7, 4); mn(d, "Le chef", .4, -.12, .028, "OrangeEmail", 8, 3)
-def note_(s, m, g): return lambda d, a, c: (bout(d, a, c, trio(m), g), [mn(d, t, 0, (len(s) - 1) * .021 - k * .042, .016, "Encre", g + k, 2) for k, t in enumerate(s)])
+def note_(s, m, g): return lambda d, a, c: (bout(d, a, c, (m, m, {"NoteJaune": "PhotoLueur1", "PapierOmbre": "PapierJauni"}.get(m, m)), g), [mn(d, t, 0, (len(s) - 1) * .026 - k * .052, .0185, "Encre", g + k, 2, e=.0042) for k, t in enumerate(s)])
 def planning(d, a, b):
     bout(d, a, b, BLC, 4); fo(d, R4(-a, b - .075, a, b), trio("AlteaBleu"), .003, .04, 2); tx(d, "PLANNING", 0, b - .039, .032, "AlteaBlanc")
     for k, s in enumerate(("Lun", "Mar", "Mer", "Jeu", "Ven")):

@@ -2,6 +2,10 @@
 import os, sys
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "age2"))
 from age2 import *
+main.LETTRES.update({"U": (1.1, [[(.1, 1.8), (.1, .5), (.45, 0), (.85, .4), (.92, 1.8)], [(.92, 1.8), (.94, .02)]]), "2": (.85, [[(.08, 1.45), (.4, 1.82), (.72, 1.4), (.45, .7), (.05, .03)], [(.05, .03), (.8, .06)]]),
+    "î": (.42, [[(.18, 1), (.17, .25), (.38, .02)], [(.0, 1.35), (.2, 1.68)], [(.2, 1.68), (.42, 1.35)]])})
+# Nuances douces, pour les grandes surfaces et les fonds de texte
+BLEUD = ("AlteaBleu", "BleuEmail", "AlteaBleu"); ORANGED = ("AfficheOrange", "OrangeEmail", "OrangePlastiqueClair")
 def tampon_(d, s, x, y, t=7, k=1.0):
     q = Objet("q"); l = .032 * len(s) * .36 * k + .022 * k; h = .024 * k; e = .005 * k
     for z in ((-l, -h, l, -h + e), (-l, h - e, l, h), (-l, -h + e, -l + e, h - e), (l - e, -h + e, l, h - e)): fo(q, R4(*z), "RougeEmail", .03, 1)
@@ -49,15 +53,15 @@ def etagere(o, b=False):
 
 # ---------- 2. Murs des archives, 2,6 m ----------
 def regles(d, a, b):
-    bout(d, a, b, BLC, 3); fo(d, R4(-a, b - .12, a, b), NUIT, .003, .05, 2); tx(d, "RÈGLEMENT", 0, b - .062, .05, "AlteaBlanc")
+    bout(d, a, b, ("AlteaBlanc", "AlteaBlanc", "AlteaBlancClr"), 3); fo(d, R4(-a, b - .12, a, b), NUIT, .003, .05, 2); tx(d, "RÈGLEMENT", 0, b - .062, .05, "AlteaBlanc")
     for k, s in enumerate(("Ne pas lire", "Ne pas répondre", "Classer", "Oublier")): y = b - .2 - k * .105; fo(d, rondf(-a + .07, y, .034, n=10), trio("AlteaBleu"), .004, .02, k); tx(d, str(k + 1), -a + .07, y, .033, "AlteaBlanc"); agauche(d, s, -a + .125, y, .038, "AlteaNuit")
 def oubli(d, a, b):
-    bout(d, a, b, trio("AlteaBleu"), 4); y = .06; fo(d, R4(-.17, y - .15, .17, y + .15), trio("CartonClair"), .004, .04, 2); fo(d, R4(-.185, y + .09, .185, y + .17), trio("Carton"), .006, .04, 3); fo(d, R4(-.06, y - .02, .06, y + .04), "Papier", .008, .03); trait(d, [(-.035, y + .01), (.035, y + .01)], .003, "AlteaNuit", .012)
+    bout(d, a, b, BLEUD, 4); y = .06; fo(d, R4(-.17, y - .15, .17, y + .15), trio("CartonClair"), .004, .04, 2); fo(d, R4(-.185, y + .09, .185, y + .17), trio("Carton"), .006, .04, 3); fo(d, R4(-.06, y - .02, .06, y + .04), "Papier", .008, .03); trait(d, [(-.035, y + .01), (.035, y + .01)], .003, "AlteaNuit", .012)
     for s in (-1, 1): trait(d, [(s * .07 - .022, y - .075), (s * .07, y - .088), (s * .07 + .022, y - .075)], .005, "AlteaNuit", .012)
     trait(d, [(-.02, y - .12), (.02, y - .12)], .004, "AlteaNuit", .012)
     for k, (u, v, h) in enumerate(((.2, y + .2, .03), (.245, y + .255, .04))): tx(d, "z", u, v, h, "AlteaBlanc")
-    tx(d, "BIEN CLASSÉ,", 0, -.2, .056, "AlteaBlanc"); tx(d, "bien oublié.", 0, -.29, .046, "AlteaPale")
-def merci_(d, a, b): bout(d, a, b, trio("CartonClair"), 4); tx(d, "LETTRES DE", 0, .035, .034, "AlteaNuit"); tx(d, "REMERCIEMENT", 0, -.025, .03, "AlteaNuit")
+    tx(d, "BIEN CLASSÉ,", 0, -.2, .056, "AlteaBlanc"); tx(d, "bien oublié.", 0, -.29, .046, "AlteaBlanc")
+def merci_(d, a, b): bout(d, a, b, ("Papier", "Papier", "PhotoCreme"), 4); tx(d, "LETTRES DE", 0, .035, .034, "AlteaNuit"); tx(d, "REMERCIEMENT", 0, -.025, .03, "AlteaNuit")
 def mursarch(o, b=False):
     if not b:  # A : enseigne, règlement, petit mot
         mou(o, -1.12, -.05, 1.86, .12, 0, 2.12, .012, NUIT, 3, bosse=.003, pas=.12); etiq(o, "ARCHIVES", 1.18, .2, -.5, 1.99, -.056, .125, "AlteaBlanc", NUIT, 2); encadre(o, regles, .6, .62, -.72, 1.44, "AlteaBleu", .02)
@@ -74,15 +78,15 @@ def comptoir(o, b=False):
         mou(o, -.86, -.34, 0, .86, .34, .08, .006, NUIT, 1, bosse=.002, pas=.14); mou(o, -.88, -.37, .07, .88, .37, 1.0, .012, BLC, 2, bosse=.004, pas=.14); mou(o, -.9, -.4, .99, .9, .4, 1.045, .014, trio("BoisClair"), 3, bosse=.003, pas=.12)
         def portes(q, g):
             for i in range(4):
-                x = -.66 + i * .44; m = "AlteaBleu" if (i + g) % 4 else "AfficheOrange"; mou(q, x - .2, -.394, .12, x + .2, -.36, .96, .01, trio(m), i + g * 3, bosse=.003, pas=.1); c = 1 if i % 2 == 0 else -1; tuyau(q, [(x + c * .14, -.392, .78), (x + c * .14, -.415, .775), (x + c * .14, -.415, .665), (x + c * .14, -.392, .66)], .008, trio("Etain"), i, 5)
+                x = -.66 + i * .44; m = "AlteaBleu" if (i + g) % 4 else "AfficheOrange"; mou(q, x - .2, -.394, .12, x + .2, -.36, .96, .01, BLEUD if m == "AlteaBleu" else ORANGED, i + g * 3, bosse=.003, pas=.1); c = 1 if i % 2 == 0 else -1; tuyau(q, [(x + c * .14, -.392, .78), (x + c * .14, -.415, .775), (x + c * .14, -.415, .665), (x + c * .14, -.392, .66)], .008, trio("Etain"), i, 5)
         portes(o, 0); sur(o, lambda q: portes(q, 2), R3(180))
         tasse_pile(o, -.62, .1, 1.045, ("AlteaBlanc",)); mug(o, -.5, -.08, 1.045, "AfficheOrange", 60); mou(o, .2, -.12, 1.045, .56, .14, 1.058, .006, BLC, 3, bosse=.002, pas=.09)
         for k in range(7): a = k * 2.4; sur(o, lambda q: tourne(q, [(0, .0005), (0, .032), (.012, .03), (.014, .0005)], ("CrouteClaire", "Croute", "CrouteClaire"), k, .06, 9), TR(.38 + .1 * math.cos(a) * (k > 0), .01 + .07 * math.sin(a) * (k > 0), 1.058 + (.012 if k == 0 else 0)))
-        etiq(o, "ALTÉA", .5, .0001 + .06, 0, 1.017, -.4045, .035, "AlteaBlanc", NUIT, 2)
+        etiq(o, "ALTÉA", .5, .05, 0, 1.017, -.4045, .031, "AlteaBlanc", NUIT, 2)
         aumur(o, note_(("Un seul", "biscuit !"), "NoteJaune", 4), .2, .14, .22, .74, -4, .012, 3, -.399, "NoteJauneOmb")
     else:  # B : canapé à haut dossier, dos plein, table d'appoint intégrée
         mou(o, -.9, .28, .04, .9, .4, 1.1, .035, NUIT, 2, bosse=.005, pas=.12); [mou(o, s * .84 - .06, -.38, .04, s * .84 + .06, .36, .66, .035, NUIT, 4 + s, bosse=.005, pas=.1) for s in (-1, 1)]; mou(o, -.8, -.36, .05, .8, .3, .27, .02, NUIT, 6, bosse=.004, pas=.12)
-        for x1, x2, k in ((-.775, -.005, 0), (.005, .775, 1)): mou(o, x1, -.37, .25, x2, .2, .43, .05, trio("AfficheOrange"), k + 2, gonfle=(0, .006, .024), bosse=.007, pli=.004, pas=.07); mou(o, x1, .12, .4, x2, .3, 1.03, .05, trio("AfficheOrange"), k + 6, gonfle=(0, .025, .01), bosse=.007, pli=.004, tourne=-6, axe="X", pas=.07)
+        for x1, x2, k in ((-.775, -.005, 0), (.005, .775, 1)): mou(o, x1, -.37, .25, x2, .2, .43, .05, ORANGED, k + 2, gonfle=(0, .006, .024), bosse=.007, pli=.004, pas=.07); mou(o, x1, .12, .4, x2, .3, 1.03, .05, ORANGED, k + 6, gonfle=(0, .025, .01), bosse=.007, pli=.004, tourne=-6, axe="X", pas=.07)
         mou(o, -.62, -.0, .47, -.3, .13, .78, .05, trio("AlteaPale"), 9, gonfle=(0, .03, 0), bosse=.006, tourne=-18, axe="X", pas=.06); mug(o, .84, -.18, .665, "AlteaBlanc", 60)
         sur(o, lambda q: aumur(q, lambda d, a, c: (bout(d, a, c, BLC, 3), logo(d, -.36, 0, 1.7, "AlteaNuit", .01), tx(d, "ESPACE DÉTENTE", .1, .035, .058, "AlteaNuit"), tx(d, "3 minutes, pas plus", .1, -.05, .036, "AlteaBleu")), 1.1, .26, 0, .78, 0, 0, 1, -.407), R3(180))
 
@@ -97,9 +101,9 @@ def cafe(o, b=False):
         loft(o, [(0, .43, .27), (.06, .43, .27)], trio("PlastiqueNoir"), 1, .002, .08, .14); loft(o, [(.06, .455, .3), (.5, .465, .31), (1.0, .465, .31), (1.42, .455, .3), (1.5, .4, .25)], NUIT, 2, .004, .12, .13)
         mou(o, -.4, -.335, 1.17, .4, -.27, 1.42, .025, trio("AfficheOrange"), 3, bosse=.003, pas=.09); aumur(o, lambda d, a, c: (bout(d, a, c, trio("AfficheOrange"), 2), tx(d, "CAFÉ", -.06, -.004, .13, "AlteaBlanc"), grain(d, .24, 0, 1.6, "CuirFonce", .012, -20)), .72, .2, 0, 1.295, 0, 0, 1, -.342)
         for u, v, w, h in ((-.37, .5, -.31, 1.1), (.05, .5, .11, 1.1), (-.37, 1.04, .11, 1.1), (-.37, .5, .11, .56)): mou(o, u, -.35, v, w, -.29, h, .012, BLC, int(u * 20 + v * 9), bosse=.002, pas=.08)
-        o.boite(-.31, -.318, .56, .05, -.312, 1.04, "PlastiqueNoir", 0); o.boite(-.27, -.322, 1.0, .01, -.317, 1.03, "LampeFroide", 0); mou(o, -.3, -.36, .55, .04, -.29, .575, .004, trio("Etain"), 2, bosse=.001, pas=.06); [mou(o, x - .012, -.345, .84, x + .012, -.31, .93, .004, trio("Etain"), 3, bosse=.001, pas=.04) for x in (-.16, -.1)]; gobelet(o, -.13, -.338, .576)
+        o.boite(-.31, -.318, .56, .05, -.312, 1.04, "PlastiqueNoir", 0); o.boite(-.27, -.322, 1.0, .01, -.317, 1.03, "LampeFroide", 0); mou(o, -.3, -.4, .55, .04, -.29, .575, .004, trio("Etain"), 2, bosse=.001, pas=.06); [mou(o, x - .012, -.345, .84, x + .012, -.31, .93, .004, trio("Etain"), 3, bosse=.001, pas=.04) for x in (-.16, -.1)]; gobelet(o, -.13, -.36, .576)
         for k, (s, m) in enumerate((("Court", "AlteaPale"), ("Long", "AlteaPale"), ("Tiède", "AfficheOrange"))): z = 1.03 - k * .105; sur(o, lambda q: tourne(q, [(0, .034), (.02, .032), (.026, .024), (.028, .0005)], trio(m), k, .02, 12), TR(.19, -.309, z) @ FACE); etiq(o, s, .15, .055, .32, z, -.318, .03, "AlteaNuit", None, k)
-        aumur(o, lambda d, a, c: (bout(d, a, c, ("PlastiqueNoir",) * 3, 2), ondes(d, -.075, -.008, 1.0), tx(d, "CAF-01", .035, 0, .026, "VoyantVert")), .25, .1, .28, .69, 0, 0, 1, -.319)
+        aumur(o, lambda d, a, c: (bout(d, a, c, ("PlastiqueNoir",) * 3, 2), ondes(d, 0, -.012, 1.15)), .14, .1, .28, .69, 0, 0, 1, -.319)
         for k in range(4): mou(o, -.3, -.316, .16 + k * .055, .3, -.302, .182 + k * .055, .003, "PlastiqueNoir", k, bosse=.001, pas=.12)
     else:  # B : distributeur droit, vitre avec les gobelets, carte des boissons
         mou(o, -.43, -.28, 0, .43, .3, .07, .006, trio("PlastiqueNoir"), 1, bosse=.002, pas=.14); mou(o, -.475, -.27, .06, .475, .325, 1.5, .016, BLC, 2, bosse=.004, pas=.13); mou(o, -.45, -.315, .1, .45, -.26, 1.47, .012, BLEU, 3, bosse=.003, pas=.13)
@@ -114,7 +118,7 @@ def cafe(o, b=False):
 
 # ---------- 5. Murs de la pause, 2,6 m ----------
 def pause_(d, a, b):
-    bout(d, a, b, trio("AfficheOrange"), 3); fo(d, rondf(0, .09, .17, n=18), ("PhotoCreme", "PhotoCreme", "PhotoBlanc"), .004, .04); fo(d, courbef([(-.075, .13), (.055, .13), (.045, .01), (-.065, .01)], 2), NUIT, .008, .03, 1); trait(d, [(.055, .11), (.095, .1), (.09, .05), (.05, .04)], .008, "AlteaNuit", .008); [trait(d, [(x, .15), (x + .012, .175), (x - .006, .195), (x + .006, .22)], .004, "AlteaBleu", .01) for x in (-.045, -.005, .035)]
+    bout(d, a, b, ("AfficheOrange", "AfficheOrange", "OrangeEmail"), 3); fo(d, rondf(0, .09, .17, n=18), ("PhotoCreme", "PhotoCreme", "PhotoBlanc"), .004, .04); fo(d, courbef([(-.075, .13), (.055, .13), (.045, .01), (-.065, .01)], 2), NUIT, .008, .03, 1); trait(d, [(.055, .11), (.095, .1), (.09, .05), (.05, .04)], .008, "AlteaNuit", .008); [trait(d, [(x, .15), (x + .012, .175), (x - .006, .195), (x + .006, .22)], .004, "AlteaBleu", .01) for x in (-.045, -.005, .035)]
     tx(d, "LA PAUSE :", 0, -.18, .06, "AlteaBlanc"); tx(d, "3 minutes.", 0, -.275, .056, "AlteaNuit")
 def plage(d, a, b):
     masse(d, R4(-a, -.02, a, b), lambda p: degrade(("AlteaBleu", "AlteaPale", "PhotoCiel1", "PhotoCreme"), (b - p.y) / (b + .02), p, 1, .1, 6), .002, .05); fo(d, rondf(.13, .13, .075, n=14), ("PhotoLueur1", "PhotoLueur2", "PhotoLueur1"), .005, .03); fo(d, R4(-a, -.14, a, -.02), trio("AlteaBleu"), .006, .04, 2); fo(d, courbef([(-a, -.12), (-.1, -.09), (.1, -.13), (a, -.1), (a, -b + .001), (-a, -b + .001)], 1), trio("PhotoCreme"), .008, .04, 3)

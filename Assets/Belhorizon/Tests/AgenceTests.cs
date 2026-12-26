@@ -631,7 +631,7 @@ namespace Belhorizon
         public IEnumerator Images_De_L_Agence()
         {
             if (string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("BELHORIZON_CAPTURES"))) Assert.Ignore();
-            foreach (var (nom, x, z, sens) in new[] { ("accueil", 2f, 0.7f, 20f), ("couloir", 5.6f, 4.4f, 80), ("archives", 4.5f, 6, 300), ("bureaux", 5.5f, 9.5f, 125), ("pause", 11.5f, 3, 240), ("chef", 12.6f, 6, 45), ("tour", 19, -3, 315) })
+            foreach (var (nom, x, z, sens) in new[] { ("accueil", 2f, 0.7f, 20f), ("couloir", 5.6f, 4.4f, 80), ("archives", 4.5f, 6, 300), ("bureaux", 5.5f, 9.5f, 125), ("pause", 11.5f, 3, 240), ("murServeur", 14.4f, 3.8f, 180), ("chef", 12.6f, 6, 45), ("tour", 19, -3, 315), ("murAccueil", 1.6f, 2.2f, 95), ("banquette", 3.2f, 1.6f, 305), ("cafe", 7.2f, 3, 215), ("murPause", 7.4f, 0.6f, 350), ("murBureaux", 9, 7.2f, 5), ("cloisons", 8, 7.6f, 170), ("murArchives", 3.2f, 7.2f, 275), ("bureauChef", 15.1f, 7.3f, 2), ("postit", 15.2f, 9.5f, 185), ("serveur", 13.6f, 1.6f, 70) })
             {
                 elias.Placer(new Vector3(x, 0.05f, z), sens, false);
                 yield return Images(5);

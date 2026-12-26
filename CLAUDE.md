@@ -6,6 +6,7 @@ Jeu d'infiltration et de hacking à la première personne, low poly, solo, PC. U
 
 - Réponses en français, courtes, avec le résultat en premier.
 - Toujours utiliser le skill `caveman:caveman` dans ce projet : le lancer au début de chaque conversation, et parler ainsi jusqu'à ce qu'Arthur demande d'arrêter. Le code, les documents et les textes du jeu restent écrits normalement.
+- Toute création ou correction 3D (objet, meuble, décor, affiche) passe par le skill `artiste-3d`, même si Arthur ne le nomme pas.
 - Une étape à la fois. Ne pas passer à la suivante tant qu'il ne l'a pas validée.
 - S'il manque une décision : proposer 2 ou 3 choix (A, B, C), en recommander un, poser une seule question.
 - Ne pas inventer de règle de jeu. Ne rien ajouter de ce qui est écrit dans « À ne pas faire ».

@@ -74,7 +74,7 @@ NIVEAUX = {
         ("Compteurs", (15.5, 1.4, 5.5), VERT, (0, -110), (-60, -120)),
         ("Armoire réseau", (17.5, 1.6, 3.6), VERT, (0, -150), (60, -130)),
     ]),
-    "agence": ("Agence Altéa", "17 × 10 m, meubles encore en cubes gris", [
+    "agence": ("Agence Altéa", "17 × 10 m", [
         ("Accueil", (2.4, 0, 1.9), PIECE, (0, 0), (0, 0)),
         ("Archives", (3, 0, 6.6), PIECE, (0, 0), (0, 0)),
         ("Bureaux", (7.6, 0, 7), PIECE, (0, 0), (0, 0)),

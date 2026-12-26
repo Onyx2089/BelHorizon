@@ -76,7 +76,35 @@ namespace Belhorizon
             ("Placard du chef", 12.85f, 9.6f, 1.1f, 0.5f, 1.6f, Sorte.Meuble),
         };
 
-        // Nom (clé de fr.txt), sol de la pièce, et place du nom sur ce sol.
+        // Objets de Blender/agence.py : modèle, place, et les cubes dont ils ne gardent que la collision.
+        static readonly (string modele, float x, float y, float z, string[] cubes)[] ObjetsAgence =
+        {
+            ("AgencePanneau", 3, 0, 3.15f, new[] { "Panneau de l'accueil" }),
+            ("AgenceBanquette", 0.7f, 0, 3.4f, new[] { "Banquette" }),
+            ("AgencePlante", 0.65f, 0, 0.7f, new[] { "Plante" }),
+            ("AgenceMurAccueil", 4.888f, 0, 1.85f, new string[0]),
+            ("AgenceCloison", 6.6f, 0, 5.7f, new[] { "Cachette, bureaux, gauche" }),
+            ("AgenceCloison", 9.6f, 0, 5.7f, new[] { "Cachette, bureaux, milieu" }),
+            ("AgenceCloisonDroite", 10.6f, 0, 8.2f, new[] { "Cachette, bureaux, droite" }),
+            ("AgenceBureau", 6.9f, 0, 9.35f, new[] { "Bureau des employés" }),
+            ("AgenceArmoire", 11.25f, 0, 9.65f, new[] { "Armoire réseau" }),
+            ("AgenceMurBureaux", 9.25f, 0, 9.888f, new string[0]),
+            ("AgenceEtagere", 2.4f, 0, 9.6f, new[] { "Étagère des archives" }),
+            ("AgenceMurArchives", 0.112f, 0, 7.4f, new string[0]),
+            ("AgenceComptoir", 8.1f, 0, 1.9f, new[] { "Cachette, pause" }),
+            ("AgenceCafe", 5.8f, 0, 0.55f, new[] { "Machine à café" }),
+            ("AgenceMurPause", 6.9f, 0, 3.388f, new string[0]),
+            ("AgenceBureauChef", 15.1f, 0, 8.65f, new[] { "Bureau du chef" }),
+            ("AgencePlacard", 12.85f, 0, 9.6f, new[] { "Placard du chef" }),
+            ("AgenceServeur", 16.45f, 0, 2.6f, new[] { "Serveur" }),
+            ("AgenceMurChef", 15.1f, 0, 9.888f, new string[0]),
+            ("AgenceMurServeur", 14.4f, 0, 0.112f, new string[0]),
+            ("AgenceSol", 0, 0, 0, new string[0]),
+            ("AgenceMurs", 0, 0, 0, new string[0]),
+            ("AgenceLampes", 0, 0, 0, new string[0]),
+        };
+
+        // Nom (clé de fr.txt), sol de la pièce, et place du nom sur le plan du joueur. Dans la pièce, il est peint au-dessus des portes.
         static readonly (string cle, string sol, float x1, float z1, float x2, float z2, float x, float z)[] PiecesAgence =
         {
             ("plan.accueil", "Accueil", 0, 0, 5, 5.5f, 2.4f, 1.9f),
@@ -106,6 +134,32 @@ namespace Belhorizon
             ConstruireAppartement();
         }
 
+        /// <summary>
+        /// La nuit, l'agence est en veille : un tube froid par pièce et deux lampes de bureau restées allumées.
+        /// Seulement pour l'image : le garde et la caméra voient pareil dans l'ombre et dans la lumière.
+        /// </summary>
+        static void LumiereAgence(Camera camera)
+        {
+            // La lune entre par la vitrine.
+            Nuit(camera, 22);
+            RenderSettings.ambientLight = new Color(0.2f, 0.26f, 0.43f);
+            var lampes = new GameObject("Lampes de l'agence").transform;
+            Color froid = new Color32(0xb4, 0xd0, 0xff, 255), chaud = new Color32(0xff, 0xb0, 0x68, 255);
+            foreach (var (nom, x, z, force) in new[] { ("accueil", 2.5f, 1.5f, 3f), ("archives", 2.5f, 7.4f, 3f), ("bureaux", 8.4f, 6.6f, 4f), ("pause", 8.1f, 1.8f, 3f), ("chef", 14.5f, 7.7f, 2.6f), ("serveur", 14.4f, 2.7f, 2.8f) })
+            {
+                // Le tube éclaire vers le bas ; le plafond ne reçoit qu'une lueur.
+                Ampoule("Tube, " + nom, lampes, new Vector3(x, 2.5f, z), froid, force * 1.2f, 8, LightShadows.Soft);
+                var tube = lampes.Find("Tube, " + nom).GetComponent<Light>();
+                tube.type = LightType.Spot;
+                tube.spotAngle = 170;
+                tube.innerSpotAngle = 110;
+                tube.transform.rotation = Quaternion.Euler(90, 0, 0);
+                Ampoule("Rebond, " + nom, lampes, new Vector3(x, 1.5f, z), froid, force * 0.25f, 5, LightShadows.None);
+            }
+            Ampoule("Lampe du bureau des employés", lampes, new Vector3(7.09f, 1.02f, 9.42f), chaud, 0.3f, 3, LightShadows.None);
+            Ampoule("Lampe du bureau du chef", lampes, new Vector3(15.27f, 1.02f, 8.87f), chaud, 0.7f, 3, LightShadows.None);
+        }
+
         public static void ConstruireAgence()
         {
             Directory.CreateDirectory(Dossier + "/Scenes");
@@ -125,12 +179,12 @@ namespace Belhorizon
             foreach (var p in PiecesAgence)
             {
                 Bloc("Sol, " + p.sol, sols, p.x1, p.z1, p.x2, p.z2, -0.1f, 0, Damier("SolAgence" + p.sol, p.x2 - p.x1, p.z2 - p.z1, new Vector2(p.x1, p.z1) / 2));
-                Ecriteau(noms, textes[p.cle], new Vector3(p.x, 0.01f, p.z), Quaternion.Euler(90, 0, 0), 0.45f);
             }
             foreach (var m in MursAgence) Mur(murs, m, clair);
             foreach (var d in DessusAgence) Pan(d.nom, murs, d.x1, d.z1, d.x2, d.z2, d.bas, d.haut, clair);
             var vitre = Transparent("VitreAgence", new Color(0.6f, 0.78f, 1f, 0.16f));
             Pan("Vitrine", murs, DroitePorte, 0, DroiteVitrine, 0, 0.5f, HautVitrine, vitre, 0.03f);
+            murs.Find("Vitrine").GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
             // Une seule collision pour le muret et la vitre : les regards s'arrêtent là, et leur dessin au sol aussi.
             Object.DestroyImmediate(murs.Find("Vitrine").GetComponent<Collider>());
             var muret = murs.Find("Vitrine, dessous").GetComponent<BoxCollider>();
@@ -142,6 +196,7 @@ namespace Belhorizon
             Cube("Porte à code", meubles, new Vector3(12, HauteurPorte / 2, 4.4f), new Vector3(0.2f, HauteurPorte, 1.2f), fonce);
             Cube("Porte de service", meubles, new Vector3(10.4f, HauteurPorte / 2, 0), new Vector3(1.2f, HauteurPorte, 0.2f), fonce);
             Cube("Boîtier de service", meubles, new Vector3(11.6f, 1.25f, -0.2f), new Vector3(0.35f, 0.5f, 0.2f), fonce);
+            Piece("Agence, objets", null, meubles, ObjetsAgence, Couleurs());
 
             // ---------- La dalle autour ----------
             Rect d0 = Dalle;
@@ -154,8 +209,8 @@ namespace Belhorizon
             Ecriteau(noms, textes["agence.porteAuto"], new Vector3(2, 0, -1.4f), Quaternion.Euler(90, 0, 0), 0.3f);
             Ecriteau(noms, textes["agence.service"], new Vector3(10.4f, 0, -1.4f), Quaternion.Euler(90, 0, 0), 0.3f);
 
-            Lumiere();
             var elias = Elias(new Vector3(3.5f, 0.05f, -2.9f));
+            LumiereAgence(elias.GetComponentInChildren<Camera>());
             var (piratage, interfaces, pause) = Outils(elias, PlanAgence());
 
             // ---------- Le garde et la caméra ----------
@@ -228,7 +283,7 @@ namespace Belhorizon
                 boite.center = Vector3.up * HautVitrine / 2;
                 boite.size = new Vector3(large, HautVitrine, 0.05f);
                 const float cadre = 0.06f;
-                Piece("Vitre", battant, Vector3.up * HautVitrine / 2, new Vector3(large - 2 * cadre, HautVitrine - 2 * cadre, 0.02f), vitre);
+                Piece("Vitre", battant, Vector3.up * HautVitrine / 2, new Vector3(large - 2 * cadre, HautVitrine - 2 * cadre, 0.02f), vitre).GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
                 foreach (float y in new[] { cadre / 2, HautVitrine - cadre / 2 }) Piece("Cadre", battant, Vector3.up * y, new Vector3(large, cadre, 0.05f), fonce);
                 foreach (float c in new[] { -1, 1 }) Piece("Cadre", battant, new Vector3(c * (large - cadre) / 2, HautVitrine / 2, 0), new Vector3(cadre, HautVitrine - 2 * cadre, 0.05f), fonce);
                 return battant;

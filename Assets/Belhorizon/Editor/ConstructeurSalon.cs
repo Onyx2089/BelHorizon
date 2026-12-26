@@ -89,7 +89,7 @@ namespace Belhorizon
             {
                 var objet = Modele(o.modele, parent, new Vector3(o.x, o.y, o.z), couleurs);
                 // L'abat-jour et la ville ne doivent pas bloquer la lumière.
-                if (o.modele is "Lampe" or "Applique" or "Ville" or "SuspensionCuisine" or "SuspensionAtelier" or "HeleneObjets" or "RezLampeCouloir" or "RezLampeVelos" or "RezLampePoubelles" or "RezLampeLocal") objet.GetComponentInChildren<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+                if (o.modele is "Lampe" or "Applique" or "Ville" or "SuspensionCuisine" or "SuspensionAtelier" or "HeleneObjets" or "RezLampeCouloir" or "RezLampeVelos" or "RezLampePoubelles" or "RezLampeLocal" or "AgenceLampes" or "AgenceSol" or "AgenceMurs") objet.GetComponentInChildren<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
                 foreach (string cube in o.cubes)
                 {
                     Invisible(meubles.Find(cube));
@@ -121,15 +121,15 @@ namespace Belhorizon
             reglages.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        // Nuit bleutée : la lune entre par la fenêtre du salon.
-        static void Nuit(Camera camera)
+        // Nuit bleutée. sens : vers où va la lune ; par défaut, elle entre par la fenêtre du salon.
+        static void Nuit(Camera camera, float sens = 197)
         {
             var lune = new GameObject("Lune").AddComponent<Light>();
             lune.type = LightType.Directional;
             lune.color = new Color32(0x8f, 0xb4, 0xff, 255);
             lune.intensity = 0.55f;
             lune.shadows = LightShadows.Soft;
-            lune.transform.rotation = Quaternion.Euler(34, 197, 0);
+            lune.transform.rotation = Quaternion.Euler(34, sens, 0);
             RenderSettings.sun = lune;
             RenderSettings.skybox = null;
             RenderSettings.ambientMode = AmbientMode.Flat;
