@@ -97,16 +97,16 @@ namespace Belhorizon
             corps.enabled = false;
             garde.gameObject.SetActive(false);
             Physics.SyncTransforms();
-            var dedans = Explorer(3.1f, 5);
-            foreach (var (nom, x, z) in new[] { ("attente du panneau", 3.95f, 3.35f), ("derrière le guichet", 6, 2), ("archives, à gauche", 0.7f, 9.3f), ("plaintes", 5.3f, 8), ("armoire réseau", 8.1f, 10.3f),
-                ("ronde 2", 11.6f, 5), ("ronde 3", 11.6f, 8.6f), ("ronde 4", 3.1f, 8.6f), ("café", 10.9f, 1.3f), ("bureau du chef", 15.5f, 8.6f), ("cachette de l'entretien", 15.1f, 1.9f), ("porte de service", 16.4f, 1.8f), ("porte à code", 12.4f, 5.15f) })
+            var dedans = Explorer(2, 1);
+            foreach (var (nom, x, z) in new[] { ("derrière le panneau", 3, 2.5f), ("archives", 1.8f, 7.9f), ("couloir caché", 7, 4.6f), ("armoire réseau", 11.4f, 8.9f),
+                ("arrêt des bureaux", 9.2f, 7.9f), ("café", 5.8f, 1.5f), ("bureau du chef", 15.1f, 7.7f), ("porte de service", 10.4f, 0.7f), ("porte à code", 11.4f, 4.4f) })
                 Assert.IsTrue(dedans.Contains(Case(x, z)), nom + " inaccessible");
-            Assert.IsFalse(dedans.Contains(Case(15, 5.2f)), "la salle serveur est fermée");
-            foreach (var c in dedans) Assert.IsTrue(c.x > 0 && c.x < 170 && c.y > 0 && c.y < 110, $"sorti de l'agence en {c}");
+            Assert.IsFalse(dedans.Contains(Case(14, 3)), "la salle serveur est fermée");
+            foreach (var c in dedans) Assert.IsTrue(c.x > 0 && c.x < 170 && c.y > 0 && c.y < 100, $"sorti de l'agence en {c}");
             var dehors = Explorer(3.5f, -2.9f);
-            foreach (var (nom, x, z) in new[] { ("à gauche", -0.7f, 9.3f), ("porte automatique", 2.3f, -0.6f), ("porte de service", 17.7f, 1.8f), ("boîtier", 17.8f, 0.65f), ("derrière", 8, 12.2f) })
+            foreach (var (nom, x, z) in new[] { ("à gauche", -0.7f, 9.3f), ("porte automatique", 2, -0.6f), ("porte de service", 10.4f, -0.7f), ("boîtier", 11.6f, -0.8f), ("derrière", 8, 11.2f) })
                 Assert.IsTrue(dehors.Contains(Case(x, z)), "dehors, " + nom + " inaccessible");
-            foreach (var c in dehors) Assert.IsTrue(c.x > -30 && c.x < 200 && c.y > -40 && c.y < 135 && !(c.x > 0 && c.x < 170 && c.y > 0 && c.y < 110), $"hors du tour en {c}");
+            foreach (var c in dehors) Assert.IsTrue(c.x > -30 && c.x < 200 && c.y > -40 && c.y < 125 && !(c.x > 0 && c.x < 170 && c.y > 0 && c.y < 100), $"hors du tour en {c}");
             corps.enabled = true;
             yield return null;
         }
@@ -122,7 +122,7 @@ namespace Belhorizon
             // Il entre, puis ressort, sans rien toucher d'autre que la marche.
             foreach (var (z, sens, arrivee) in new[] { (-2.9f, 0f, 1f), (3f, 180f, -1f) })
             {
-                elias.Placer(new Vector3(2.3f, 0.05f, z), sens, false);
+                elias.Placer(new Vector3(2, 0.05f, z), sens, false);
                 yield return Images(40);
                 Assert.AreEqual(0, porte.Ouverture, "fermée quand il est loin");
                 InputSystem.QueueStateEvent(clavier, new KeyboardState(Key.W));
@@ -147,7 +147,7 @@ namespace Belhorizon
         {
             var piratage = Object.FindAnyObjectByType<Piratage>();
             Assert.IsFalse(piratage.Executer("door 4 open", Outil.Telephone).Reussie, "réseau privé");
-            elias.Placer(new Vector3(18.1f, 0.05f, 1.2f), 270, false);
+            elias.Placer(new Vector3(11, 0.05f, -1.1f), 0, false);
             yield return Images(5);
             yield return Prendre("agence-3-service");
             yield return Appuyer(Key.O);
@@ -157,7 +157,7 @@ namespace Belhorizon
             Assert.IsTrue(piratage.Executer("door 4 open", Outil.Ordinateur).Reussie);
             piratage.Debrancher();
             yield return Images(40);
-            elias.Placer(new Vector3(18.1f, 0.05f, 1.8f), 270, false);
+            elias.Placer(new Vector3(10.4f, 0.05f, -1.1f), 0, false);
             Object.FindAnyObjectByType<Interfaces>().Bloquees = true;
             Object.FindAnyObjectByType<Interfaces>().Bloquees = false;
             yield return Images(5);
@@ -165,7 +165,7 @@ namespace Belhorizon
             yield return Images(70);
             InputSystem.QueueStateEvent(clavier, new KeyboardState());
             yield return Images(2);
-            Assert.Less(elias.transform.position.x, 16.5f, "entré dans l'entretien");
+            Assert.Greater(elias.transform.position.z, 0.5f, "entré en salle de pause");
         }
 
         [UnityTest]
@@ -173,20 +173,20 @@ namespace Belhorizon
         {
             var piratage = Object.FindAnyObjectByType<Piratage>();
             // Dedans, tout près du boîtier, mais le mur ou la porte fermée est entre les deux.
-            foreach (var (x, z) in new[] { (16.5f, 0.65f), (16.5f, 1.2f), (16.3f, 1.8f) })
+            foreach (var (x, z) in new[] { (11.6f, 0.5f), (11.2f, 0.5f), (10.4f, 0.7f) })
             {
-                elias.Placer(new Vector3(x, 0.05f, z), 90, false);
+                elias.Placer(new Vector3(x, 0.05f, z), 180, false);
                 yield return Images(3);
                 Assert.IsNull(piratage.PriseProche(), $"dedans, {x} ; {z}");
                 piratage.Brancher();
                 Assert.IsNull(piratage.PriseBranchee);
             }
-            elias.Placer(new Vector3(18.1f, 0.05f, 1.2f), 270, false);
+            elias.Placer(new Vector3(11, 0.05f, -1.1f), 0, false);
             yield return Images(3);
             piratage.Brancher();
             Assert.IsNotNull(piratage.PriseBranchee, "dehors, rien ne gêne");
             // Il entre avec le câble : le mur le débranche.
-            elias.Placer(new Vector3(16.5f, 0.05f, 1.2f), 270, false);
+            elias.Placer(new Vector3(11.5f, 0.05f, 0.5f), 0, false);
             yield return Images(3);
             Assert.IsNull(piratage.PriseBranchee);
         }
@@ -194,12 +194,12 @@ namespace Belhorizon
         static float Cap(Vector3 d) => Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
 
         [UnityTest]
-        public IEnumerator Le_Garde_Tourne_En_Boucle_Et_Regarde_Partout_A_Ses_Deux_Arrets()
+        public IEnumerator Le_Garde_Va_Et_Vient_Et_Regarde_Partout_A_Ses_Deux_Arrets()
         {
-            var bas = new Vector3(11.6f, 0, 5); var haut = new Vector3(3.1f, 0, 8.6f);
+            var bas = new Vector3(9.2f, 0, 7.9f); var haut = new Vector3(1.8f, 0, 7.9f);
             var tete = garde.transform.Find("Cou");
             float limite = Time.time + 60;
-            // Il quitte l'arrêt du bas : le tour mesuré commence là.
+            // Il quitte l'arrêt des bureaux : le tour mesuré commence là.
             while (garde.transform.position != bas && Time.time < limite) yield return null;
             while (garde.transform.position == bas && Time.time < limite) yield return null;
             float depart = Time.time;
@@ -213,7 +213,7 @@ namespace Belhorizon
                 yield return null;
                 Vector3 p = garde.transform.position;
                 if (p != bas) parti = true;
-                Assert.IsTrue(Mathf.Min(Mathf.Abs(p.z - 5), Mathf.Abs(p.z - 8.6f), Mathf.Abs(p.x - 3.1f), Mathf.Abs(p.x - 11.6f)) < 0.01f, $"hors de la ronde en {p}");
+                Assert.IsTrue(Mathf.Abs(p.z - 7.9f) < 0.01f && p.x > 1.79f && p.x < 9.21f, $"hors de la ronde en {p}");
                 float cote = Mathf.DeltaAngle(garde.transform.eulerAngles.y, Cap(garde.Regard));
                 teteMax = Mathf.Max(teteMax, Mathf.Abs(cote));
                 Assert.AreEqual(cote, Mathf.DeltaAngle(0, tete.localEulerAngles.y), 0.1f, "la vision suit la tête");
@@ -249,23 +249,22 @@ namespace Belhorizon
         }
 
         [UnityTest]
-        public IEnumerator Les_Deux_Cameras_Tournent_Ensemble()
+        public IEnumerator La_Camera_De_L_Accueil_Tourne_Et_S_Arrete_A_La_Vitrine()
         {
+            Assert.AreEqual(1, Object.FindObjectsByType<CameraSurveillance>(FindObjectsInactive.Include).Length);
             var accueil = GameObject.Find("Caméra CAM-02").GetComponent<CameraSurveillance>();
-            var bureaux = GameObject.Find("Caméra CAM-03").GetComponent<CameraSurveillance>();
-            int orange = 0, bleu = 0;
+            int passage = 0, banquette = 0;
             var cone = GameObject.Find("Vision de CAM-02").GetComponent<MeshFilter>();
             for (float fin = Time.time + 12; Time.time < fin;)
             {
                 yield return null;
-                float a = Mathf.InverseLerp(235, 200, accueil.transform.eulerAngles.y), b = Mathf.InverseLerp(350, 300, bureaux.transform.eulerAngles.y);
-                Assert.AreEqual(a, b, 0.01f);
+                float a = Mathf.InverseLerp(195, 240, accueil.transform.eulerAngles.y);
                 foreach (var v in cone.sharedMesh.vertices) Assert.Greater(v.z, -0.12f, "le cône s'arrête à la vitrine");
-                if (a < 0.001f) orange++;
-                if (a > 0.999f) bleu++;
+                if (a < 0.001f) passage++;
+                if (a > 0.999f) banquette++;
             }
-            Assert.AreEqual(240, orange, 4);
-            Assert.AreEqual(240, bleu, 4);
+            Assert.AreEqual(240, passage, 4);
+            Assert.AreEqual(240, banquette, 4);
         }
 
         // Cherche s'il existe un chemin où Elias, accroupi, n'est jamais vu, ni par le garde ni par les caméras.
@@ -274,9 +273,9 @@ namespace Belhorizon
         public IEnumerator On_Peut_Aller_Partout_Accroupi_Sans_Etre_Vu()
         {
             const float pas = 0.25f, instant = pas / 1.5f; // accroupi : 1,5 m/s
-            const int large = 68, haut = 44;
+            const int large = 68, haut = 40;
             var observateurs = Object.FindObjectsByType<Observateur>(FindObjectsInactive.Exclude);
-            Assert.AreEqual(3, observateurs.Length);
+            Assert.AreEqual(2, observateurs.Length);
             Object.FindAnyObjectByType<Interfaces>().Bloquees = true;
             elias.enabled = false;
             corps.enabled = false;
@@ -295,7 +294,7 @@ namespace Belhorizon
                 premier[i, j] = -1;
             }
             // Il entre par la porte automatique ou par la porte de service, quand il veut.
-            foreach (var (entree, ex, ez) in new[] { ("accueil", 2.3f, 0.6f), ("service", 16.4f, 1.8f), ("la porte du serveur", 12.4f, 5.15f) })
+            foreach (var (entree, ex, ez) in new[] { ("accueil", 2f, 0.6f), ("service", 10.4f, 0.7f), ("la porte du serveur", 11.4f, 4.4f) })
             {
                 int ei = (int)(ex / pas), ej = (int)(ez / pas);
                 Assert.IsTrue(libre[ei, ej]);
@@ -332,7 +331,7 @@ namespace Belhorizon
                     return mieux;
                 }
                 var manque = new List<string>();
-                foreach (var (nom, x, z) in new[] { ("attente du panneau", 3.95f, 3.35f), ("plaintes", 5.3f, 8.1f), ("armoire réseau", 8.1f, 10.35f), ("café", 10.9f, 1.3f), ("bureau du chef", 15.5f, 8.6f), ("porte à code", 12.4f, 5.15f), ("porte automatique", 2.3f, 0.6f), ("porte de service", 16.4f, 1.8f) })
+                foreach (var (nom, x, z) in new[] { ("derrière le panneau", 2.8f, 2.4f), ("couloir caché", 6.6f, 4.6f), ("armoire réseau", 11.4f, 8.9f), ("café", 5.8f, 1.4f), ("bureau du chef", 15.1f, 7.7f), ("porte à code", 11.4f, 4.4f), ("porte automatique", 2f, 0.6f), ("porte de service", 10.4f, 0.7f) })
                 {
                     float t = Quand(x, z);
                     Debug.Log($"DIAG depuis {entree} : {nom} en {t:0.0} s, vu {secondesVues[(int)(x / pas), (int)(z / pas)] / 65 * 100:0} % du temps");
@@ -366,12 +365,12 @@ namespace Belhorizon
                 return reponse;
             }
             Etape("objectif.entrerAgence");
-            yield return Aller(2.3f, 1, 0);
+            yield return Aller(2, 1, 0);
             Etape("objectif.armoire");
 
             // L'armoire, puis link.
             Assert.IsFalse(Dire("door 5 open", Outil.Telephone).Reussie, "réseau privé");
-            yield return Aller(8.1f, 10.35f, 270);
+            yield return Aller(11.4f, 8.8f, 0);
             yield return Appuyer(Key.O);
             piratage.Brancher();
             Assert.AreEqual(Reseau.ARM, piratage.PriseBranchee.Reseau);
@@ -386,14 +385,14 @@ namespace Belhorizon
 
             // Le café attire le garde.
             garde.Reagit = true;
-            yield return Aller(15.5f, 8.55f, 0);
+            yield return Aller(15.1f, 7.75f, 0);
             Dire("scan", Outil.Telephone);
             Assert.IsTrue(Dire("ring CAF-01", Outil.Telephone).Reussie);
             bool venu = false;
-            for (float t = Time.time + 20; Time.time < t && !venu;)
+            for (float t = Time.time + 25; Time.time < t && !venu;)
             {
                 yield return null;
-                venu = Vector3.Distance(garde.transform.position, new Vector3(10.9f, 0, 1.4f)) < 0.5f;
+                venu = Vector3.Distance(garde.transform.position, new Vector3(5.8f, 0, 1.5f)) < 0.5f;
             }
             Assert.IsTrue(venu, "le garde vient au café");
             garde.Reagit = false;
@@ -410,21 +409,21 @@ namespace Belhorizon
             Etape("objectif.ouvrirServeur");
 
             // La porte, au téléphone, puis il entre à pied.
-            yield return Aller(12, 5.15f, 90);
+            yield return Aller(11, 4.4f, 90);
             Assert.IsFalse(Dire("door 5 open", Outil.Telephone).Reussie, "il faut s'identifier");
             Assert.IsTrue(Dire("login P-05 2864", Outil.Telephone).Reussie);
             Assert.IsTrue(Dire("door 5 open", Outil.Telephone).Reussie);
             yield return Images(40);
             yield return Prendre("mission-3-porte");
             InputSystem.QueueStateEvent(clavier, new KeyboardState(Key.W));
-            for (int i = 0; i < 100 && elias.transform.position.x < 15; i++) yield return null;
+            for (int i = 0; i < 100 && elias.transform.position.x < 14; i++) yield return null;
             InputSystem.QueueStateEvent(clavier, new KeyboardState());
-            Assert.Greater(elias.transform.position.x, 14.9f, "entré dans la salle serveur");
+            Assert.Greater(elias.transform.position.x, 13.9f, "entré dans la salle serveur");
             yield return Images(3);
             Etape("objectif.copierCle");
 
             // La clé.
-            yield return Aller(15.6f, 5.2f, 90);
+            yield return Aller(15.5f, 2.6f, 90);
             yield return Appuyer(Key.O);
             piratage.Brancher();
             Assert.AreEqual(Reseau.SRV, piratage.PriseBranchee.Reseau);
@@ -440,16 +439,16 @@ namespace Belhorizon
             // La porte s'est refermée : il la rouvre de l'intérieur, et sort à pied.
             for (float t = Time.time + 15; Time.time < t && PorteServeur.Ouverte;) yield return null;
             Assert.IsFalse(PorteServeur.Ouverte);
-            yield return Aller(14, 5.15f, 270);
+            yield return Aller(13, 4.4f, 270);
             Assert.IsTrue(Dire("door 5 open", Outil.Telephone).Reussie);
             yield return Images(40);
             InputSystem.QueueStateEvent(clavier, new KeyboardState(Key.W));
-            for (int i = 0; i < 100 && elias.transform.position.x > 12; i++) yield return null;
+            for (int i = 0; i < 100 && elias.transform.position.x > 11; i++) yield return null;
             InputSystem.QueueStateEvent(clavier, new KeyboardState());
-            Assert.Less(elias.transform.position.x, 12.1f, "ressorti de la salle serveur");
+            Assert.Less(elias.transform.position.x, 11.1f, "ressorti de la salle serveur");
 
             // Dehors par la porte automatique.
-            yield return Aller(2.3f, 1, 180);
+            yield return Aller(2, 1, 180);
             yield return Images(50);
             InputSystem.QueueStateEvent(clavier, new KeyboardState(Key.W));
             for (int i = 0; i < 150 && !fin.Reussie; i++) yield return null;
@@ -465,6 +464,111 @@ namespace Belhorizon
             Assert.AreEqual("Agence", SceneManager.GetActiveScene().name);
         }
 
+        // Comme un joueur prudent : tout à pied, accroupi, avec le garde et la caméra réveillés. Il part quand la voie est libre.
+        [UnityTest, Timeout(400000)]
+        public IEnumerator Un_Joueur_Prudent_Finit_La_Mission([Values(false, true)] bool parLeService)
+        {
+            var piratage = Object.FindAnyObjectByType<Piratage>();
+            var alerte = Object.FindAnyObjectByType<Alerte>();
+            var fin = Object.FindAnyObjectByType<FinMission>();
+            var camera = GameObject.Find("Caméra CAM-02").GetComponent<CameraSurveillance>();
+            garde.Reagit = true;
+            float debut = Time.time, vu = 0;
+            IEnumerator Marcher(params (float x, float z)[] points)
+            {
+                foreach (var (x, z) in points)
+                {
+                    var but = new Vector3(x, 0, z);
+                    Vector3 Vers() { var v = but - elias.transform.position; v.y = 0; return v; }
+                    elias.Placer(elias.transform.position, Cap(Vers()), true);
+                    InputSystem.QueueStateEvent(clavier, new KeyboardState(Key.W));
+                    float limite = Time.time + 12;
+                    Vector3 sens = Vers().normalized;
+                    while (Vector3.Dot(Vers(), sens) > 0.03f && Time.time < limite)
+                    {
+                        yield return null;
+                        if (garde.VoitElias || camera.VoitElias) vu += Time.deltaTime;
+                        Assert.IsFalse(alerte.EnEchec, $"attrapé vers {x} ; {z}");
+                    }
+                    Assert.Less(Vers().magnitude, 0.4f, $"bloqué vers {x} ; {z}, en {elias.transform.position}");
+                }
+                InputSystem.QueueStateEvent(clavier, new KeyboardState());
+                yield return Images(2);
+            }
+            IEnumerator Attendre(System.Func<bool> pret)
+            {
+                float limite = Time.time + 60;
+                while (!pret() && Time.time < limite) { yield return null; if (garde.VoitElias || camera.VoitElias) vu += Time.deltaTime; Assert.IsFalse(alerte.EnEchec, "attrapé en attendant"); }
+                Assert.Less(Time.time, limite, "la voie ne se libère jamais");
+            }
+            // Le garde marche vers les archives, dos tourné.
+            bool GardeParti() => garde.transform.position.x < 8.5f && garde.transform.position.x > 5 && garde.Regard.x < -0.9f;
+            IEnumerator Ordinateur(string commande)
+            {
+                yield return Appuyer(Key.O);
+                piratage.Brancher();
+                Assert.IsNotNull(piratage.PriseBranchee);
+                yield return new WaitForSeconds(1); // au ralenti : plus de trois secondes pour le joueur
+                Assert.IsTrue(piratage.Executer(commande, Outil.Ordinateur).Reussie, commande);
+                piratage.Debrancher();
+                yield return Appuyer(Key.O);
+            }
+            if (parLeService)
+            {
+                elias.Placer(new Vector3(10.8f, 0.05f, -1), 0, true);
+                yield return Images(5);
+                yield return Ordinateur("door 4 open");
+                yield return Marcher((10.4f, -0.9f), (10.4f, 1.2f), (11, 2.6f));
+                yield return Attendre(GardeParti);
+                yield return Marcher((9.6f, 2.8f), (9.6f, 4.6f));
+            }
+            else
+            {
+                elias.Placer(new Vector3(2, 0.05f, -1.2f), 0, true);
+                yield return Images(40);
+                yield return Marcher((2, 0.8f), (2.8f, 2.4f));
+                // Il part quand la caméra se tourne vers la banquette.
+                yield return Attendre(() => Mathf.DeltaAngle(195, camera.transform.eulerAngles.y) < 1);
+                yield return Attendre(() => Mathf.DeltaAngle(195, camera.transform.eulerAngles.y) > 35);
+                yield return Marcher((4.5f, 2.5f), (4.5f, 4.3f), (6.6f, 4.6f), (9.6f, 4.6f));
+            }
+            yield return Attendre(GardeParti);
+            yield return Marcher((11, 4.7f), (11.45f, 7), (11.45f, 8.7f));
+            yield return Ordinateur("link");
+            yield return Marcher((12.7f, 8.7f), (13.6f, 7.7f), (15.1f, 7.75f));
+            for (int i = 0; i < 200 && !piratage.ConnaitCode(PorteServeur); i++)
+            {
+                if (i == 0) elias.Placer(elias.transform.position, 0, true);
+                InputSystem.QueueStateEvent(souris, new MouseState { delta = new Vector2(0, -8) });
+                yield return null;
+            }
+            InputSystem.QueueStateEvent(souris, new MouseState());
+            Assert.IsTrue(piratage.ConnaitCode(PorteServeur), "code lu accroupi");
+            yield return Marcher((13.6f, 7.7f), (12.7f, 8.7f), (11.45f, 8.5f));
+            yield return Attendre(GardeParti);
+            yield return Marcher((11.45f, 7), (11, 5), (11, 4.4f));
+            Assert.IsTrue(piratage.Executer("login P-05 2864", Outil.Telephone).Reussie);
+            Assert.IsTrue(piratage.Executer("door 5 open", Outil.Telephone).Reussie);
+            yield return Images(50);
+            yield return Marcher((13, 4.4f), (15.5f, 2.6f));
+            yield return Ordinateur("copy cle-01.key");
+            float cle = Time.time - debut;
+            yield return Marcher((13, 4.4f));
+            yield return Attendre(() => !PorteServeur.Ouverte);
+            yield return Attendre(GardeParti);
+            Assert.IsTrue(piratage.Executer("door 5 open", Outil.Telephone).Reussie);
+            yield return Images(50);
+            yield return Marcher((11, 4.4f), (9.6f, 4.6f), (6.6f, 4.6f));
+            // La sortie passe toujours par la porte automatique : celle de service s'est refermée.
+            yield return Attendre(() => Mathf.DeltaAngle(195, camera.transform.eulerAngles.y) < 1);
+            yield return Attendre(() => Mathf.DeltaAngle(195, camera.transform.eulerAngles.y) > 35);
+            yield return Marcher((4.5f, 4.3f), (4.5f, 2.5f), (2.8f, 2.4f), (2, 0.9f));
+            yield return Images(40);
+            yield return Marcher((2, -1));
+            Assert.IsTrue(fin.Reussie, "mission réussie");
+            Debug.Log($"DIAG joueur prudent, {(parLeService ? "service" : "accueil")} : clé en {cle:0} s, fin en {Time.time - debut:0} s, aperçu {vu:0.0} s");
+        }
+
         static PorteCode PorteServeur => GameObject.Find("Porte à code").GetComponent<PorteCode>();
 
         [UnityTest]
@@ -474,7 +578,7 @@ namespace Belhorizon
             var accueil = GameObject.Find("Caméra CAM-02").GetComponent<CameraSurveillance>();
             Vector3 entree = elias.transform.position;
             garde.Reagit = true;
-            elias.Placer(new Vector3(2, 0.05f, 3.6f), 0, false);
+            elias.Placer(new Vector3(4.4f, 0.05f, 2.2f), 0, false);
             float limite = Time.time + 40;
             while (accueil.Certitude < 1 && Time.time < limite) yield return null;
             Assert.AreEqual(1, accueil.Certitude, "la caméra est sûre d'elle");
@@ -485,14 +589,14 @@ namespace Belhorizon
             while (alerte.EnEchec && Time.time < limite) yield return null;
             Assert.Less(Vector3.Distance(entree, elias.transform.position), 0.2f, "retour devant l'agence");
             Assert.AreEqual(EtatGarde.Ronde, garde.Etat);
-            Assert.Less(Vector3.Distance(garde.transform.position, new Vector3(3.1f, 0, 5)), 0.5f);
+            Assert.Less(Vector3.Distance(garde.transform.position, new Vector3(1.8f, 0, 7.9f)), 0.5f);
         }
 
         [UnityTest]
         public IEnumerator Images_Du_Garde()
         {
             if (string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("BELHORIZON_CAPTURES"))) Assert.Ignore();
-            foreach (var (nom, x, z, but) in new[] { ("bas", 9.4f, 4.2f, new Vector3(11.6f, 0, 5)), ("haut", 5.6f, 9.6f, new Vector3(3.1f, 0, 8.6f)) })
+            foreach (var (nom, x, z, but) in new[] { ("bureaux", 7.4f, 6.8f, new Vector3(9.2f, 0, 7.9f)), ("archives", 4f, 6.6f, new Vector3(1.8f, 0, 7.9f)) })
             {
                 Vector3 vers = but - new Vector3(x, 0, z);
                 elias.Placer(new Vector3(x, 0.05f, z), Cap(vers), false);
@@ -511,11 +615,11 @@ namespace Belhorizon
             var vue = new GameObject("Vue de dessus").AddComponent<Camera>();
             vue.orthographic = true;
             vue.orthographicSize = 6.2f;
-            vue.transform.SetPositionAndRotation(new Vector3(8.5f, 20, 5.5f), Quaternion.Euler(90, 0, 0));
+            vue.transform.SetPositionAndRotation(new Vector3(8.5f, 20, 5), Quaternion.Euler(90, 0, 0));
             vue.clearFlags = CameraClearFlags.SolidColor;
             vue.backgroundColor = new Color32(0x07, 0x11, 0x2a, 0xff);
             var accueil = GameObject.Find("Caméra CAM-02").transform;
-            foreach (var (nom, cap) in new[] { ("orange", 235f), ("bleu", 200f) })
+            foreach (var (nom, cap) in new[] { ("orange", 195f), ("bleu", 240f) })
             {
                 float limite = Time.time + 15;
                 while (Mathf.Abs(Mathf.DeltaAngle(accueil.eulerAngles.y, cap)) > 0.01f && Time.time < limite) yield return null;
@@ -527,7 +631,7 @@ namespace Belhorizon
         public IEnumerator Images_De_L_Agence()
         {
             if (string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("BELHORIZON_CAPTURES"))) Assert.Ignore();
-            foreach (var (nom, x, z, sens) in new[] { ("accueil", 0.7f, 6.1f, 135f), ("archives", 6.5f, 10, 235), ("bureaux", 7.5f, 3.9f, 45), ("pause", 12.5f, 3, 240), ("entretien", 13.5f, 1.6f, 80), ("chef", 13.5f, 7.6f, 45), ("tour", 19, -3, 315) })
+            foreach (var (nom, x, z, sens) in new[] { ("accueil", 2f, 0.7f, 20f), ("couloir", 5.6f, 4.4f, 80), ("archives", 4.5f, 6, 300), ("bureaux", 5.5f, 9.5f, 125), ("pause", 11.5f, 3, 240), ("chef", 12.6f, 6, 45), ("tour", 19, -3, 315) })
             {
                 elias.Placer(new Vector3(x, 0.05f, z), sens, false);
                 yield return Images(5);

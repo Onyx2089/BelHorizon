@@ -16,88 +16,75 @@ namespace Belhorizon
     {
         const string CheminAgence = Dossier + "/Scenes/Agence.unity";
         // La dalle autour de l'agence. Son coin en bas à gauche est aussi celui du plan du téléphone.
-        static readonly Rect Dalle = Rect.MinMaxRect(-3, -4, 20, 13.5f);
+        static readonly Rect Dalle = Rect.MinMaxRect(-3, -4, 20, 12.5f);
 
         static readonly (string nom, float x1, float z1, float x2, float z2, bool debut, bool fin)[] MursAgence =
         {
-            ("Façade, gauche de la vitrine", 0, 0, 1.5f, 0, true, false),
-            ("Façade, droite de la vitrine", 5.5f, 0, 17, 0, false, true),
-            ("Mur de droite, sous la porte de service", 17, 0, 17, 1.2f, true, false),
-            ("Mur de droite, au-dessus de la porte de service", 17, 2.4f, 17, 11, false, true),
-            ("Mur du haut", 0, 11, 17, 11, true, true),
-            ("Mur de gauche", 0, 0, 0, 11, true, true),
-            ("Accueil et pause", 7, 0, 7, 4.4f, false, false),
-            ("Accueil et bureaux", 7, 5.6f, 7, 8, false, false),
-            ("Archives et bureaux", 7, 9.2f, 7, 11, false, false),
-            ("Accueil et archives, gauche", 0, 6.5f, 2.5f, 6.5f, false, false),
-            ("Accueil et archives, droite", 3.7f, 6.5f, 7, 6.5f, false, false),
-            ("Pause et bureaux, gauche", 7, 3.4f, 9.2f, 3.4f, false, false),
-            ("Pause et bureaux, droite", 10.6f, 3.4f, 17, 3.4f, false, false),
-            ("Pause et entretien, bas", 13, 0, 13, 1.2f, false, false),
-            ("Pause et entretien, haut", 13, 2.2f, 13, 4.6f, false, false),
-            ("Bureaux et serveur", 13, 5.7f, 13, 8.6f, false, false),
-            ("Bureaux et chef", 13, 9.7f, 13, 11, false, false),
-            ("Serveur et chef", 13, 7, 17, 7, false, false),
+            ("Façade, gauche de la vitrine", 0, 0, 1.2f, 0, true, false),
+            ("Façade, entre la vitrine et la porte de service", 4.5f, 0, 9.8f, 0, false, false),
+            ("Façade, droite de la porte de service", 11, 0, 17, 0, false, true),
+            ("Mur de droite", 17, 0, 17, 10, true, true),
+            ("Mur du haut", 0, 10, 17, 10, true, true),
+            ("Mur de gauche", 0, 0, 0, 10, true, true),
+            ("Accueil et pause", 5, 0, 5, 3.7f, false, false),
+            ("Accueil, archives et bureaux", 5, 5, 5, 7.2f, false, false),
+            ("Archives et bureaux", 5, 8.6f, 5, 10, false, false),
+            ("Accueil et archives", 0, 5.5f, 5, 5.5f, false, false),
+            ("Pause et bureaux, gauche", 5, 3.5f, 8.7f, 3.5f, false, false),
+            ("Pause et bureaux, droite", 10, 3.5f, 12, 3.5f, false, false),
+            ("Pause et serveur", 12, 0, 12, 3.8f, false, false),
+            ("Bureaux, serveur et chef", 12, 5, 12, 8.1f, false, false),
+            ("Bureaux et chef", 12, 9.3f, 12, 10, false, false),
+            ("Serveur et chef", 12, 5.5f, 17, 5.5f, false, false),
         };
 
         // Le mur reprend entre « bas » et « haut ».
         static readonly (string nom, float x1, float z1, float x2, float z2, float bas, float haut)[] DessusAgence =
         {
-            ("Vitrine, dessous", 3.1f, 0, 5.5f, 0, 0, 0.5f),
-            ("Vitrine, dessus", 1.5f, 0, 5.5f, 0, 2.4f, HauteurMur),
-            ("Dessus de la porte de service", 17, 1.2f, 17, 2.4f, HauteurPorte, HauteurMur),
-            ("Dessus, accueil vers bureaux", 7, 4.4f, 7, 5.6f, HauteurPorte, HauteurMur),
-            ("Dessus, archives vers bureaux", 7, 8, 7, 9.2f, HauteurPorte, HauteurMur),
-            ("Dessus, accueil vers archives", 2.5f, 6.5f, 3.7f, 6.5f, HauteurPorte, HauteurMur),
-            ("Dessus, bureaux vers pause", 9.2f, 3.4f, 10.6f, 3.4f, HauteurPorte, HauteurMur),
-            ("Dessus, pause vers entretien", 13, 1.2f, 13, 2.2f, HauteurPorte, HauteurMur),
-            ("Dessus de la porte à code", 13, 4.6f, 13, 5.7f, HauteurPorte, HauteurMur),
-            ("Dessus, bureaux vers chef", 13, 8.6f, 13, 9.7f, HauteurPorte, HauteurMur),
+            ("Vitrine, dessous", 2.8f, 0, DroiteVitrine, 0, 0, 0.5f),
+            ("Vitrine, dessus", 1.2f, 0, DroiteVitrine, 0, 2.4f, HauteurMur),
+            ("Dessus de la porte de service", 9.8f, 0, 11, 0, HauteurPorte, HauteurMur),
+            ("Dessus, accueil vers bureaux", 5, 3.7f, 5, 5, HauteurPorte, HauteurMur),
+            ("Dessus, archives vers bureaux", 5, 7.2f, 5, 8.6f, HauteurPorte, HauteurMur),
+            ("Dessus, bureaux vers pause", 8.7f, 3.5f, 10, 3.5f, HauteurPorte, HauteurMur),
+            ("Dessus de la porte à code", 12, 3.8f, 12, 5, HauteurPorte, HauteurMur),
+            ("Dessus, bureaux vers chef", 12, 8.1f, 12, 9.3f, HauteurPorte, HauteurMur),
         };
         // Porte automatique de l'accueil, dans la vitrine : du bord gauche de la vitrine jusqu'à ce X.
         // Provisoire, comme les textes du chef.
         const string CodeServeur = "2864";
-        const float GauchePorte = 1.5f, DroitePorte = 3.1f, HautVitrine = 2.4f;
+        const float GauchePorte = 1.2f, DroitePorte = 2.8f, DroiteVitrine = 4.5f, HautVitrine = 2.4f;
 
         enum Sorte { Meuble, Bureau, Cachette, Piratable }
 
         // Centre X, centre Z, taille X, taille Z, hauteur. Le tableau du plan, puis le mobilier lu sur l'image.
         static readonly (string nom, float x, float z, float tx, float tz, float h, Sorte sorte)[] MeublesAgence =
         {
-            ("Armoire réseau", 7.35f, 10.35f, 0.5f, 0.9f, 1.6f, Sorte.Piratable),
-            ("Serveur", 16.55f, 5.2f, 0.7f, 1.6f, 1.6f, Sorte.Piratable),
-            ("Machine à café", 10.9f, 0.5f, 1, 0.65f, 1.5f, Sorte.Piratable),
-            ("Écran d'information", 6.65f, 0.65f, 0.5f, 0.7f, 1.2f, Sorte.Piratable),
-            ("Guichet", 4.7f, 1.8f, 0.6f, 2, 1, Sorte.Meuble),
-            ("Panneau de l'accueil", 4.9f, 4.05f, 1.4f, 0.3f, 2, Sorte.Meuble),
-            ("Bureau du chef", 15.5f, 9.5f, 1.8f, 1, 0.75f, Sorte.Bureau),
-            ("Cachette, archives", 5.3f, 7.25f, 1.8f, 0.7f, 1, Sorte.Cachette),
-            ("Cachette, bureaux", 10.25f, 6.9f, 0.7f, 1.4f, 1.1f, Sorte.Cachette),
-            ("Cachette, entretien", 15.1f, 2.75f, 1.4f, 0.7f, 1, Sorte.Cachette),
-            ("Étagère des archives", 3.6f, 10.575f, 4.8f, 0.55f, 2, Sorte.Meuble),
-            ("Placard des archives", 1.55f, 7.125f, 0.9f, 0.95f, 1.6f, Sorte.Meuble),
-            ("Banquette, haut", 0.7f, 4.9f, 0.8f, 1.8f, 0.8f, Sorte.Meuble),
-            ("Banquette, bas", 0.7f, 2.4f, 0.8f, 2, 0.8f, Sorte.Meuble),
-            ("Plante", 0.6f, 0.6f, 0.6f, 0.6f, 1.2f, Sorte.Meuble),
-            ("Bureau, haut, gauche", 9.5f, 10.1f, 1.8f, 1, 0.75f, Sorte.Bureau),
-            ("Bureau, haut, droite", 11.8f, 10.1f, 1.8f, 1, 0.75f, Sorte.Bureau),
-            ("Bureau, milieu", 8.8f, 6.7f, 1.8f, 1, 0.75f, Sorte.Bureau),
-            ("Table de la pause", 8.6f, 2.15f, 1.2f, 0.9f, 0.75f, Sorte.Meuble),
-            ("Comptoir de la pause", 8.65f, 0.45f, 2.7f, 0.6f, 0.9f, Sorte.Meuble),
-            ("Placard du chef", 13.85f, 10.525f, 1.1f, 0.65f, 1.6f, Sorte.Meuble),
-            ("Placard de l'entretien", 14, 0.475f, 1.2f, 0.65f, 1.6f, Sorte.Meuble),
+            ("Armoire réseau", 11.25f, 9.65f, 0.9f, 0.5f, 1.6f, Sorte.Piratable),
+            ("Serveur", 16.45f, 2.6f, 0.7f, 1.6f, 1.6f, Sorte.Piratable),
+            ("Machine à café", 5.8f, 0.55f, 0.95f, 0.65f, 1.5f, Sorte.Piratable),
+            ("Panneau de l'accueil", 3, 3.15f, 1.6f, 0.3f, 2, Sorte.Meuble),
+            ("Banquette", 0.7f, 3.4f, 0.8f, 2, 0.8f, Sorte.Meuble),
+            ("Plante", 0.65f, 0.7f, 0.6f, 0.6f, 1.2f, Sorte.Meuble),
+            ("Étagère des archives", 2.4f, 9.6f, 3.6f, 0.5f, 2, Sorte.Meuble),
+            ("Cachette, bureaux, gauche", 6.6f, 5.7f, 1.8f, 0.8f, 1.1f, Sorte.Cachette),
+            ("Cachette, bureaux, milieu", 9.6f, 5.7f, 1.8f, 0.8f, 1.1f, Sorte.Cachette),
+            ("Cachette, bureaux, droite", 10.6f, 8.2f, 0.8f, 1.8f, 1.1f, Sorte.Cachette),
+            ("Bureau des employés", 6.9f, 9.35f, 1.8f, 0.8f, 0.75f, Sorte.Bureau),
+            ("Cachette, pause", 8.1f, 1.9f, 1.8f, 0.8f, 1.1f, Sorte.Cachette),
+            ("Bureau du chef", 15.1f, 8.65f, 1.8f, 0.9f, 0.75f, Sorte.Bureau),
+            ("Placard du chef", 12.85f, 9.6f, 1.1f, 0.5f, 1.6f, Sorte.Meuble),
         };
 
         // Nom (clé de fr.txt), sol de la pièce, et place du nom sur ce sol.
         static readonly (string cle, string sol, float x1, float z1, float x2, float z2, float x, float z)[] PiecesAgence =
         {
-            ("plan.accueil", "Accueil", 0, 0, 7, 6.5f, 2.6f, 2.4f),
-            ("plan.archives", "Archives", 0, 6.5f, 7, 11, 3.3f, 9.3f),
-            ("plan.bureaux", "Bureaux", 7, 3.4f, 13, 11, 10, 8.6f),
-            ("plan.pause", "Pause", 7, 0, 13, 3.4f, 11.2f, 2),
-            ("plan.entretien", "Entretien", 13, 0, 17, 3.4f, 15.2f, 1.5f),
-            ("plan.chef", "Chef", 13, 7, 17, 11, 15, 8),
-            ("plan.serveur", "Serveur", 13, 3.4f, 17, 7, 14.6f, 5.2f),
+            ("plan.accueil", "Accueil", 0, 0, 5, 5.5f, 2.4f, 1.9f),
+            ("plan.archives", "Archives", 0, 5.5f, 5, 10, 2.5f, 6.5f),
+            ("plan.bureaux", "Bureaux", 5, 3.5f, 12, 10, 8, 7.3f),
+            ("plan.pause", "Pause", 5, 0, 12, 3.5f, 6.4f, 2.8f),
+            ("plan.chef", "Chef", 12, 5.5f, 17, 10, 14.7f, 6.6f),
+            ("plan.serveur", "Serveur", 12, 0, 17, 5.5f, 14.3f, 3.6f),
         };
 
         [MenuItem("Belhorizon/Reconstruire l'agence")]
@@ -143,18 +130,18 @@ namespace Belhorizon
             foreach (var m in MursAgence) Mur(murs, m, clair);
             foreach (var d in DessusAgence) Pan(d.nom, murs, d.x1, d.z1, d.x2, d.z2, d.bas, d.haut, clair);
             var vitre = Transparent("VitreAgence", new Color(0.6f, 0.78f, 1f, 0.16f));
-            Pan("Vitrine", murs, DroitePorte, 0, 5.5f, 0, 0.5f, HautVitrine, vitre, 0.03f);
+            Pan("Vitrine", murs, DroitePorte, 0, DroiteVitrine, 0, 0.5f, HautVitrine, vitre, 0.03f);
             // Une seule collision pour le muret et la vitre : les regards s'arrêtent là, et leur dessin au sol aussi.
             Object.DestroyImmediate(murs.Find("Vitrine").GetComponent<Collider>());
             var muret = murs.Find("Vitrine, dessous").GetComponent<BoxCollider>();
             muret.size = new Vector3(1, HautVitrine / 0.5f, 1);
             muret.center = Vector3.up * (HautVitrine / 0.5f - 1) / 2;
-            Bloc("Plafond", murs, -0.1f, -0.1f, 17.1f, 11.1f, HauteurMur, HauteurMur + 0.1f, clair);
+            Bloc("Plafond", murs, -0.1f, -0.1f, 17.1f, 10.1f, HauteurMur, HauteurMur + 0.1f, clair);
             foreach (var m in MeublesAgence)
                 Cube(m.nom, meubles, new Vector3(m.x, m.h / 2, m.z), new Vector3(m.tx, m.h, m.tz), m.sorte == Sorte.Piratable ? fonce : moyen);
-            Cube("Porte à code", meubles, new Vector3(13, HauteurPorte / 2, 5.15f), new Vector3(0.2f, HauteurPorte, 1.1f), fonce);
-            Cube("Porte de service", meubles, new Vector3(17, HauteurPorte / 2, 1.8f), new Vector3(0.2f, HauteurPorte, 1.2f), fonce);
-            Cube("Boîtier de service", meubles, new Vector3(17.2f, 1.25f, 0.65f), new Vector3(0.2f, 0.5f, 0.35f), fonce);
+            Cube("Porte à code", meubles, new Vector3(12, HauteurPorte / 2, 4.4f), new Vector3(0.2f, HauteurPorte, 1.2f), fonce);
+            Cube("Porte de service", meubles, new Vector3(10.4f, HauteurPorte / 2, 0), new Vector3(1.2f, HauteurPorte, 0.2f), fonce);
+            Cube("Boîtier de service", meubles, new Vector3(11.6f, 1.25f, -0.2f), new Vector3(0.35f, 0.5f, 0.2f), fonce);
 
             // ---------- La dalle autour ----------
             Rect d0 = Dalle;
@@ -163,26 +150,23 @@ namespace Belhorizon
             Pan("Rambarde, haut", dehors, d0.xMin - 0.1f, d0.yMax, d0.xMax + 0.1f, d0.yMax, 0, 1.1f, moyen);
             Pan("Rambarde, gauche", dehors, d0.xMin, d0.yMin + 0.1f, d0.xMin, d0.yMax - 0.1f, 0, 1.1f, moyen);
             Pan("Rambarde, droite", dehors, d0.xMax, d0.yMin + 0.1f, d0.xMax, d0.yMax - 0.1f, 0, 1.1f, moyen);
-            Ecriteau(noms, textes["agence.enseigne"], new Vector3(3.5f, 2.7f, -0.12f), Quaternion.identity, 0.4f);
-            Ecriteau(noms, textes["agence.porteAuto"], new Vector3(2.3f, 0, -1.4f), Quaternion.Euler(90, 0, 0), 0.3f);
-            Ecriteau(noms, textes["agence.service"], new Vector3(18.5f, 0, 1.8f), Quaternion.Euler(90, -90, 0), 0.3f);
+            Ecriteau(noms, textes["agence.enseigne"], new Vector3(2.9f, 2.7f, -0.12f), Quaternion.identity, 0.4f);
+            Ecriteau(noms, textes["agence.porteAuto"], new Vector3(2, 0, -1.4f), Quaternion.Euler(90, 0, 0), 0.3f);
+            Ecriteau(noms, textes["agence.service"], new Vector3(10.4f, 0, -1.4f), Quaternion.Euler(90, 0, 0), 0.3f);
 
             Lumiere();
             var elias = Elias(new Vector3(3.5f, 0.05f, -2.9f));
             var (piratage, interfaces, pause) = Outils(elias, PlanAgence());
 
-            // ---------- Le garde, les deux caméras et l'ombre ----------
-            Ombres(("Ombre, archives", 0, 6.5f, 7, 8), ("Ombre, bureaux", 7, 8, 9.4f, 11), ("Ombre, pause", 7, 0, 9, 3.4f), ("Ombre, entretien", 13, 0, 17, 3.4f));
+            // ---------- Le garde et la caméra ----------
             var visible = elias.AddComponent<VisibiliteElias>();
             new GameObject("Navigation").AddComponent<Navigation>();
-            // En boucle. Il s'arrête en bas à droite, puis en haut à gauche, pour regarder tout autour de lui.
-            var garde = Garde(visible, new Vector2(3.1f, 5), new Vector2(11.6f, 5), new Vector2(11.6f, 8.6f), new Vector2(3.1f, 8.6f));
-            Regler(garde, ("enBoucle", 1), ("arrets", new[] { 1, 3 }), ("pause", 7f), ("tete", garde.transform.Find("Cou")));
-            // Même cycle pour les deux : elles tournent ensemble, pour que le bon moment existe toujours.
-            var accueil = Surveillance(visible, "CAM-02", new Vector2(6.7f, 6.2f), 235, 200, 8);
-            var bureaux = Surveillance(visible, "CAM-03", new Vector2(12.7f, 3.7f), -10, -60, 8);
-            Appareil(accueil.transform, "CAM-02", Reseau.ARM, Icone.Camera, 6.4f - d0.xMin, 5.9f - d0.yMin);
-            var camBureaux = Appareil(bureaux.transform, "CAM-03", Reseau.ARM, Icone.Camera, 10.6f - d0.xMin, 4.3f - d0.yMin);
+            // Aller-retour entre les archives et les bureaux. À chaque bout, il s'arrête et regarde tout autour de lui.
+            var garde = Garde(visible, new Vector2(1.8f, 7.9f), new Vector2(9.2f, 7.9f));
+            Regler(garde, ("arrets", new[] { 0, 1 }), ("pause", 7f), ("tete", garde.transform.Find("Cou")));
+            // Une seule caméra, à l'accueil : la porte de service permet de l'éviter.
+            var accueil = Surveillance(visible, "CAM-02", new Vector2(4.75f, 5.2f), 195, 240, 5.5f);
+            var camera = Appareil(accueil.transform, "CAM-02", Reseau.ARM, Icone.Camera, 4.2f - d0.xMin, 4.7f - d0.yMin);
             var sauvegarde = elias.AddComponent<Sauvegarde>();
             Regler(sauvegarde, ("elias", elias.GetComponent<DeplacementElias>()), ("piratage", piratage));
             var alerte = new GameObject("Alerte").AddComponent<Alerte>();
@@ -191,16 +175,16 @@ namespace Belhorizon
 
             // ---------- La porte de service : le câble sur le boîtier, puis door. Pas de code. ----------
             var service = meubles.Find("Porte de service");
-            var porte = Appareil(service, "P-04", Reseau.SER, Icone.Porte, 16.1f - d0.xMin, 1.8f - d0.yMin);
+            var porte = Appareil(service, "P-04", Reseau.SER, Icone.Porte, 10.4f - d0.xMin, 1 - d0.yMin);
             var serrure = service.gameObject.AddComponent<PorteCode>();
-            Regler(serrure, ("code", ""), ("elias", elias.GetComponent<CharacterController>()));
+            Regler(serrure, ("code", ""), ("elias", elias.GetComponent<CharacterController>()), ("glissement", new Vector3(1.21f, 0, 0)));
             var boitier = meubles.Find("Boîtier de service");
             Regler(boitier.gameObject.AddComponent<Prise>(), ("reseau", (int)Reseau.SER));
             Object.FindAnyObjectByType<PlanNiveau>().porteCode = serrure;
 
             // ---------- La machine à café : ring attire le garde en salle de pause ----------
-            var cafe = Appareil(meubles.Find("Machine à café"), "CAF-01", Reseau.Public, Icone.Distributeur, 10.9f - d0.xMin, 0.75f - d0.yMin);
-            var signe = Piece("Signe, elle sonne", null, new Vector3(10.9f, 1.65f, 0.5f), new Vector3(0.5f, 0.18f, 0.18f), CouleurUnie("Signal", new Color32(0xff, 0x9a, 0x45, 255)));
+            var cafe = Appareil(meubles.Find("Machine à café"), "CAF-01", Reseau.Public, Icone.Distributeur, 6 - d0.xMin, 1 - d0.yMin);
+            var signe = Piece("Signe, elle sonne", null, new Vector3(5.8f, 1.65f, 0.55f), new Vector3(0.5f, 0.18f, 0.18f), CouleurUnie("Signal", new Color32(0xff, 0x9a, 0x45, 255)));
             signe.SetActive(false);
             var son = cafe.gameObject.AddComponent<AudioSource>();
             son.playOnAwake = false;
@@ -209,23 +193,21 @@ namespace Belhorizon
             son.volume = 0.5f;
             son.minDistance = 2;
             son.maxDistance = 25;
-            Regler(cafe.gameObject.AddComponent<Sonnerie>(), ("endroit", new Vector2(10.9f, 1.4f)), ("signe", signe), ("alerte", alerte));
+            Regler(cafe.gameObject.AddComponent<Sonnerie>(), ("endroit", new Vector2(5.8f, 1.5f)), ("signe", signe), ("alerte", alerte));
 
             // ---------- L'armoire réseau, la porte à code et la clé ----------
             Regler(meubles.Find("Armoire réseau").gameObject.AddComponent<Prise>(), ("reseau", (int)Reseau.ARM));
-            Regler(Object.FindObjectsByType<EcranPiratage>(FindObjectsInactive.Include).Single(e => e.name == "Interface, Ordinateur"), ("video", Video(bureaux)), ("appareilVideo", camBureaux));
+            Regler(Object.FindObjectsByType<EcranPiratage>(FindObjectsInactive.Include).Single(e => e.name == "Interface, Ordinateur"), ("video", Video(accueil)), ("appareilVideo", camera));
             var salle = new GameObject("Zone, salle serveur").AddComponent<ZoneSalle>();
-            salle.transform.position = new Vector3(15.05f, 0, 5.2f);
-            salle.transform.localScale = new Vector3(3.9f, 1, 3.6f);
-            var acces = Appareil(meubles.Find("Porte à code"), "P-05", Reseau.ARM, Icone.Porte, 12.2f - d0.xMin, 6.3f - d0.yMin);
+            salle.transform.position = new Vector3(14.55f, 0, 2.75f);
+            salle.transform.localScale = new Vector3(4.9f, 1, 5.5f);
+            var acces = Appareil(meubles.Find("Porte à code"), "P-05", Reseau.ARM, Icone.Porte, 11.2f - d0.xMin, 4.5f - d0.yMin);
             var porteServeur = acces.gameObject.AddComponent<PorteCode>();
-            Regler(porteServeur, ("code", CodeServeur), ("elias", elias.GetComponent<CharacterController>()), ("salle", salle), ("glissement", new Vector3(0, 0, 1.11f)));
-            Regler(acces, ("lies", new Object[] { camBureaux }));
-            Regler(camBureaux, ("lies", new Object[] { acces }));
+            Regler(porteServeur, ("code", CodeServeur), ("elias", elias.GetComponent<CharacterController>()), ("salle", salle), ("glissement", new Vector3(0, 0, 1.21f)));
             var plan = Object.FindAnyObjectByType<PlanNiveau>();
-            plan.note = Note(porteServeur, piratage, new Vector3(15.3f, 0.75f, 9.25f), "P-05", CodeServeur);
-            plan.autresPortes = new[] { new PlanNiveau.Passage { porte = porteServeur, place = new PlanNiveau.Mur { de = new Vector2(13, 4.6f) - d0.min, a = new Vector2(13, 5.7f) - d0.min } } };
-            var serveur = Appareil(meubles.Find("Serveur"), "SRV-02", Reseau.SRV, Icone.Serveur, 16.2f - d0.xMin, 5.2f - d0.yMin);
+            plan.note = Note(porteServeur, piratage, new Vector3(15.1f, 0.75f, 8.45f), "P-05", CodeServeur);
+            plan.autresPortes = new[] { new PlanNiveau.Passage { porte = porteServeur, place = new PlanNiveau.Mur { de = new Vector2(12, 3.8f) - d0.min, a = new Vector2(12, 5) - d0.min } } };
+            var serveur = Appareil(meubles.Find("Serveur"), "SRV-02", Reseau.SRV, Icone.Serveur, 16.1f - d0.xMin, 2.4f - d0.yMin);
             Regler(serveur.gameObject.AddComponent<Prise>(), ("reseau", (int)Reseau.SRV));
             var cle = serveur.gameObject.AddComponent<Fichier>();
             Regler(cle, ("nom", "cle-01.key"));
@@ -261,8 +243,8 @@ namespace Belhorizon
             T Interieur<T>(string nom, float marge) where T : ZoneAuSol
             {
                 var zone = new GameObject(nom).AddComponent<T>();
-                zone.transform.position = new Vector3(8.5f, 0, 5.5f);
-                zone.transform.localScale = new Vector3(17 + 2 * marge, 1, 11 + 2 * marge);
+                zone.transform.position = new Vector3(8.5f, 0, 5);
+                zone.transform.localScale = new Vector3(17 + 2 * marge, 1, 10 + 2 * marge);
                 return zone;
             }
             Regler(Interieur<ObjectifAgence>("Objectif, intérieur de l'agence", 0), ("elias", elias.transform), ("piratage", piratage), ("arrivee", arrivee),
@@ -310,7 +292,7 @@ namespace Belhorizon
             plan.origine = Dalle.min;
             plan.taille = Dalle.size;
             var murs = MursAgence.Select((m, i) => new PlanNiveau.Mur { de = P(m.x1, m.z1), a = P(m.x2, m.z2), interieur = i >= 6 }).ToList();
-            murs.Add(new PlanNiveau.Mur { de = P(DroitePorte, 0), a = P(5.5f, 0), interieur = true });
+            murs.Add(new PlanNiveau.Mur { de = P(DroitePorte, 0), a = P(DroiteVitrine, 0), interieur = true });
             plan.murs = murs.ToArray();
             // Ce qui est piratable n'est pas dessiné comme un meuble : le joueur le découvre avec ses outils.
             plan.meubles = MeublesAgence.Where(m => m.sorte != Sorte.Piratable).Select(m => new PlanNiveau.Meuble
@@ -321,10 +303,10 @@ namespace Belhorizon
             }).ToArray();
             // La salle serveur a son propre nom, une fois découverte.
             plan.noms = PiecesAgence.Where(p => p.cle != "plan.serveur").Select(p => new PlanNiveau.Nom { cle = p.cle, place = P(p.x, p.z) }).ToArray();
-            plan.zoneInconnue = new Rect(P(13, 3.4f), new Vector2(4, 3.6f));
-            plan.porte = new PlanNiveau.Mur { de = P(17, 1.2f), a = P(17, 2.4f) };
-            plan.echelle = P(3, 12.3f);
-            plan.nord = P(18.6f, 11);
+            plan.zoneInconnue = new Rect(P(12, 0), new Vector2(5, 5.5f));
+            plan.porte = new PlanNiveau.Mur { de = P(9.8f, 0), a = P(11, 0) };
+            plan.echelle = P(3, 11.3f);
+            plan.nord = P(18.6f, 10);
             return plan;
         }
 
