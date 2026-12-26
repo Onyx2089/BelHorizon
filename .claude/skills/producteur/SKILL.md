@@ -23,6 +23,7 @@ Si deux sources se contredisent, le dernier message d'Arthur gagne. Si tu ne sai
 
 - Garde les mêmes parties et la date en haut.
 - « Validé » seulement si Arthur l'a dit. Fini par Claude mais pas essayé par lui : « À valider ».
+- Compare la date des images de `docs/niveaux/` avec les derniers changements de chaque niveau. Si un niveau a changé depuis, écris « images à refaire » et signale-le.
 - Enlève ce qui est réglé, et ajoute une ligne au journal si quelque chose a changé.
 - Ne change aucun autre fichier.
 

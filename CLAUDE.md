@@ -5,6 +5,7 @@ Jeu d'infiltration et de hacking à la première personne, low poly, solo, PC. U
 ## Comment travailler avec Arthur
 
 - Réponses en français, courtes, avec le résultat en premier.
+- Toujours utiliser le skill `caveman:caveman` dans ce projet : le lancer au début de chaque conversation, et parler ainsi jusqu'à ce qu'Arthur demande d'arrêter. Le code, les documents et les textes du jeu restent écrits normalement.
 - Une étape à la fois. Ne pas passer à la suivante tant qu'il ne l'a pas validée.
 - S'il manque une décision : proposer 2 ou 3 choix (A, B, C), en recommander un, poser une seule question.
 - Ne pas inventer de règle de jeu. Ne rien ajouter de ce qui est écrit dans « À ne pas faire ».
@@ -14,6 +15,7 @@ Jeu d'infiltration et de hacking à la première personne, low poly, solo, PC. U
 - `docs/Belhorizon - Document de conception.pdf` : histoire, règles, niveaux. Référence pour tout le jeu.
 - `docs/Belhorizon - Plans des niveaux.pdf` : salle de test, appartement, rez-de-chaussée, agence.
 - `docs/images/` : les mêmes plans en images, 2D et 3D.
+- `docs/niveaux/` : chaque niveau tel qu'il est aujourd'hui, en 2D et en 3D. À refaire dès qu'un niveau change, avant de l'envoyer sur GitHub : menu Unity « Belhorizon > Photographier les niveaux », puis `python Blender/plans-niveaux.py`.
 - `docs/interface/interface-salle-de-test.html` : maquette jouable du téléphone et de l'ordinateur, à ouvrir dans un navigateur. Référence pour l'apparence et les réponses aux commandes. Ne pas porter son code tel quel.
 
 En cas de désaccord, ce fichier passe avant les PDF, et les PDF avant la maquette.

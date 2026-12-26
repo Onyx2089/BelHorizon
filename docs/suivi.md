@@ -65,7 +65,19 @@ Les petits réglages pas encore décidés sont dans `CLAUDE.md`, « Pas encore d
 - Crédits : spookymodem (obligatoire), Joseph Sardin / LaSonothèque (apprécié)
 - Vérifier que le titre « Belhorizon » est libre : Steam, itch.io, INPI
 - Artiste 3D et relecteur d'images : prochains agents possibles
+- Essayer Sculta sur un seul objet, pour voir s'il fait mieux que Blender (idée d'Arthur). Comparer le même objet : beauté, temps, mémoire, export vers Unity. Rien d'installé pour l'instant
 - Niveau bonus procédural : seulement si Arthur le demande
+
+## Images des niveaux
+
+Dernière version de chaque niveau, en 2D et en 3D : `docs/niveaux/`. À refaire dès qu'un niveau change.
+
+| Niveau | Images à jour du |
+|---|---|
+| Salle de test | 26 décembre 2026 |
+| Appartement, palier et atelier | 26 décembre 2026 |
+| Rez-de-chaussée | 26 décembre 2026 |
+| Agence (plan C, cubes gris) | 26 décembre 2026 |
 
 ## Dessins de l'agence
 
@@ -75,3 +87,5 @@ Code : `Blender/propositions/` (age1 accueil, age2 bureaux, age3 archives et pau
 
 - 26 décembre 2026 : création du suivi. Agence en pause au milieu de la pièce 3.
 - 26 décembre 2026 : dessins de l'agence copiés dans le projet, tout envoyé sur GitHub.
+- 26 décembre 2026 : images 2D et 3D de tous les niveaux dans `docs/niveaux`. Sculta examiné : conseil de garder Blender. Arthur veut l'essayer plus tard sur un objet.
+- 26 décembre 2026 : plans des niveaux, outil photo et règles envoyés sur GitHub.
