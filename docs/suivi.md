@@ -15,9 +15,10 @@ Le reste du jeu (galerie marchande, sous-sols, tour Altéa, Cœur) vient après.
 | Appartement | Validé, quelques restes (voir « Plus tard ») |
 | Rez-de-chaussée et palier | Validés, sauf chaîne, ascenseur et sons |
 | Agence : plan C, garde, caméra, difficulté | Validés |
-| Agence : objets et décoration | Validés, dans Unity. Reste la façade |
-| Agence : textes et histoire du chef | Pas commencé |
-| Apparence du garde | Pas commencé |
+| Agence : objets et décoration | Validés, dans Unity |
+| Agence : rue et façade | Rue validée en cubes gris. Façade A choisie, pas encore dans Unity. Objets du dehors en cours, en A et B |
+| Histoire et textes de la démo | Choisis (`docs/histoire.md`). Pas dans le jeu : attendent la fin de la rue, à la demande d'Arthur |
+| Apparence du garde | Validé dans Unity. Garde B (gilet clair, casquette souple) : marche, tourne la tête, court et tend la main quand il attrape |
 | Musique et sons d'ambiance | Pas commencé |
 | Test par de vrais joueurs | Pas commencé |
 
@@ -31,10 +32,21 @@ Objets et décoration de l'agence, pièce par pièce, deux dessins A et B.
 | 2. Bureaux | Choisi : cloisons A, bureau A avec bacs « À LIRE » et « LU », armoire réseau A, murs B |
 | 3. Archives et pause | Choisi : étagère A, machine à café A sans « CAF-01 », murs de la pause A, murs des archives A, meuble de la pause A (comptoir) |
 | 4. Chef et serveur | Choisi : bureau du chef A, placard du chef A, serveur A. murs du chef A, murs du serveur B |
-| 5. Façade, sols, murs et lumière | En cours : sol B et habillage des murs B choisis (fresque de Belhorizon la nuit). Lumière B choisie. Tout est dans Unity et validé. Reste la façade |
+| 5. Façade, sols, murs et lumière | En cours : sol B et habillage des murs B choisis (fresque de Belhorizon la nuit). Lumière B choisie. Tout est dans Unity et validé. Façade A, « Altéa neuve », choisie, à mettre dans Unity |
+| 6. Dehors | Objets de la rue en cours, en A et B, avec une voiture différente à chaque fois. Ensuite : effets visuels de nuit |
 | Mise dans Unity | Objets des pièces 1 à 4 validés par Arthur dans Unity. Murs du chef et du serveur, sol, fresque et lumière ajoutés et validés le 27 décembre |
 
 Petites corrections faites pour la pièce 3 et relues en photo : petits mots plus épais, affiche orange moins tachetée.
+
+## Après la rue : l'histoire dans le jeu
+
+Tout est choisi par Arthur et écrit dans `docs/histoire.md`. Ordre prévu :
+
+1. Sept textes à changer dans `fr.txt` : début, règle 7 (fichier et pensée), cartes, cassette, deux phrases du tableau. Vérifier que les plus longs tiennent à l'écran.
+2. Journal de Moka : petit changement de code, pour qu'il montre deux fichiers.
+3. À dessiner en A et B : traits de taille d'Elias, petit papier du chef, boîte 12 et ses lettres.
+
+Un mot de la règle 7 à confirmer par Arthur : « Dernière réouverture au matin », au lieu de « Dernière ouverture ».
 
 ## À valider par Arthur (déjà dans Unity)
 
@@ -47,23 +59,18 @@ Petites corrections faites pour la pièce 3 et relues en photo : petits mots plu
 
 | Décision | Bloque quoi |
 |---|---|
-| Nom et histoire du chef d'agence | Ses textes, et une partie du décor de son bureau |
-| Compte Mixamo, à créer par Arthur | Les animations du garde |
 | Refermer la porte d'Hélène | La fin de l'appartement |
-| Histoire du chef de la sécurité (mission 2) : A le registre, B le numéro d'Hélène, C l'ordre | Les textes de la galerie, après la démo |
+| Nom du chef de la sécurité et mots exacts de son registre (mission 2) | Les textes de la galerie, après la démo |
 
 Les petits réglages pas encore décidés sont dans `CLAUDE.md`, « Pas encore décidé ».
 
 ## Risques
 
 - **Taille du jeu** : trois missions et le Cœur restent à faire. Finir la démo avant d'ajouter des idées.
+- **Travail pas sauvegardé** : garde, rue, façade, histoire et plans de la galerie sont seulement sur l'ordinateur, pas dans un commit. Deux discussions écrivent dans les mêmes dossiers.
 
 ## Plus tard
 
-- Corrections de l'histoire, remises à plus tard par Arthur le 26 décembre (pistes de `/scenariste`, rien de décidé) :
-  1. La cassette d'Hélène contredit la fin : elle dit aller au Cœur, alors qu'elle n'y est jamais allée. Texte proposé : « Elias. Si tu écoutes ça, je ne suis pas rentrée. / Le réseau ferme le quartier, et personne ne m'écoute. / Ce que je dois te dire est au Cœur. Pas ici : Altéa pourrait l'entendre. / Il te faut quatre clés. Altéa en garde une dans chaque zone. / Commence par l'agence. »
-  2. L'agence n'apprend rien de nouveau. Piste : les plaintes arrivent toujours avant les fermetures.
-  3. Le départ d'Elias à 17 ans n'est pas expliqué. Piste : une dispute avec Hélène, protéger les gens ou les laisser libres.
 - Lampe visible pour le tableau d'enquête (A et B)
 - Anciens objets de l'appartement : tapis d'Elias et d'Hélène, paillasson, torchon, meuble miroir
 - Plus de décoration murale, murs et croquis de l'atelier
@@ -91,6 +98,8 @@ Code : `Blender/propositions/` (age1 accueil, age2 bureaux, age3 archives et pau
 ## Galerie marchande (mission 2) : plan B choisi
 
 Choix d'Arthur le 27 décembre 2026 : plan B, « La place » (`docs/propositions/galerie-plan-B.png`). Pas de construction en cubes gris pour l'instant, à sa demande. Toutes les mesures exactes : `Blender/propositions/galerie/plans.py`, fonction `B_`.
+
+Histoire choisie le même jour : « Le kiosque » (`docs/histoire.md`). Le kiosque est un peu penché, et le registre des alarmes est dans le bureau du chef.
 
 Mètres, origine en bas à gauche, X à droite, Z vers le haut. Niveau de 24 × 17, une mezzanine tout autour du vide de la place (X 6 à 18, Z 5 à 12).
 
@@ -139,3 +148,28 @@ Mètres, origine en bas à gauche, X à droite, Z vers le haut. Niveau de 24 × 
 - 27 décembre 2026 : murs, sol et lumière de l'agence mis dans Unity, avec les murs du chef et du serveur. Positions, collisions, garde et caméra inchangés. Images 2D et 3D de tous les niveaux refaites.
 - 27 décembre 2026 : plan B, « La place », choisi par Arthur pour la galerie marchande. Il ne veut pas de version en cubes gris pour l'instant. Histoire du chef de la sécurité pas encore choisie.
 - 27 décembre 2026 : agence de nuit (murs, sol, lumière) validée par Arthur dans Unity. Suite : la façade.
+- 27 décembre 2026 : histoire de la galerie choisie par Arthur, « Le kiosque ». `docs/histoire.md` créé.
+- 27 décembre 2026 : façade remise après le garde, à la demande d'Arthur. Garde dessiné en A et B sur le squelette d'Elias : B choisi, avec le fil de l'écouteur à revoir. Fils corrigés (`docs/propositions/garde/garde-B.jpg`), à valider. Compte Mixamo pas indispensable : la marche peut être faite par le code, comme pour Elias.
+- 27 décembre 2026 : histoire de l'agence choisie par Arthur, « La boîte 12 ». Notée dans `docs/histoire.md`, rien dans le jeu.
+- 27 décembre 2026 : textes de la boîte 12 choisis par Arthur, version B. Notés dans `docs/histoire.md`. Rien dans Unity pour l'instant, à sa demande.
+- 27 décembre 2026 : le chef d'agence reste sans nom, choix d'Arthur. Son histoire et ses textes sont complets sur le papier.
+- 27 décembre 2026 : garde B mis dans Unity, dans l'agence et la salle de test, à la place du cube. Bougé par le code (`CorpsGarde.cs`), sans Mixamo. Vision, vitesse, ronde et collisions inchangées. Images des niveaux refaites. À valider par Arthur.
+- 27 décembre 2026 : garde validé par Arthur dans Unity. Suite : la façade de l'agence, en A et B.
+- 27 décembre 2026 : nouveau texte de la cassette d'Hélène choisi par Arthur, version B, avec deux phrases du tableau d'enquête. Noté dans `docs/histoire.md`, pas encore dans le jeu.
+- 27 décembre 2026 : à la demande d'Arthur, l'extérieur de l'agence devient une rue : bâtiment collé à droite, murs invisibles autour de la zone utile, Elias se déplace en voiture. Trois plans dessinés (`docs/propositions/rue-plan-A.png`, B et C), en attente de son choix. Façade remise après. Rien dans Unity.
+- 27 décembre 2026 : plan C, « La cour de service », choisi par Arthur pour la rue de l'agence. Mesures (repère de l'agence, façade sur Z = 0) : zone de marche X -0,4 à 17, Z -5 à 0 ; mur de la cour X 8,1 à 8,5, Z -3 à 0 ; portail fermé X 8,5 à 11,4 et mur X 11,4 à 17 sur Z = -5 ; bâtiment de droite X 17 et plus, à partir de Z = -5 ; camionnette X 12,6 à 16,8, Z -4,5 à -2,6 ; poubelles X 14,9 à 16,8, Z -1,1 à -0,2 ; voiture d'Elias X 2,8 à 7, Z -6,9 à -5,1 ; départ (5,6 ; -4,4). Murs invisibles : Z = -5 de X -0,4 à 8,5, et X = -0,4. Rien dans Unity.
+- 27 décembre 2026 : départ et retour d'Elias choisis par Arthur, « La porte fermée ». Notés dans `docs/histoire.md`, rien dans le jeu.
+- 27 décembre 2026 : trois textes sur le passé d'Elias choisis par Arthur, version B (début, règle 7, cartes). Notés dans `docs/histoire.md`, pas encore dans le jeu.
+- 27 décembre 2026 : rue de l'agence construite dans Unity en cubes gris, selon le plan C (`Editor/ConstructeurRue.cs`). Demande d'Arthur : chaque voiture doit être différente. Celle d'Elias est orange, petite et haute ; les autres sont un break, une berline et une voiture à benne. Plus tard, un modèle low poly par voiture, en A et B. L'objectif « Fais le tour » devient « Regarde autour », car on ne peut plus faire le tour. Rien ne change dans l'agence. À valider par Arthur, puis façade en A et B.
+- 27 décembre 2026 : trois réponses ajoutées à l'histoire par Arthur : le silence d'Hélène, les quatre clés d'Altéa, la règle 7. Notées dans `docs/histoire.md`. Restent deux textes à écrire pour la démo : la clé du chef de l'agence, et `message.regle`.
+- 27 décembre 2026 : textes de la règle 7 (version B) et de la clé du chef (version A) choisis par Arthur. Tous les textes d'histoire de la démo sont dans `docs/histoire.md`, pas encore dans le jeu. À dessiner en A et B : le petit papier du chef et la boîte 12.
+- 27 décembre 2026 : Arthur veut attendre la fin de la rue de l'agence avant de mettre les sept textes d'histoire dans `fr.txt`.
+- 27 décembre 2026 : rue de l'agence validée par Arthur, avec deux corrections faites : le muret de gauche devient un mur invisible, et le mur entre l'entrée et la porte de service est enlevé, pour voir les deux entrées dès le départ. Départ déplacé à (6,2 ; -4,6). Six tests touchés réussis. Façade en cours, en A et B. Demandes suivantes d'Arthur : objets et décoration du dehors en A et B, puis effets visuels pour l'ambiance de nuit.
+- 27 décembre 2026 : ajout à l'histoire, le silence voulu d'Hélène. Pensée du début corrigée : quatorze appels, et non quinze. Notés dans `docs/histoire.md`.
+- 27 décembre 2026 : deux ajouts à l'appartement choisis par Arthur, le journal de Moka et les traits de taille d'Elias. Notés dans `docs/histoire.md`. Restent un petit changement de code (deux fichiers sur Moka) et un dessin A et B.
+- 27 décembre 2026 : le dessin des traits de taille et le journal de Moka attendent aussi la fin de la rue, à la demande d'Arthur.
+- 27 décembre 2026 : façade A, « Altéa neuve », choisie par Arthur, porte de service comprise (`docs/propositions/agence/6-facade.jpg` et `6-service.jpg`, code `Blender/propositions/age6/`). Pas encore dans Unity. Les objets du dehors doivent aller avec ce style.
+- 27 décembre 2026 : point du producteur. Tableau de la démo remis à jour, ligne Mixamo enlevée (le garde bouge par le code), histoire rangée dans « Après la rue ». Images des niveaux à jour.
+- 27 décembre 2026 : objets de la rue choisis par Arthur : voiture d'Elias B, camionnette A, réverbère A, poubelles B, coin de trottoir A (`docs/propositions/rue-objets/`, code `Blender/propositions/age7/`). Pas encore dans Unity.
+- 27 décembre 2026 : trois voitures garées A, portail et mur de la cour A, choisis par Arthur ; poubelles B confirmées. Tous les objets de la rue sont choisis, rien n'est encore dans Unity. Reste à choisir : les effets de nuit.
+- 27 décembre 2026 : effets de nuit A et C choisis ensemble par Arthur : brume basse, halo des lampes, papillons, étoiles, feuilles au vent, fenêtres au loin qui s'allument et s'éteignent. Façade, objets et effets en cours d'import dans Unity.

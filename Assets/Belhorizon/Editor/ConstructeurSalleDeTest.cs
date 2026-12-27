@@ -235,18 +235,14 @@ namespace Belhorizon
             corps.center = Vector3.up * 0.9f;
             garde.AddComponent<Rigidbody>().isKinematic = true;
 
-            // Silhouette à casquette. La visière montre où il regarde.
-            var fonce = Gris("GrisFonce", 0.25f);
-            var clair = Gris("GrisClair", 0.72f);
-            Piece("Corps", garde.transform, new Vector3(0, 0.72f, 0), new Vector3(0.5f, 1.44f, 0.32f), fonce);
-            // Tout ce qui tourne avec la tête, autour du cou.
-            const float cou = 1.45f;
+            // Repère de sa tête, autour du cou. CorpsGarde tourne la vraie tête avec lui.
             var tete = new GameObject("Cou").transform;
             tete.SetParent(garde.transform, false);
-            tete.localPosition = Vector3.up * cou;
-            Piece("Tête", tete, new Vector3(0, 1.59f - cou, 0), new Vector3(0.28f, 0.3f, 0.28f), clair);
-            Piece("Casquette", tete, new Vector3(0, 1.77f - cou, 0), new Vector3(0.32f, 0.08f, 0.32f), fonce);
-            Piece("Visière", tete, new Vector3(0, 1.745f - cou, 0.24f), new Vector3(0.3f, 0.03f, 0.18f), fonce);
+            tete.localPosition = Vector3.up * 1.45f;
+            var modele = Modele("GardeAltea", garde.transform, Vector3.zero, Couleurs(), true);
+            if (modele.TryGetComponent(out Animator animateur)) Object.DestroyImmediate(animateur);
+            foreach (var morceau in modele.GetComponentsInChildren<Transform>()) morceau.gameObject.isStatic = false;
+            foreach (var peau in modele.GetComponentsInChildren<SkinnedMeshRenderer>()) peau.updateWhenOffscreen = true;
 
             var script = garde.AddComponent<Garde>();
             var so = new SerializedObject(script);
@@ -255,6 +251,8 @@ namespace Belhorizon
             for (int i = 0; i < points.Length; i++) ronde.GetArrayElementAtIndex(i).vector2Value = points[i];
             so.FindProperty("elias").objectReferenceValue = elias;
             so.ApplyModifiedPropertiesWithoutUndo();
+
+            Regler(garde.AddComponent<CorpsGarde>(), ("garde", script), ("modele", modele.transform), ("regard", tete));
 
             Vision(script, "Vision du garde, aide de test", 2.05f);
             return script;

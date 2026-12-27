@@ -42,7 +42,7 @@ namespace Belhorizon
             Niveau(dossier, "rez-de-chaussee", "Appartement", 0, n => n.StartsWith("Rez-de-chaussée/") || n.Contains("Palier, objets/EscalierBeton")
                 || n.Contains("Palier, objets/Palier") && !n.Contains("PalierObjets") || n.Contains("Murs/Palier, bas, escalier") || n.Contains("Murs/Palier, gauche"));
             Niveau(dossier, "appartement", "Appartement", 3, n => n.StartsWith("Appartement/"));
-            Niveau(dossier, "agence", "Agence", 0, n => !n.StartsWith("Elias/") && !n.StartsWith("Noms/"));
+            Niveau(dossier, "agence", "Agence", 0, n => !n.StartsWith("Elias/") && !n.StartsWith("Noms/") && !n.StartsWith("Loin/"));
         }
 
         static void Niveau(string dossier, string nom, string scene, float sol, Func<string, bool> garder)

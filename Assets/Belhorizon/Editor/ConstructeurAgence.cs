@@ -10,13 +10,13 @@ namespace Belhorizon
 {
     /// <summary>
     /// Construit l'agence Altéa (mission 1) en cubes gris, avec le repère du plan : X à droite, Z vers le haut, origine au coin en bas à gauche.
-    /// Une bande de dalle permet d'en faire le tour.
+    /// Elle donne sur une rue, faite dans ConstructeurRue.cs.
     /// </summary>
     public static partial class ConstructeurSalleDeTest
     {
         const string CheminAgence = Dossier + "/Scenes/Agence.unity";
-        // La dalle autour de l'agence. Son coin en bas à gauche est aussi celui du plan du téléphone.
-        static readonly Rect Dalle = Rect.MinMaxRect(-3, -4, 20, 12.5f);
+        // L'agence, le trottoir et la cour. Son coin en bas à gauche est aussi celui du plan du téléphone.
+        static readonly Rect Dalle = Rect.MinMaxRect(-3, -5.5f, 20, 12);
 
         static readonly (string nom, float x1, float z1, float x2, float z2, bool debut, bool fin)[] MursAgence =
         {
@@ -127,6 +127,13 @@ namespace Belhorizon
         [MenuItem("Belhorizon/Jouer l'agence")]
         public static void JouerAgence() => Jouer(CheminAgence);
 
+        /// <summary>Les deux niveaux où il y a un garde.</summary>
+        public static void ConstruireSalleEtAgence()
+        {
+            Construire();
+            ConstruireAgence();
+        }
+
         /// <summary>L'agence, puis l'appartement qui y mène.</summary>
         public static void ConstruireAgenceEtAppartement()
         {
@@ -198,18 +205,12 @@ namespace Belhorizon
             Cube("Boîtier de service", meubles, new Vector3(11.6f, 1.25f, -0.2f), new Vector3(0.35f, 0.5f, 0.2f), fonce);
             Piece("Agence, objets", null, meubles, ObjetsAgence, Couleurs());
 
-            // ---------- La dalle autour ----------
+            // ---------- La rue ----------
             Rect d0 = Dalle;
-            Bloc("Sol, dehors", dehors, d0.xMin, d0.yMin, d0.xMax, d0.yMax, -0.2f, -0.02f, Damier("SolAgenceDehors", d0.width, d0.height, d0.min / 2));
-            Pan("Rambarde, bas", dehors, d0.xMin - 0.1f, d0.yMin, d0.xMax + 0.1f, d0.yMin, 0, 1.1f, moyen);
-            Pan("Rambarde, haut", dehors, d0.xMin - 0.1f, d0.yMax, d0.xMax + 0.1f, d0.yMax, 0, 1.1f, moyen);
-            Pan("Rambarde, gauche", dehors, d0.xMin, d0.yMin + 0.1f, d0.xMin, d0.yMax - 0.1f, 0, 1.1f, moyen);
-            Pan("Rambarde, droite", dehors, d0.xMax, d0.yMin + 0.1f, d0.xMax, d0.yMax - 0.1f, 0, 1.1f, moyen);
-            Ecriteau(noms, textes["agence.enseigne"], new Vector3(2.9f, 2.7f, -0.12f), Quaternion.identity, 0.4f);
-            Ecriteau(noms, textes["agence.porteAuto"], new Vector3(2, 0, -1.4f), Quaternion.Euler(90, 0, 0), 0.3f);
-            Ecriteau(noms, textes["agence.service"], new Vector3(10.4f, 0, -1.4f), Quaternion.Euler(90, 0, 0), 0.3f);
+            Rue(dehors, noms, textes);
 
-            var elias = Elias(new Vector3(3.5f, 0.05f, -2.9f));
+            // Il sort de sa voiture, garée derrière lui, et voit les deux entrées.
+            var elias = Elias(new Vector3(6.2f, 0.05f, -4.6f));
             LumiereAgence(elias.GetComponentInChildren<Camera>());
             var (piratage, interfaces, pause) = Outils(elias, PlanAgence());
 
@@ -339,7 +340,7 @@ namespace Belhorizon
             return (piratage, interfaces, pause);
         }
 
-        // Le plan couvre aussi la dalle : dehors, le joueur voit encore où il est.
+        // Le plan couvre aussi le trottoir et la cour : dehors, le joueur voit encore où il est.
         static PlanNiveau PlanAgence()
         {
             Vector2 P(float x, float z) => new Vector2(x, z) - Dalle.min;
@@ -348,6 +349,10 @@ namespace Belhorizon
             plan.taille = Dalle.size;
             var murs = MursAgence.Select((m, i) => new PlanNiveau.Mur { de = P(m.x1, m.z1), a = P(m.x2, m.z2), interieur = i >= 6 }).ToList();
             murs.Add(new PlanNiveau.Mur { de = P(DroitePorte, 0), a = P(DroiteVitrine, 0), interieur = true });
+            // Les murs de la rue, par leur contour ; la camionnette et les poubelles sont des meubles.
+            foreach (var m in MursRue.Where(m => m.haut >= 2.2f && m.x2 < 20))
+                murs.Add(m.x2 - m.x1 > m.z2 - m.z1 ? new PlanNiveau.Mur { de = P(m.x1, (m.z1 + m.z2) / 2), a = P(m.x2, (m.z1 + m.z2) / 2) } : new PlanNiveau.Mur { de = P((m.x1 + m.x2) / 2, m.z1), a = P((m.x1 + m.x2) / 2, m.z2) });
+            murs.Add(new PlanNiveau.Mur { de = P(17, -5), a = P(17, 0) });
             plan.murs = murs.ToArray();
             // Ce qui est piratable n'est pas dessiné comme un meuble : le joueur le découvre avec ses outils.
             plan.meubles = MeublesAgence.Where(m => m.sorte != Sorte.Piratable).Select(m => new PlanNiveau.Meuble
@@ -355,7 +360,7 @@ namespace Belhorizon
                 rect = new Rect(P(m.x - m.tx / 2, m.z - m.tz / 2), new Vector2(m.tx, m.tz)),
                 bureau = m.sorte == Sorte.Bureau,
                 cachette = m.sorte == Sorte.Cachette,
-            }).ToArray();
+            }).Concat(MursRue.Where(m => m.nom is "Camionnette" or "Poubelles").Select(m => new PlanNiveau.Meuble { rect = new Rect(P(m.x1, m.z1), new Vector2(m.x2 - m.x1, m.z2 - m.z1)) })).ToArray();
             // La salle serveur a son propre nom, une fois découverte.
             plan.noms = PiecesAgence.Where(p => p.cle != "plan.serveur").Select(p => new PlanNiveau.Nom { cle = p.cle, place = P(p.x, p.z) }).ToArray();
             plan.zoneInconnue = new Rect(P(12, 0), new Vector2(5, 5.5f));

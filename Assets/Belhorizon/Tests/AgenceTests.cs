@@ -92,7 +92,7 @@ namespace Belhorizon
         static Vector2Int Case(float x, float z) => new(Mathf.RoundToInt(x * 10), Mathf.RoundToInt(z * 10));
 
         [UnityTest]
-        public IEnumerator Les_Pieces_Communiquent_Et_Le_Tour_Est_Ferme()
+        public IEnumerator Les_Pieces_Communiquent_Et_La_Rue_Est_Fermee()
         {
             corps.enabled = false;
             garde.gameObject.SetActive(false);
@@ -104,9 +104,9 @@ namespace Belhorizon
             Assert.IsFalse(dedans.Contains(Case(14, 3)), "la salle serveur est fermée");
             foreach (var c in dedans) Assert.IsTrue(c.x > 0 && c.x < 170 && c.y > 0 && c.y < 100, $"sorti de l'agence en {c}");
             var dehors = Explorer(3.5f, -2.9f);
-            foreach (var (nom, x, z) in new[] { ("à gauche", -0.7f, 9.3f), ("porte automatique", 2, -0.6f), ("porte de service", 10.4f, -0.7f), ("boîtier", 11.6f, -0.8f), ("derrière", 8, 11.2f) })
+            foreach (var (nom, x, z) in new[] { ("départ", 6.2f, -4.6f), ("passage de la cour", 8.3f, -3.9f), ("fond de la cour", 14.2f, -1.6f), ("porte automatique", 2, -0.6f), ("porte de service", 10.4f, -0.7f), ("boîtier", 11.6f, -0.8f) })
                 Assert.IsTrue(dehors.Contains(Case(x, z)), "dehors, " + nom + " inaccessible");
-            foreach (var c in dehors) Assert.IsTrue(c.x > -30 && c.x < 200 && c.y > -40 && c.y < 125 && !(c.x > 0 && c.x < 170 && c.y > 0 && c.y < 100), $"hors du tour en {c}");
+            foreach (var c in dehors) Assert.IsTrue(c.x > -5 && c.x < 170 && c.y > -50 && c.y < 0, $"hors du trottoir et de la cour en {c}");
             corps.enabled = true;
             yield return null;
         }
@@ -593,6 +593,78 @@ namespace Belhorizon
         }
 
         [UnityTest]
+        public IEnumerator Le_Corps_Du_Garde_Marche_Sans_Glisser_Et_Suit_Son_Regard()
+        {
+            var forme = garde.GetComponent<CorpsGarde>();
+            Vector3 gauche = forme.ChevilleGauche, droite = forme.ChevilleDroite, avant = garde.transform.position, regard = garde.transform.InverseTransformDirection(garde.Regard);
+            float glisse = 0, poses = 0, tete = 0, haut = 0, marche = 0;
+            for (float fin = Time.time + 16; Time.time < fin;)
+            {
+                yield return null;
+                Vector3 g = forme.ChevilleGauche, d = forme.ChevilleDroite, p = garde.transform.position;
+                float pas = Vector3.Distance(p, avant);
+                marche = pas > 0.001f ? marche + Time.deltaTime : 0;
+                foreach (var (maintenant, hier) in new[] { (g, gauche), (d, droite) })
+                {
+                    haut = Mathf.Max(haut, maintenant.y);
+                    // Bien lancé, le pied au sol ne bouge plus.
+                    if (marche < 1f || maintenant.y > 0.0901f || hier.y > 0.0901f) continue;
+                    glisse += Vector3.Distance(maintenant, hier);
+                    poses += pas;
+                }
+                Assert.Greater(Mathf.Min(g.y, d.y), 0.08f, "un pied passe sous le sol");
+                Vector3 visage = garde.transform.InverseTransformDirection(forme.Visage);
+                visage.y = 0;
+                // À ce moment de l'image, le garde a déjà tourné, et sa tête garde sa pose d'avant par rapport à lui.
+                tete = Mathf.Max(tete, Vector3.Angle(visage, regard));
+                regard = garde.transform.InverseTransformDirection(garde.Regard);
+                (gauche, droite, avant) = (g, d, p);
+            }
+            Debug.Log($"DIAG glisse {glisse:0.000} m pour {poses:0.00} m, pied levé {haut:0.000}, écart de tête {tete:0.0}");
+            Assert.Greater(poses, 2f);
+            Assert.Less(glisse / poses, 0.05f, "les pieds glissent");
+            Assert.Greater(haut, 0.14f, "il lève les pieds");
+            Assert.Less(tete, 0.5f, "le visage montre où il regarde");
+        }
+
+        [UnityTest]
+        public IEnumerator Images_Du_Corps_Du_Garde()
+        {
+            if (string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("BELHORIZON_CAPTURES"))) Assert.Ignore();
+            var vue = new GameObject("Vue du garde").AddComponent<Camera>();
+            vue.fieldOfView = 42;
+            vue.nearClipPlane = 0.05f;
+            var g = garde.transform;
+            IEnumerator Photo(string nom, Vector3 decalage)
+            {
+                vue.transform.position = g.position + decalage + Vector3.up * 1.25f;
+                vue.transform.LookAt(g.position + Vector3.up * 0.95f);
+                yield return Prendre("corps-" + nom, vue);
+            }
+            elias.Placer(new Vector3(3.5f, 0.05f, -2.9f), 0, false);
+            while (g.position.x < 5.6f || g.position.x > 8f || Mathf.Abs(Mathf.DeltaAngle(g.eulerAngles.y, 90)) > 1) yield return null;
+            // Un pas entier, de côté.
+            for (int i = 0; i < 4; i++) { yield return Photo("marche" + i, new Vector3(0.3f, 0, -2.6f)); yield return Images(6); }
+            yield return Photo("face", new Vector3(1.6f, 0, -1.3f));
+            while (g.position.x < 9.19f) yield return null;
+            for (int i = 0; i < 3; i++) { yield return Images(75); yield return Photo("arret" + i, new Vector3(-1.4f, 0, -1.6f)); }
+            // Elias devant lui, debout, pendant sa ronde.
+            while (g.position.x > 6f) yield return null;
+            garde.Reagit = true;
+            elias.Placer(new Vector3(2.2f, 0.05f, 7.9f), 90, false);
+            for (float fin = Time.time + 10; garde.Etat != EtatGarde.Doute && Time.time < fin;) yield return null;
+            yield return Images(20);
+            yield return Prendre("corps-doute");
+            for (float fin = Time.time + 10; garde.Etat != EtatGarde.Poursuite && Time.time < fin;) yield return null;
+            Assert.AreEqual(EtatGarde.Poursuite, garde.Etat);
+            yield return Images(18);
+            for (int i = 0; i < 2; i++) yield return Photo("course" + i, new Vector3(0.2f, 0, -1.9f));
+            for (float fin = Time.time + 10; garde.Etat != EtatGarde.Attrape && Time.time < fin;) yield return null;
+            yield return Images(12);
+            yield return Prendre("corps-attrape");
+        }
+
+        [UnityTest]
         public IEnumerator Images_Du_Garde()
         {
             if (string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("BELHORIZON_CAPTURES"))) Assert.Ignore();
@@ -631,7 +703,7 @@ namespace Belhorizon
         public IEnumerator Images_De_L_Agence()
         {
             if (string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("BELHORIZON_CAPTURES"))) Assert.Ignore();
-            foreach (var (nom, x, z, sens) in new[] { ("accueil", 2f, 0.7f, 20f), ("couloir", 5.6f, 4.4f, 80), ("archives", 4.5f, 6, 300), ("bureaux", 5.5f, 9.5f, 125), ("pause", 11.5f, 3, 240), ("murServeur", 14.4f, 3.8f, 180), ("chef", 12.6f, 6, 45), ("tour", 19, -3, 315), ("murAccueil", 1.6f, 2.2f, 95), ("banquette", 3.2f, 1.6f, 305), ("cafe", 7.2f, 3, 215), ("murPause", 7.4f, 0.6f, 350), ("murBureaux", 9, 7.2f, 5), ("cloisons", 8, 7.6f, 170), ("murArchives", 3.2f, 7.2f, 275), ("bureauChef", 15.1f, 7.3f, 2), ("postit", 15.2f, 9.5f, 185), ("serveur", 13.6f, 1.6f, 70) })
+            foreach (var (nom, x, z, sens) in new[] { ("accueil", 2f, 0.7f, 20f), ("couloir", 5.6f, 4.4f, 80), ("archives", 4.5f, 6, 300), ("bureaux", 5.5f, 9.5f, 125), ("pause", 11.5f, 3, 240), ("murServeur", 14.4f, 3.8f, 180), ("chef", 12.6f, 6, 45), ("rueDepart", 6.2f, -4.6f, 0), ("rueGauche", 7.4f, -4.4f, 290), ("rueLoin", 1.2f, -0.8f, 150), ("rueVoitures", 5, -0.8f, 215), ("ruePassage", 6.4f, -3.6f, 85), ("rueCour", 9.1f, -4.4f, 45), ("rueCourFond", 14, -1.6f, 250), ("rueDroite", 8.2f, -4, 120), ("murAccueil", 1.6f, 2.2f, 95), ("banquette", 3.2f, 1.6f, 305), ("cafe", 7.2f, 3, 215), ("murPause", 7.4f, 0.6f, 350), ("murBureaux", 9, 7.2f, 5), ("cloisons", 8, 7.6f, 170), ("murArchives", 3.2f, 7.2f, 275), ("bureauChef", 15.1f, 7.3f, 2), ("postit", 15.2f, 9.5f, 185), ("serveur", 13.6f, 1.6f, 70) })
             {
                 elias.Placer(new Vector3(x, 0.05f, z), sens, false);
                 yield return Images(5);
