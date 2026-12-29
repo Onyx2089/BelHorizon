@@ -1,5 +1,5 @@
 /* Couleurs de CLAUDE.md : nuit #07112a, plan #0b1a3e, fiche #11244f, texte #eef3ff, vert #5fe39a, orange #ff9a45, rouge #ff6f61, gris #7484a8 */
-.ecran, .pause, .aide, .objectif, .pensee, .mot, .voix, .annonce, .alerte, .voile, .moka, .visage { -unity-font-definition: url("Police.asset"); }
+.ecran, .pause, .aide, .objectif, .pensee, .voix, .annonce, .alerte, .voile, .moka, .visage, .bande { -unity-font-definition: url("Police.asset"); -unity-text-generator: standard; }
 .ecran { flex-grow: 1; background-color: #07112a; color: #eef3ff; font-size: 15px; }
 .ligne { flex-direction: row; align-items: center; }
 .entre { justify-content: space-between; }
@@ -35,6 +35,7 @@ Label { margin: 0; padding: 0; }
 .invite-fond { position: absolute; left: 0; right: 0; top: 58%; align-items: center; }
 .invite-bas { top: 87%; }
 .annonce-fond { position: absolute; left: 0; right: 0; bottom: 70px; align-items: center; }
+.annonce-haut { bottom: 130px; }
 .annonce { padding: 8px 20px; border-radius: 10px; font-size: 20px; color: #eef3ff; background-color: rgba(7, 17, 42, 0.88); border-width: 1px; border-color: #ffd84d; }
 .alerte-fond { position: absolute; left: 0; right: 0; top: 54px; align-items: center; }
 .alerte { display: none; flex-direction: row; align-items: center; padding: 7px 20px 7px 8px; border-radius: 12px; font-size: 20px; color: #eef3ff; background-color: rgba(7, 17, 42, 0.92); border-width: 2px; border-color: #ffd84d; }
@@ -46,6 +47,8 @@ Label { margin: 0; padding: 0; }
 .alerte.poursuite .alerte-niveau { background-color: #ff6f61; }
 .voix-fond { position: absolute; left: 0; right: 0; top: 12px; align-items: center; }
 .voix-tel { right: 27%; }
+/* Sur le clavier : l'écran reste entier. */
+.voix-ordi { top: 93%; }
 .voix { display: none; flex-direction: row; align-items: center; padding: 7px 20px 7px 8px; border-radius: 6px; font-size: 20px; color: #ff8a3c; background-color: rgba(26, 9, 3, 0.95); border-width: 2px; border-color: #ff8a3c; }
 .voix-nom { margin-right: 12px; padding: 2px 9px; border-radius: 3px; font-size: 16px; -unity-font-style: bold; color: #3a1500; background-color: #ff8a3c; }
 .voile { display: none; position: absolute; left: 0; right: 0; top: 0; bottom: 0; align-items: center; justify-content: center; color: #eef3ff; background-color: #050a18; }
@@ -56,17 +59,14 @@ Label { margin: 0; padding: 0; }
 .chargement-barre { width: 100%; height: 10px; border-width: 2px; border-color: #a9c3f2; border-radius: 5px; padding: 1px; }
 .chargement-niveau { height: 100%; border-radius: 3px; background-color: #ff9a45; }
 .chargement-texte { margin-top: 12px; font-size: 18px; color: #a9c3f2; }
-.mot-fond { position: absolute; left: 0; right: 0; top: 15%; align-items: center; }
-.mot { display: none; width: 600px; padding: 54px 48px 46px 48px; rotate: -1.5deg; border-radius: 3px; background-color: #f2dc82; }
-.mot Label { white-space: normal; font-size: 32px; color: #2b2a3a; -unity-text-align: middle-center; }
-.mot-scotch { position: absolute; left: 235px; top: -14px; width: 130px; height: 32px; background-color: rgba(255, 255, 255, 0.5); }
-.mot-altea { background-color: #eef2f6; border-top-width: 26px; border-top-color: #34466b; rotate: 0deg; }
-.mot-altea .mot-scotch, .mot-blanc .mot-scotch { display: none; }
-.mot-blanc { background-color: #f1ead8; rotate: 0.8deg; }
+.bande { display: none; position: absolute; left: 0; right: 0; bottom: 0; padding: 16px 60px 128px 60px; align-items: center; background-color: rgba(4, 9, 24, 0.88); }
+.bande Label { font-size: 26px; color: #eef3ff; white-space: normal; -unity-text-align: middle-center; }
+/* Pendant la lecture, rien d'autre ne se pose sur le texte. */
+.lecture .annonce-fond, .lecture .pensee-fond { visibility: hidden; }
 .objectif { display: none; position: absolute; left: 16px; top: 14px; flex-direction: row; align-items: center; padding: 6px 16px 6px 8px; border-radius: 8px; font-size: 18px; color: #eef3ff; background-color: rgba(7, 17, 42, 0.85); border-left-width: 4px; border-left-color: #ff9a45; }
 .objectif-icone { margin-right: 9px; font-size: 22px; -unity-font-style: bold; color: #ff9a45; }
 .pensee-fond { position: absolute; left: 0; right: 0; bottom: 126px; align-items: center; }
-.pensee { display: none; font-size: 24px; -unity-font-style: italic; color: #eef3ff; padding: 6px 18px; border-radius: 8px; background-color: rgba(7, 17, 42, 0.6); }
+.pensee { display: none; font-size: 24px; -unity-text-align: middle-center; -unity-font-style: italic; color: #eef3ff; padding: 6px 18px; border-radius: 8px; background-color: rgba(7, 17, 42, 0.6); }
 .echec-info { font-size: 20px; -unity-text-align: middle-center; }
 .moka { flex-grow: 1; justify-content: flex-end; overflow: hidden; -unity-overflow-clip-box: content-box; padding: 12px 18px 13px 18px; background-color: #1a0903; color: #ff8a3c; font-size: 20px; }
 .moka Label { height: 25px; flex-shrink: 0; }

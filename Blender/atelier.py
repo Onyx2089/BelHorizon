@@ -56,12 +56,7 @@ for x, y, m in ((9.42, 1.78, "PlastiqueNoir"), (9.5, 1.85, "PlastiqueNoir"), (9.
 o.boite(9.3, 2.05, 0.75, 9.42, 2.17, 0.81, "MetalFonce", 0.005); o.tube([(9.36, 2.1, 0.8), (9.42, 2.0, 0.86), (9.47, 1.92, 0.9)], 0.009, "LivreRouge"); 
 for i, m in enumerate(("CableOrange", "LivreBleu", "LivreVert")): o.rond(10.5 + i * 0.13, 2.13, 0.75, 0.81, 0.05, 0.05, m, 10); o.rond(10.5 + i * 0.13, 2.13, 0.808, 0.813, 0.02, 0.02, "BoisClair", 8)
 o.boite(10.5, 1.65, 0.75, 10.72, 1.92, 0.754, "Papier", 0, -6)
-# Carnet d'Hélène, ouvert : un cercle, et quatre clés autour
-o.boite(10.735, 1.695, 0.75, 11.005, 1.885, 0.757, "LivreRouge", 0.002, 5)
-for x in (10.805, 10.935): o.boite(x - 0.061, 1.7, 0.757, x + 0.061, 1.88, 0.764, "Papier", 0.001, 5)
-o.tube([(10.935 + 0.022 * math.cos(k * math.pi / 8), 1.8 + 0.022 * math.sin(k * math.pi / 8), 0.7645) for k in range(17)], 0.0016, "FilRouge", 4)
-for k in range(4): a = k * math.pi / 2 + 0.8; o.boite(10.935 + 0.043 * math.cos(a) - 0.006, 1.8 + 0.043 * math.sin(a) - 0.006, 0.764, 10.935 + 0.043 * math.cos(a) + 0.006, 1.8 + 0.043 * math.sin(a) + 0.006, 0.7655, "Encre", 0)
-for k in range(6): o.boite(10.76, 1.735 + k * 0.022, 0.764, 10.85 - (k % 3) * 0.012, 1.739 + k * 0.022, 0.765, "Encre", 0, 5)
+# Le carnet d'Hélène, ouvert, est à part (LuCarnet) : Elias le prend en main pour le lire.
 # Panneau d'outils sur le mur du bas
 o.boite(8.6, 0.209, 1.0, 10.6, 0.226, 1.75, "BoisClair", 0.004)
 for i in range(12):
@@ -80,6 +75,15 @@ for x in (7.6, 9.5): o.boite(x + 0.05, 0.467, 2.08, x + 0.25, 0.474, 2.23, "Moka
 for y, z, m, t in ((1.65, 1.5, "Papier", 3), (1.98, 1.42, "CartePlan", -4), (2.25, 1.55, "Papier", 2)):
     o.boite(11.086, y - 0.12, z - 0.15, 11.091, y + 0.12, z + 0.15, m, 0, t, "X")
     for i in range(4): o.boite(11.0835, y - 0.09, z + 0.08 - i * 0.05, 11.0875, y + (0.09 if i % 2 else 0.03), z + 0.088 - i * 0.05, "Encre", 0, t, "X")
+o.fini()
+
+# Carnet d'Hélène, ouvert : un cercle, et quatre clés autour
+o = Objet("LuCarnet")
+o.boite(10.735, 1.695, 0.75, 11.005, 1.885, 0.757, "LivreRouge", 0.002, 5)
+for x in (10.805, 10.935): o.boite(x - 0.061, 1.7, 0.757, x + 0.061, 1.88, 0.764, "Papier", 0.001, 5)
+o.tube([(10.935 + 0.022 * math.cos(k * math.pi / 8), 1.8 + 0.022 * math.sin(k * math.pi / 8), 0.7645) for k in range(17)], 0.0016, "FilRouge", 4)
+for k in range(4): a = k * math.pi / 2 + 0.8; o.boite(10.935 + 0.043 * math.cos(a) - 0.006, 1.8 + 0.043 * math.sin(a) - 0.006, 0.764, 10.935 + 0.043 * math.cos(a) + 0.006, 1.8 + 0.043 * math.sin(a) + 0.006, 0.7655, "Encre", 0)
+for k in range(6): o.boite(10.76, 1.735 + k * 0.022, 0.764, 10.85 - (k % 3) * 0.012, 1.739 + k * 0.022, 0.765, "Encre", 0, 5)
 o.fini()
 
 # Fin du câble de Moka : de la penderie à l'établi. Il passe droit dans l'encoche, puis serpente un peu.

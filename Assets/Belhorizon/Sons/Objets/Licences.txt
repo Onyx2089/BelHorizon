@@ -4,7 +4,7 @@ De Joseph Sardin, https://LaSonotheque.org (il aime être cité, ce n'est pas ob
 MokaLigne1 à 6 : « Clavier lent », n° 1733
 MokaVoix : « Clavier d'ordinateur », n° 0229
 Punaise : « Clou et marteau #1 », n° 0005
-VibrationTable, VibrationPoche : « Vibreur téléphone mobile #2 », n° 0023
+VibrationTable : « Vibreur téléphone mobile #2 », n° 0023
 Ventilateur : « Hotte aspirante de cuisine », n° 0309
 Interphone : « Interphone, sonnerie #3 », n° 2375
 PassageSecret : « Portail automatique coulissant », n° 0513

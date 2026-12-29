@@ -64,7 +64,10 @@ def lettres(o):
     for i in range(8): enveloppe(o, TR(-0.06 + H.uniform(-0.006, 0.006), 0.02 + H.uniform(-0.005, 0.005), z, H.uniform(-5, 5)), 0.2, 0.135, i); z += 0.0095
     for a, b in (((-0.171, 0.02), (0.051, 0.02)), ((-0.06, -0.059), (-0.06, 0.099))): K = [(*a, 0.004), (*a, z - 0.004), (*b, z - 0.004), (*b, 0.004)]; o.tube(K, 0.0024, "FilRouge", 4)
     for s in (-1, 1): boucle(o, [Vector((-0.06 + s * (0.018 + 0.016 * math.cos(k * math.pi / 4)), 0.02 + 0.011 * math.sin(k * math.pi / 4) + s * 0.004, z + 0.002 + 0.004 * (k % 2))) for k in range(8)], 0.0021, "FilRouge", 4); o.tube([(-0.06, 0.02, z), (-0.06 + s * 0.02, 0.0, z + 0.001), (-0.06 + s * 0.032, -0.022, z - 0.003)], 0.0021, "FilRouge", 4)
-    for i in range(7): a = -34 + i * 12; carte_(o, TR(0.18 + 0.0002 * i, -0.13, 0.004 + i * 0.0017, -a) @ Matrix.Translation((0, 0.085, 0)), 0.1, 0.14, FONDS[(i * 5) % 6], i % 5, i + 3)
+    for i in range(6): carteposee(o, i)
+def carteposee(o, i):
+    """Carte de l'éventail. La dernière, dessus, est à part : Elias la prend en main pour la lire."""
+    a = -34 + i * 12; carte_(o, TR(0.18 + 0.0002 * i, -0.13, 0.004 + i * 0.0017, -a) @ Matrix.Translation((0, 0.085, 0)), 0.1, 0.14, FONDS[(i * 5) % 6], i % 5, i + 3)
 
 def armoire(o):
     # Bois clair, portes à cadre, poignées de laiton, autocollants

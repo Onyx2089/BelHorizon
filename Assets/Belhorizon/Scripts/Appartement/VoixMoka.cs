@@ -39,14 +39,18 @@ namespace Belhorizon
         [SerializeField, Range(0, 1)] float volume = 0.5f;
 
         AudioSource son;
-        VisualElement bandeau;
+        VisualElement bandeau, fond, objectif;
         Label texte;
-        int etape = -1;
+        int etape = -1, etapeAidee = -1;
+        bool autreIndice;
         float attente, reste, silence;
 
         string Cle(string genre) => etape < 0 ? null : genre + "." + Etapes[etape];
         // Une fois le signal capté, il aide à compléter le tableau, dans n'importe quel ordre.
-        string CleIndice => etape < Signal || tableau.Complet ? Cle("indice") : tableau.AEcouter ? "indice.ecouter" : tableau.AEpingler ? "indice.epingler" : "indice.piece." + tableau.Manque;
+        // Sortie déjà reliée au téléphone : il ne renvoie plus au local technique.
+        string CleIndice => tableau.Complet && piratage.EstRelie(Reseau.RDC) ? "indice.relie"
+            // Déjà branché dans le local technique : il reste à ouvrir et à relier.
+            : tableau.Complet && piratage.PriseBranchee != null && piratage.PriseBranchee.Reseau == Reseau.RDC ? "indice.brancheRez" : etape < Signal || tableau.Complet ? Cle("indice") : tableau.AEcouter ? "indice.ecouter" : tableau.AEpingler ? "indice.epingler" : "indice.piece." + tableau.Manque;
         /// <summary>Phrase affichée, ou null.</summary>
         public string Phrase => reste > 0f ? texte.text : null;
         /// <summary>Vrai si Moka peut aider maintenant.</summary>
@@ -60,7 +64,11 @@ namespace Belhorizon
         void OnEnable()
         {
             bandeau = affichage.rootVisualElement.Q("voix");
+            fond = affichage.rootVisualElement.Q("voixFond");
+            objectif = affichage.rootVisualElement.Q("objectif");
             texte = affichage.rootVisualElement.Q<Label>("voixTexte");
+            bandeau.RegisterCallback<GeometryChangedEvent>(Placer);
+            objectif.RegisterCallback<GeometryChangedEvent>(Placer);
         }
 
         void Start() => affichage.rootVisualElement.Q<Label>("voixNom").text = piratage.Textes["MOK-01.nom"];
@@ -87,7 +95,11 @@ namespace Belhorizon
 
         public void DonnerIndice()
         {
-            if (AUnIndice) Dire(piratage.Textes[CleIndice]);
+            if (!AUnIndice) return;
+            // Le but est l'ordinateur, mais il n'a pas encore essayé la lampe : un appui sur deux aide pour l'ordinateur.
+            autreIndice = etape == etapeAidee && !autreIndice && piratage.ATelephone && !piratage.AOrdinateur;
+            etapeAidee = etape;
+            Dire(piratage.Textes[autreIndice ? "indice.lampe" : CleIndice]);
         }
 
         void Dire(string phrase)
@@ -128,6 +140,14 @@ namespace Belhorizon
             if (etape >= 0 && Etapes[etape] == "porte" && attente <= 0f && reste <= 0f) silence += pas;
             if (attente > 0f && (attente -= pas) <= 0f) Dire(piratage.Textes[Cle("voix")]);
             bandeau.style.display = reste > 0f ? DisplayStyle.Flex : DisplayStyle.None;
+        }
+
+        // Une longue phrase toucherait l'objectif, en haut à gauche : elle passe alors dessous.
+        // Appelé pendant la mise en page, pour ne jamais l'afficher au mauvais endroit.
+        void Placer(GeometryChangedEvent _)
+        {
+            bool touche = !fond.ClassListContains("voix-ordi") && objectif.resolvedStyle.display != DisplayStyle.None && bandeau.worldBound.xMin < objectif.worldBound.xMax + 8f;
+            fond.style.top = touche ? objectif.layout.yMax + 8f : StyleKeyword.Null;
         }
     }
 }

@@ -19,8 +19,8 @@ namespace Belhorizon
         public override void Utiliser()
         {
             if (!Ouvert) { Montrer(true); return; }
-            Montrer(false);
             tableau.Prendre(nom);
+            // En le retirant du décor, on referme aussi le texte.
             gameObject.SetActive(false);
         }
     }

@@ -143,13 +143,20 @@ namespace Belhorizon
         static readonly Rect ToutAppartement = Rect.MinMaxRect(0, 3, 13, 12);
 
         // Le mot collé sur l'ascenseur, et la porte de sortie.
-        static void MotEtSortie(GameObject elias, Piratage piratage, Interfaces interfaces, UnityEngine.UIElements.UIDocument affichage)
+        static void MotEtSortie(GameObject elias, Piratage piratage, Interfaces interfaces, UnityEngine.UIElements.UIDocument affichage, Lecture lecture)
         {
             var rez = GameObject.Find("Rez-de-chaussée").transform;
             var mot = new GameObject("Mot de l'ascenseur").AddComponent<MotAffiche>();
             mot.transform.SetParent(rez, false);
             mot.transform.localPosition = new Vector3(8.6f, 1.51f, 6.04f);
-            Regler(mot, ("piratage", piratage), ("texte", "mot.ascenseur"), ("affichage", affichage), ("interfaces", interfaces), ("distance", 1.7f), ("angle", 25f));
+            Regler(mot, ("piratage", piratage), ("texte", "mot.ascenseur"), ("interfaces", interfaces), ("distance", 1.7f), ("angle", 25f));
+            LuDePres(mot, lecture, Feuille("LuAscenseur", rez.Find("Rez-de-chaussée, objets"), 9, 0, 5.8f), Vector3.left, Vector3.up);
+
+            // Devant le battant, côté couloir : sans touche ni code, elle doit dire pourquoi elle reste fermée.
+            var refus = new GameObject("Refus de la sortie").transform;
+            refus.SetParent(rez, false);
+            refus.localPosition = new Vector3(0.15f, 1.3f, 3.6f);
+            Regler(refus.gameObject.AddComponent<PorteVerrouillee>(), ("piratage", piratage), ("message", "aide.verrouilleeReseau"), ("porte", rez.GetComponentInChildren<PorteBattante>()), ("distance", 1.8f), ("angle", 40f));
 
             var sortie = new GameObject("Sortie, dehors").AddComponent<SortieDuNiveau>();
             sortie.transform.SetParent(rez, false);

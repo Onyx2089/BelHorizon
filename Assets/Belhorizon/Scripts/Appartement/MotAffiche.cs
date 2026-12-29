@@ -1,21 +1,29 @@
 using UnityEngine;
-using UnityEngine.UIElements;
 
 namespace Belhorizon
 {
-    /// <summary>Papier collé dans le décor. On le lit en grand avec la touche pour prendre, et on le repose avec la même, ou en s'éloignant.</summary>
+    /// <summary>Papier ou petit objet du décor. Avec la touche pour prendre, il vient devant les yeux ; on le repose avec la même, ou en s'éloignant.</summary>
     public class MotAffiche : Interactif
     {
-        [Tooltip("Clé du texte dans fr.txt.")]
+        [Tooltip("Clé du texte dans fr.txt, pour ce que l'objet ne dit pas lui-même. Texte absent : l'objet suffit.")]
         [SerializeField] string texte;
-        [Tooltip("Style du papier dans Piratage.uss. Vide : papier jaune.")]
-        [SerializeField] string style;
         [Tooltip("Objet à prendre d'abord, posé au même endroit. Vide : aucun.")]
         [SerializeField] Interactif apres;
-        [SerializeField] UIDocument affichage;
         [SerializeField] Interfaces interfaces;
 
+        [Header("Lu de près")]
+        [SerializeField] Lecture lecture;
+        [Tooltip("Objet qui vient devant les yeux. Son parent ne bouge pas.")]
+        [SerializeField] Transform modele;
+        [Tooltip("Rotation du modèle, en degrés, quand sa face lisible est vers le haut.")]
+        [SerializeField] Vector3 pose;
+        [Tooltip("Milieu du modèle, dans son propre repère.")]
+        [SerializeField] Vector3 milieu;
+        [Tooltip("Largeur et hauteur de la face lisible, en mètres.")]
+        [SerializeField] Vector2 mesure = Vector2.one;
+
         public bool Ouvert { get; private set; }
+        public Transform Modele => modele;
 
         protected override bool EnService => apres == null || !apres.gameObject.activeInHierarchy;
         public override string Invite => Ouvert ? "aide.reposer" : "aide.lire";
@@ -25,16 +33,13 @@ namespace Belhorizon
         protected void Montrer(bool ouvert)
         {
             Ouvert = ouvert;
-            var papier = affichage.rootVisualElement.Q("mot");
-            papier.style.display = ouvert ? DisplayStyle.Flex : DisplayStyle.None;
-            papier.EnableInClassList("mot-altea", ouvert && style == "altea");
-            papier.EnableInClassList("mot-blanc", ouvert && style == "blanc");
-            if (ouvert) papier.Q<Label>("motTexte").text = piratage.Textes[texte];
+            if (ouvert) lecture.Ouvrir(modele, Quaternion.Euler(pose), milieu, mesure, piratage.Textes.Existe(texte) ? piratage.Textes[texte] : null);
+            else lecture.Fermer();
         }
 
         void OnDisable()
         {
-            if (Ouvert && affichage != null && affichage.rootVisualElement != null) Montrer(false);
+            if (Ouvert && lecture != null) Montrer(false);
         }
 
         void Update()

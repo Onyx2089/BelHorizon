@@ -74,6 +74,7 @@ choisi("BorneSortie", (0.35, 4.5, 0), RL.borne)
 choisi("BoitesLettres", (2.5, 2.7, 0), RO.boites, 180)
 # Celle des Morel déborde : personne ne la vide.
 choisi("CourrierMorel", (2.5, 2.7, 0), RO.courrier, 180)
+choisi("LuColis", (2.5, 2.7, 0), RO.avis, 180)
 choisi("AfficheRez", (2, 4.692, 1.7), RO.afficheh)
 choisi("LiegeRez", (5.3, 2.508, 1.65), RO.liege, 180)
 
@@ -87,13 +88,17 @@ o.boite(-0.038, 0.014, -0.085, -0.018, 0.017, -0.035, "AfficheOrange", 0.001)
 o.fini()
 
 # ---------- Ascenseur en panne : portes mal fermées, mot scotché ----------
-choisi("AscenseurBas", (9.0, 5.8, 0), RO.ascenseur, -90)
+choisi("AscenseurBas", (9.0, 5.8, 0), lambda o: RO.ascenseur(o, feuilles=()), -90)
+# Les deux feuilles à part : Elias les prend en main pour les lire.
+choisi("LuTravaux", (9.0, 5.8, 0), lambda o: RO.feuille_scotchee(o, 0, RO.FEUILLES_BAS[0]), -90)
+choisi("LuAscenseur", (9.0, 5.8, 0), lambda o: RO.feuille_scotchee(o, 1, RO.FEUILLES_BAS[1]), -90)
 
 # ---------- Vélos ----------
 # Le guidon passe juste devant le mur. Le petit, contre le mur est : celui d'Elias enfant, avec l'étiquette d'Hélène.
 choisi("VeloGauche", (10.65, 7.46, 0), lambda o: RL.velo(o, "BleuEmail", "CuirClair", 1))
 choisi("VeloDroite", (12.55, 7.46, 0), lambda o: RL.velo(o, "CarreauVert", "PlastiqueNoir", 5))
 choisi("VeloPetit", (13.17, 5.95, 0), RL.velopetit, -90)
+choisi("LuVelo", (13.17, 5.95, 0), RL.etiquettevelo, -90)
 choisi("PorteCasques", (9.608, 6.15, 1.66), RL.portevelos, 90)
 
 # ---------- Poubelles ----------
@@ -101,6 +106,7 @@ for k, (nom, x) in enumerate((("BacGauche", 5.7), ("BacMilieu", 7.0), ("BacDroit
 choisi("Robinet", (9.892, 1.4, 0), RL.robinet, -90)
 # Lettres envoyées à Altéa, toutes revenues
 choisi("CartonLettres", (9.35, 0.5, 0), RL.cartonlettres, 180)
+choisi("LuLettres", (9.35, 0.5, 0), RL.lettrerendue, 180)
 choisi("LettreAuSol", (9.4, 0.92, 0), RL.lettresol, 180)
 
 # ---------- Local technique ----------

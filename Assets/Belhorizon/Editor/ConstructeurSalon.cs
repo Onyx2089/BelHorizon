@@ -89,7 +89,7 @@ namespace Belhorizon
             {
                 var objet = Modele(o.modele, parent, new Vector3(o.x, o.y, o.z), couleurs);
                 // L'abat-jour et la ville ne doivent pas bloquer la lumière.
-                if (o.modele is "Lampe" or "Applique" or "Ville" or "SuspensionCuisine" or "SuspensionAtelier" or "HeleneObjets" or "RezLampeCouloir" or "RezLampeVelos" or "RezLampePoubelles" or "RezLampeLocal" or "AgenceLampes" or "AgenceSol" or "AgenceMurs") objet.GetComponentInChildren<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+                if (o.modele is "Lampe" or "Applique" or "Ville" or "SuspensionCuisine" or "SuspensionAtelier" or "HeleneObjets" or "RezLampeCouloir" or "RezLampeVelos" or "RezLampePoubelles" or "RezLampeLocal" or "AgenceLampes" or "AgenceSol" or "AgenceMurs" or "RueFacade") objet.GetComponentInChildren<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
                 foreach (string cube in o.cubes)
                 {
                     Invisible(meubles.Find(cube));

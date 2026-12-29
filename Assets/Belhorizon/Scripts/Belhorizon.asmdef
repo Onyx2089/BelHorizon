@@ -1,1 +1,1 @@
-{ "name": "Belhorizon", "rootNamespace": "Belhorizon", "references": ["Unity.InputSystem"] }
+{ "name": "Belhorizon", "rootNamespace": "Belhorizon", "references": ["Unity.InputSystem", "Unity.RenderPipelines.Core.Runtime"] }

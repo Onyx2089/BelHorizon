@@ -105,11 +105,17 @@ def courrier(o):
     def d(n, k, dx, av, a, c, b=0, g=0): x, z = P[n]; sortie(o, k, x + dx, z, av, a, c, b, g, -0.19)
     # Lettres : par avion, factures d'Altéa, kraft, timbres
     d("Petit", 1, 0.17, 0.05, 0.15, 3, 0.1, 1); d("Costa", 3, 0.16, 0.06, -0.1, 4, -0.15, 2); d("Faure", 0, 0.18, 0.045, 0.1, 5, 0.2, 3); d("Haddad", 2, 0.17, 0.07, 0.2, 2, 0, 4); d("Lopez", 1, 0.17, 0.035, 0.05, 2, -0.1, 5); d("Renaud", 7, 0.18, 0.05, 0.1, 3, 0.1, 6)
-    for k, (q, dx, av, a, c, b) in enumerate(((1, 0.2, 0.085, 0.75, 4, 0.1), (0, 0.17, 0.095, 0.5, 4, -0.2), (4, 0.23, 0.1, 0.32, 4.5, 0.12), (3, 0.19, 0.1, 0.12, 3.5, -0.1), (2, 0.2, 0.105, -0.06, 2.5, 0.14), (0, 0.18, 0.09, -0.25, 2, -0.22))): sortie(o, q, XM + dx, ZF - 0.01 + k * 0.0042, av, a, c, b, k + 7, -0.19)
+    for k in range(len(PILE)):
+        if PILE[k][0] != 4: pile_morel(o, k)
     haut = ((2, -0.55, -0.03, 8), (1, -0.5, -0.02, -14), (0, -0.58, 0.0, 22), (3, -0.47, -0.04, -4), (7, -0.56, -0.03, 31), (1, -0.52, 0.0, 6), (0, -0.5, -0.05, -20))
     sol_ = ((1, -0.62, -0.36, 28), (3, -0.36, -0.44, -20), (0, -0.5, -0.56, 64), (7, -0.24, -0.33, 12), (2, -0.78, -0.55, -36), (0, -0.7, -0.44, 8))
     for k, (q, x, y, t) in enumerate(haut): posee(o, q, x, y, 1.19 + k * 0.0045, t, k + 2, 0.008)
     for k, (q, x, y, t) in enumerate(sol_): posee(o, q, x, y, 0.0085 + k * 0.003, t, k + 11, 0.016)
+PILE = ((1, 0.2, 0.085, 0.75, 4, 0.1), (0, 0.17, 0.095, 0.5, 4, -0.2), (4, 0.23, 0.1, 0.32, 4.5, 0.12), (3, 0.19, 0.1, 0.12, 3.5, -0.1), (2, 0.2, 0.105, -0.06, 2.5, 0.14), (0, 0.18, 0.09, -0.25, 2, -0.22))
+def pile_morel(o, k): q, dx, av, a, c, b = PILE[k]; sortie(o, q, XM + dx, ZF - 0.01 + k * 0.0042, av, a, c, b, k + 7, -0.19)
+def avis(o):
+    """L'avis de passage, à part : Elias le prend en main pour le lire."""
+    pile_morel(o, 2)
 
 # ---------- Affiche d'Altéa : 0,7 x 1 m ----------
 def reponse(d, a, b):
@@ -209,6 +215,11 @@ def sante(d, a, b):
     trait(d, [(-0.09, -0.115), (0.03, -0.043)], 0.004, "RougeEmail", 0.02); trait(d, [(0.005, -0.04), (0.03, -0.043), (0.024, -0.068)], 0.004, "RougeEmail", 0.02)
 FEUILLES_BAS = ((travaux, 0.32, 0.44, 0.31, 1.58, -1.2), (sport, 0.26, 0.29, -0.33, 1.5, 3))
 FEUILLES_HAUT = ((encore, 0.25, 0.19, 0.3, 1.42, 4), (sante, 0.31, 0.42, -0.33, 1.6, -2))
+def feuille_scotchee(o, k, feuille, F=-0.46):
+    """Une feuille et ses deux bouts de scotch, sur la porte de l'ascenseur."""
+    f, l, h, x, v, a = feuille
+    aumur(o, f, l, h, x, v, a, 0.02, 3 + k * 3, F - 0.002)
+    for s in (-1, 1): sur(o, lambda q: q.boite(-0.03, -0.006, -0.011, 0.03, -0.0046, 0.011, "Plaid", 0), TR(x + s * (l / 2 - 0.012), F - 0.002, v + h / 2 - 0.006) @ Matrix.Rotation(math.radians(-42 * s), 4, "Y"))
 def ascenseur(o, haut=2.695, feuilles=FEUILLES_BAS):
     """La gaine monte jusqu'au plafond : l'ascenseur continue à l'étage du dessus."""
     F, L, D, HP = -0.46, 0.8, 0.62, 2.2  # avant, demi-largeur, demi-ouverture, haut des portes
@@ -225,8 +236,6 @@ def ascenseur(o, haut=2.695, feuilles=FEUILLES_BAS):
     o.tube([(0, F - 0.021, z), (0.066 * math.cos(0.75), F - 0.021, z + 0.066 * math.sin(0.75))], 0.0035, "RougeEmail", 4); bouton_y(o, 0, z, F - 0.017, 0.009, 0.007, LAIT, 8)
     for x, s in ((-0.27, 1), (0.27, -1)): mou(o, x - 0.07, F - 0.014, z - 0.07, x + 0.07, F + 0.004, z + 0.07, 0.005, trio("PlastiqueNoir"), 3, bosse=0.001, pas=0.06); sur(o, lambda q: fo(q, [(0, 0.04 * s), (-0.042 * s, -0.032 * s), (0.042 * s, -0.032 * s)], trio("MetalClair"), 0.003, 0.04, 2), TR(x, F - 0.0165, z) @ MURM)
     # Feuilles scotchées, différentes à chaque étage
-    for k, (f, l, h, x, v, a) in enumerate(feuilles):
-        aumur(o, f, l, h, x, v, a, 0.02, 3 + k * 3, F - 0.002)
-        for s in (-1, 1): sur(o, lambda q: q.boite(-0.03, -0.006, -0.011, 0.03, -0.0046, 0.011, "Plaid", 0), TR(x + s * (l / 2 - 0.012), F - 0.002, v + h / 2 - 0.006) @ Matrix.Rotation(math.radians(-42 * s), 4, "Y"))
+    for k, q in enumerate(feuilles): feuille_scotchee(o, k, q, F)
     # Bouton d'appel, sur le mur du fond
     mou(o, -0.965, 0.375, 1.0, -0.88, 0.396, 1.22, 0.005, trio("MetalClair"), 3, bosse=0.001, pas=0.05); [bouton_y(o, -0.9225, v, 0.376, 0.017, 0.009, trio("PlastiqueNoir"), 10) for v in (1.07, 1.15)]

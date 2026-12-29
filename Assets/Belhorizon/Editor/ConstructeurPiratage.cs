@@ -171,12 +171,21 @@ namespace Belhorizon
         static void Police()
         {
             string chemin = Dossier + "/Interface/Police.asset";
-            if (AssetDatabase.LoadAssetAtPath<FontAsset>(chemin) != null) return;
+            if (AssetDatabase.LoadAssetAtPath<FontAsset>(chemin) is { } connue)
+            {
+                // Fermée : plus rien ne peut y ajouter ni y effacer des lettres pendant le jeu.
+                if (connue.atlasPopulationMode == AtlasPopulationMode.Static) return;
+                connue.atlasPopulationMode = AtlasPopulationMode.Static;
+                EditorUtility.SetDirty(connue);
+                AssetDatabase.SaveAssets();
+                return;
+            }
             var source = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             var police = FontAsset.CreateFontAsset(source, 60, 6, GlyphRenderMode.SDFAA, 1024, 1024, AtlasPopulationMode.Dynamic, false);
             police.dynamicDataPersistence = DynamicDataPersistence.Persistent;
             string lettres = new string(Enumerable.Range(32, 95).Concat(Enumerable.Range(160, 96)).Select(i => (char)i).ToArray()) + "ŒœŸ’‘“”…–—‹›•€";
             if (!police.TryAddCharacters(lettres, out string absentes)) Debug.LogWarning("Lettres absentes de la police : " + absentes);
+            police.atlasPopulationMode = AtlasPopulationMode.Static;
             AssetDatabase.CreateAsset(police, chemin);
             police.atlasTexture.name = "Lettres";
             police.material.name = "Matière des lettres";

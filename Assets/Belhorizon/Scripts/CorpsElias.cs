@@ -233,7 +233,7 @@ namespace Belhorizon
             ViserBout(droite.pouce2, droite.pouce1, P(0.029f, 0.022f, -0.014f) - droite.pouce2.position);
         }
 
-        // La main gauche porte l'ordinateur par-dessous, la droite tape.
+        // La main gauche porte l'ordinateur par-dessous, la droite reste posée au-dessus du clavier, sans bouger.
         void TenirOrdinateur()
         {
             float k = 1108f * ordinateur.lossyScale.x / LargeurOrdinateurModele;
@@ -250,12 +250,10 @@ namespace Belhorizon
             Viser(gauche.pouce1, gauche.pouce2, P(-590f, -400f, -190f) - gauche.pouce1.position);
             ViserBout(gauche.pouce2, gauche.pouce1, P(-575f, -325f, -110f) - gauche.pouce2.position);
 
-            float t = Time.unscaledTime;
             sens = (r * new Vector3(-0.16f, -0.02f, 1f)).normalized;
-            Vector3 frappe = r * new Vector3(0.012f * Mathf.Sin(t * 1.3f), 0.002f * Mathf.Sin(t * 9f), 0f) * k;
-            Plier(droite.bras, droite.avantBras, droite.main, P(335f, -302f, -465f) + frappe, Vector3.down + transform.right * 0.7f - transform.forward * 0.3f);
+            Plier(droite.bras, droite.avantBras, droite.main, P(335f, -302f, -465f), Vector3.down + transform.right * 0.7f - transform.forward * 0.3f);
             Orienter(droite, sens, r * Vector3.down);
-            for (int i = 0; i < 4; i++) Replier(droite, i, -8f + 5f * Mathf.Sin(t * 11f + i * 1.7f), 10f);
+            for (int i = 0; i < 4; i++) Replier(droite, i, -8f + 2f * i, 10f);
             Viser(droite.pouce1, droite.pouce2, P(170f, -300f, -330f) - droite.pouce1.position);
             ViserBout(droite.pouce2, droite.pouce1, P(150f, -325f, -220f) - droite.pouce2.position);
         }

@@ -47,6 +47,7 @@ o.fini()
 o = Objet("CartesElias", (0.95, 4.2, 0.5))
 lettres(o)
 o.fini()
+o = Objet("LuCartes", (0.95, 4.2, 0.5)); carteposee(o, 6); o.fini()
 # Dessin d'enfant : le quartier vu d'en haut
 o = Objet("DessinElias", (2.92, 3.71, 0.75))
 pose(o, dessinelias, 0, 0, 0.0005, 184)

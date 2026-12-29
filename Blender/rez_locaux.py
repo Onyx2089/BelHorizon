@@ -108,6 +108,8 @@ def cartonlettres(o):
         for s in (-1, 1) if k == 0 else (): boucle(o, [Vector((x + 0.008 + s * (0.002 + 0.02 * math.sin(a) ** 2 * 1.4), s * 0.012 * math.sin(a * 2) , z + 0.004 + 0.014 * abs(math.sin(a)))) for a in [q * math.pi / 6 for q in range(1, 6)]], 0.003, "FilRouge")
     def nom(d_, a, c): fo(d_, R4(-a, -c, a, c), ("PhotoCreme", "PapierOmbre", "PhotoBlanc"), 0, 0.03); mn(d_, "Altéa", 0, 0, 0.026, "Encre", 5, 2, e=0.0036)
     souple(o, nom, 0.15, 0.062, lambda u, v, q: Vector((u - 0.13 * 0, -d + 0.008 - 0.012 - q * 0.4 - 0.004, 0.08 + v)))
+def lettrerendue(o):
+    """La lettre du dessus, à part : Elias la prend en main pour la lire."""
     enveloppe(o, TR(0.06, -0.05, 0.302, -14) @ R3(-5, "X"), 1)
 def lettresol(o):
     enveloppe(o, TR(0, 0, 0.0085, -12), 3)
@@ -235,8 +237,11 @@ def velopetit(o):
         tuyau(q, [(-0.5, s * 0.05, RV), (-0.5, s * 0.17, 0.27), (-0.5, s * 0.21, 0.115)], 0.0085, trio("MetalFonce"), 2, 5); roue(q, -0.5, s * 0.225, 0.108, 0.106, 0.04, trio("PlastiqueNoir"), s + 3)
     tuyau(q, [(-0.2, 0.03, 0.3), (-0.26, 0.16, 0.008)], 0.01, trio("MetalFonce"), k, 5)
     pose_(o, q, Matrix.Scale(0.62, 4))
-    def papier(u, v): a = math.radians(-17); x, z = u * math.cos(a) - v * math.sin(a), u * math.sin(a) + v * math.cos(a); e = 0.02 * math.sin(u * 17 + 0.6) + 0.55 * max(0, -v - 0.03) ** 1.3 * (1 + 6 * max(0, u)) + 0.3 * max(0, u - 0.06); return Vector((0.145 * 0 + 0.13 + x, -0.165 - e, 0.44 + z))
-    souple(o, mot_elias, 0.25, 0.16, lambda u, v, d: papier(u, v) + Vector((0, -0.002 - d * 0.35, 0))); p = papier(-0.105, 0.065); tuyau(o, [p, p + Vector((0.012, 0.002, 0.03)), (0.098, -0.152, 0.598), (0.102, -0.169, 0.618), (0.104, -0.15, 0.6355), (0.106, -0.133, 0.618), (0.101, -0.15, 0.598)], 0.0022, trio("Carton"), 1, 4)
+    p = pli_velo(-0.105, 0.065); tuyau(o, [p, p + Vector((0.012, 0.002, 0.03)), (0.098, -0.152, 0.598), (0.102, -0.169, 0.618), (0.104, -0.15, 0.6355), (0.106, -0.133, 0.618), (0.101, -0.15, 0.598)], 0.0022, trio("Carton"), 1, 4)
+def pli_velo(u, v): a = math.radians(-17); x, z = u * math.cos(a) - v * math.sin(a), u * math.sin(a) + v * math.cos(a); e = 0.02 * math.sin(u * 17 + 0.6) + 0.55 * max(0, -v - 0.03) ** 1.3 * (1 + 6 * max(0, u)) + 0.3 * max(0, u - 0.06); return Vector((0.145 * 0 + 0.13 + x, -0.165 - e, 0.44 + z))
+def etiquettevelo(o):
+    """L'étiquette du petit vélo, à part : Elias la prend en main pour la lire."""
+    souple(o, mot_elias, 0.25, 0.16, lambda u, v, d: pli_velo(u, v) + Vector((0, -0.002 - d * 0.35, 0)))
 
 # ---------- 7. Porte-manteau du local : barre de 1,5 m, centre en z = 0 (1,66 m du sol) ----------
 def casque(o, M, coul, g, bande="PhotoBlanc"):

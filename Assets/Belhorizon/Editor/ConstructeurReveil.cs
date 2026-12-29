@@ -169,9 +169,6 @@ namespace Belhorizon
             Zone<ZoneBeton>("Béton armé, atelier", 7.2f, 0.1f, 11.2f, 3);
             Zone<ZoneSansSignal>("Sans signal, devant la penderie", 7.1f, 2.9f, 8.9f, 4.4f);
             Haut(marche, 1, 10).spatialBlend = 0;
-            var vibreur = elias.AddComponent<VibreurTelephone>();
-            elias.GetComponent<AudioSource>().volume = 1;
-            Regler(vibreur, ("piratage", piratage), ("coup", Clip("VibrationPoche")));
 
             var fond = entree.Find("FondPenderie");
             foreach (var morceau in fond.GetComponentsInChildren<Transform>()) morceau.gameObject.isStatic = false;
@@ -236,8 +233,9 @@ namespace Belhorizon
             voix.GetComponent<AudioSource>().volume = 1;
             Regler(voix, ("moka", moka), ("voix", Clip("MokaVoix")), ("piratage", piratage), ("affichage", pause), ("lampe", lampe.GetComponent<Eclairage>()), ("message", message), ("porte", serrure));
             Regler(interfaces, ("indice", Commande("Indice")), ("moka", voix));
-            MotEtSortie(elias, piratage, interfaces, pause);
-            Histoire(racine, meubles, piratage, interfaces, pause);
+            var lecture = LecteurDePres(elias.GetComponentInChildren<Camera>(), pause);
+            MotEtSortie(elias, piratage, interfaces, pause, lecture);
+            Histoire(racine, meubles, piratage, interfaces, pause, lecture);
         }
 
         // Les trois morceaux, réglés pour s'entendre aussi fort les uns que les autres.
@@ -295,7 +293,7 @@ namespace Belhorizon
             plan.noms = new[]
             {
                 new PlanNiveau.Nom { cle = "plan.salon", place = new(7.3f, 9.9f) }, new PlanNiveau.Nom { cle = "plan.entree", place = new(8, 4.6f) },
-                new PlanNiveau.Nom { cle = "plan.cuisine", place = new(2.2f, 9.95f) }, new PlanNiveau.Nom { cle = "plan.elias", place = new(2.6f, 4.75f) },
+                new PlanNiveau.Nom { cle = "plan.cuisine", place = new(2.2f, 9.95f) }, new PlanNiveau.Nom { cle = "plan.elias", place = new(1.5f, 5.95f) },
                 new PlanNiveau.Nom { cle = "plan.helene", place = new(10.4f, 9) }, new PlanNiveau.Nom { cle = "plan.bain", place = new(10.6f, 5.3f) },
                 new PlanNiveau.Nom { cle = "plan.palier", place = new(5.1f, 0.75f) },
             };

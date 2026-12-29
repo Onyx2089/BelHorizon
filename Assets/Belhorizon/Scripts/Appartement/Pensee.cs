@@ -6,7 +6,7 @@ namespace Belhorizon
     /// <summary>Une phrase qu'Elias pense, une seule fois, en regardant cet endroit ou après un événement.</summary>
     public class Pensee : MonoBehaviour
     {
-        public enum Quand { Regarde, ApresLaCle, ApresLecture, Proche, SurOrdre }
+        public enum Quand { Regarde, ApresLaCle, ApresLecture, Proche, SurOrdre, RegardeSansTelephone }
 
         [Tooltip("Clé du texte dans fr.txt.")]
         [SerializeField] string texte;
@@ -36,6 +36,12 @@ namespace Belhorizon
         public bool Dite { get; private set; }
         /// <summary>Pour « sur ordre » : il y pense dès qu'il a les mains libres.</summary>
         public void Penser() => demandee = true;
+        /// <summary>Pareil, même s'il l'a déjà dit.</summary>
+        public void Repenser()
+        {
+            if (!active) Dite = false;
+            demandee = true;
+        }
 
         void Start()
         {
@@ -49,18 +55,21 @@ namespace Belhorizon
             Quand.ApresLecture => document.Lu,
             Quand.Proche => Vector3.Distance(yeux.position, transform.position) < distance,
             Quand.SurOrdre => demandee,
+            Quand.RegardeSansTelephone => !piratage.ATelephone && Regard.Vise(yeux, transform.position, distance, angle),
             _ => Regard.Vise(yeux, transform.position, distance, angle),
         };
 
-        // Une seule pensée à la fois, les mains libres, et jamais par-dessus un papier.
-        bool Libre => ligne.resolvedStyle.display == DisplayStyle.None && !interfaces.Occupe && affichage.rootVisualElement.Q("mot").resolvedStyle.display == DisplayStyle.None;
+        // Une seule pensée à la fois, les mains libres, et jamais pendant une lecture.
+        bool Libre => ligne.resolvedStyle.display == DisplayStyle.None && !interfaces.Occupe && !Lit;
+        bool Lit => affichage.rootVisualElement.ClassListContains("lecture");
 
         void Update()
         {
             if (Time.timeScale == 0f) return;
             if (active)
             {
-                reste -= Time.unscaledDeltaTime;
+                // Cachée pendant une lecture : elle attend qu'il repose l'objet.
+                if (!Lit) reste -= Time.unscaledDeltaTime;
                 if (reste > 0f && !interfaces.Bloquees && !interfaces.Assis) return;
                 Cacher();
                 return;

@@ -48,7 +48,7 @@ namespace Belhorizon
             new() { texte = "tableau.badge", place = new(-0.93f, 0.3f), recul = 0.5f },
             new() { texte = "tableau.lettre", place = new(0.95f, 0.28f), recul = 0.55f },
             new() { texte = "tableau.cassette", place = new(0.95f, -0.2f), recul = 0.5f },
-            new() { texte = "tableau.coeur", place = new(0f, 0f), recul = 0.85f },
+            new() { texte = "tableau.coeur", place = new(0f, -0.12f), recul = 0.85f },
             new() { texte = "tableau.zones", place = new(0f, 0f), recul = 1.3f },
             new() { texte = "tableau.agence", place = new(-0.45f, 0.2f), recul = 0.7f, premiereZone = true },
             new() { texte = "tableau.sortir", place = new(0f, 0f), recul = 1.45f },

@@ -9,7 +9,7 @@ using UnityEngine.UIElements;
 namespace Belhorizon
 {
     /// <summary>
-    /// Construit l'agence Altéa (mission 1) en cubes gris, avec le repère du plan : X à droite, Z vers le haut, origine au coin en bas à gauche.
+    /// Construit l'agence Altéa (mission 1) avec le repère du plan : X à droite, Z vers le haut, origine au coin en bas à gauche.
     /// Elle donne sur une rue, faite dans ConstructeurRue.cs.
     /// </summary>
     public static partial class ConstructeurSalleDeTest
@@ -181,8 +181,7 @@ namespace Belhorizon
                 Bloc(nom, parent, x1 - (x1 == x2 ? e / 2 : 0), z1 - (z1 == z2 ? e / 2 : 0), x2 + (x1 == x2 ? e / 2 : 0), z2 + (z1 == z2 ? e / 2 : 0), bas, haut, mat);
 
             // ---------- Les pièces ----------
-            Transform sols = Groupe("Sols"), murs = Groupe("Murs"), meubles = Groupe("Meubles"), dehors = Groupe("Dehors"), noms = Groupe("Noms");
-            var textes = new Textes(AssetDatabase.LoadAssetAtPath<TextAsset>(Dossier + "/Textes/fr.txt"));
+            Transform sols = Groupe("Sols"), murs = Groupe("Murs"), meubles = Groupe("Meubles"), dehors = Groupe("Dehors");
             foreach (var p in PiecesAgence)
             {
                 Bloc("Sol, " + p.sol, sols, p.x1, p.z1, p.x2, p.z2, -0.1f, 0, Damier("SolAgence" + p.sol, p.x2 - p.x1, p.z2 - p.z1, new Vector2(p.x1, p.z1) / 2));
@@ -203,11 +202,18 @@ namespace Belhorizon
             Cube("Porte à code", meubles, new Vector3(12, HauteurPorte / 2, 4.4f), new Vector3(0.2f, HauteurPorte, 1.2f), fonce);
             Cube("Porte de service", meubles, new Vector3(10.4f, HauteurPorte / 2, 0), new Vector3(1.2f, HauteurPorte, 0.2f), fonce);
             Cube("Boîtier de service", meubles, new Vector3(11.6f, 1.25f, -0.2f), new Vector3(0.35f, 0.5f, 0.2f), fonce);
-            Piece("Agence, objets", null, meubles, ObjetsAgence, Couleurs());
+            var couleurs = Couleurs();
+            Piece("Agence, objets", null, meubles, ObjetsAgence, couleurs);
+            // La porte de service glisse avec son cube, et disparaît dans le mur. Le boîtier est sur la façade.
+            var battantService = Modele("RuePorteService", null, new Vector3(10.4f, 0, 0), couleurs);
+            battantService.isStatic = false;
+            battantService.transform.SetParent(meubles.Find("Porte de service"), true);
+            Invisible(meubles.Find("Porte de service"));
+            Invisible(meubles.Find("Boîtier de service"));
 
             // ---------- La rue ----------
             Rect d0 = Dalle;
-            Rue(dehors, noms, textes);
+            Rue(dehors, couleurs);
 
             // Il sort de sa voiture, garée derrière lui, et voit les deux entrées.
             var elias = Elias(new Vector3(6.2f, 0.05f, -4.6f));
@@ -270,7 +276,7 @@ namespace Belhorizon
             // copy s'apprend ici, en se branchant sur le serveur.
             Regler(piratage, ("lecons", new[] { "cable SRV:copy" }));
 
-            // ---------- La porte automatique de l'accueil : deux battants vitrés, cadre gris. ----------
+            // ---------- La porte automatique de l'accueil : deux battants vitrés, cadre clair. ----------
             float milieu = (GauchePorte + DroitePorte) / 2, large = (DroitePorte - GauchePorte) / 2;
             var auto = new GameObject("Porte automatique").AddComponent<PorteAutomatique>();
             auto.transform.position = new Vector3(milieu, 0, 0);
@@ -285,8 +291,7 @@ namespace Belhorizon
                 boite.size = new Vector3(large, HautVitrine, 0.05f);
                 const float cadre = 0.06f;
                 Piece("Vitre", battant, Vector3.up * HautVitrine / 2, new Vector3(large - 2 * cadre, HautVitrine - 2 * cadre, 0.02f), vitre).GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
-                foreach (float y in new[] { cadre / 2, HautVitrine - cadre / 2 }) Piece("Cadre", battant, Vector3.up * y, new Vector3(large, cadre, 0.05f), fonce);
-                foreach (float c in new[] { -1, 1 }) Piece("Cadre", battant, new Vector3(c * (large - cadre) / 2, HautVitrine / 2, 0), new Vector3(cadre, HautVitrine - 2 * cadre, 0.05f), fonce);
+                Modele("RueBattant", battant, Vector3.zero, couleurs).isStatic = false;
                 return battant;
             }
             Regler(auto, ("elias", elias.transform), ("gauche", Battant("Battant gauche", -large / 2)), ("droite", Battant("Battant droit", large / 2)));
@@ -368,31 +373,6 @@ namespace Belhorizon
             plan.echelle = P(3, 11.3f);
             plan.nord = P(18.6f, 10);
             return plan;
-        }
-
-        // Texte posé dans le décor, le temps des cubes gris.
-        static void Ecriteau(Transform parent, string texte, Vector3 place, Quaternion sens, float hauteur)
-        {
-            var police = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            string chemin = Dossier + "/Materiaux/Ecriteau.mat";
-            var mat = AssetDatabase.LoadAssetAtPath<Material>(chemin);
-            if (mat == null) AssetDatabase.CreateAsset(mat = new Material(Shader.Find("Belhorizon/Ecriteau")), chemin);
-            mat.mainTexture = police.material.mainTexture;
-            EditorUtility.SetDirty(mat);
-            var objet = new GameObject("Nom, " + texte.Replace("\n", " "));
-            objet.transform.SetParent(parent);
-            objet.transform.SetPositionAndRotation(place, sens);
-            var mots = objet.AddComponent<TextMesh>();
-            mots.font = police;
-            mots.text = texte;
-            mots.fontSize = 80;
-            mots.characterSize = hauteur / 8;
-            mots.anchor = TextAnchor.MiddleCenter;
-            mots.alignment = TextAlignment.Center;
-            mots.color = new Color(0.93f, 0.95f, 1f);
-            var rendu = objet.GetComponent<MeshRenderer>();
-            rendu.sharedMaterial = mat;
-            rendu.shadowCastingMode = ShadowCastingMode.Off;
         }
     }
 }

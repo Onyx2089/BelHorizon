@@ -102,7 +102,7 @@ namespace Belhorizon
         }
 
         Interactif[] interactifs;
-        Label textePause, aide, annonce, invite;
+        Label textePause, aide, annonce, invite, pensee;
         VisualElement voix;
         float finAnnonce;
         (EcranPiratage, bool, bool, bool, bool, bool, bool, bool, string) situationAide;
@@ -115,6 +115,7 @@ namespace Belhorizon
             aide = affichagePause.rootVisualElement.Q<Label>("aide");
             invite = affichagePause.rootVisualElement.Q<Label>("invite");
             annonce = affichagePause.rootVisualElement.Q<Label>("annonce");
+            pensee = affichagePause.rootVisualElement.Q<Label>("pensee");
             voix = affichagePause.rootVisualElement.Q("voixFond");
         }
 
@@ -153,8 +154,8 @@ namespace Belhorizon
             else if (proche != null && proche.Invite != null && prendre.action.WasPressedThisFrame()) { Utiliser(proche); proche = null; }
             invite.style.display = proche != null ? DisplayStyle.Flex : DisplayStyle.None;
             if (proche == null) return;
-            // Sans rien à utiliser, on lit l'écran de Moka : ne pas cacher son texte.
-            invite.parent.EnableInClassList("invite-bas", proche.Invite == null);
+            // Quand on lit un papier ou l'écran de Moka : ne pas cacher le texte.
+            invite.parent.EnableInClassList("invite-bas", proche.Invite == null || proche is MotAffiche { Ouvert: true });
             invite.text = string.Join("  ·  ", new[]
             {
                 proche.InviteValider is { } valider ? Aide(valider, ecrire) : null, proche.Invite is { } utiliser ? Aide(utiliser, prendre) : null,
@@ -168,7 +169,8 @@ namespace Belhorizon
         {
             Vector3 place = objet.transform.position;
             objet.Utiliser();
-            if (!elias.EstAssis) Geste?.Invoke(place);
+            // Un objet lu vient seul devant les yeux, sans la main.
+            if (!elias.EstAssis && objet is not MotAffiche) Geste?.Invoke(place);
         }
 
         void Basculer(EcranPiratage ecran)
@@ -191,9 +193,14 @@ namespace Belhorizon
             elias.PeutMarcher = !bloquees && (ouvert == null || ouvert == ecranTelephone);
             UnityEngine.Cursor.lockState = ouvert == null || tourne ? CursorLockMode.Locked : CursorLockMode.None;
             textePause.style.display = EnPause ? DisplayStyle.Flex : DisplayStyle.None;
-            annonce.style.display = Time.unscaledTime < finAnnonce ? DisplayStyle.Flex : DisplayStyle.None;
-            // Le bandeau de Moka laisse la place au téléphone.
+            bool annoncee = Time.unscaledTime < finAnnonce;
+            annonce.style.display = annoncee ? DisplayStyle.Flex : DisplayStyle.None;
+            // La touche est en bas : l'annonce monte au-dessus, et y reste jusqu'à la fin, sauf si Elias pense quelque chose à cet endroit.
+            if (!annoncee || pensee.style.display == DisplayStyle.Flex) annonce.parent.RemoveFromClassList("annonce-haut");
+            else if (invite.style.display == DisplayStyle.Flex && invite.parent.ClassListContains("invite-bas")) annonce.parent.AddToClassList("annonce-haut");
+            // Le bandeau de Moka laisse la place au téléphone, et aux onglets de l'ordinateur.
             voix.EnableInClassList("voix-tel", ouvert == ecranTelephone);
+            voix.EnableInClassList("voix-ordi", OrdinateurOuvert);
             AfficherAide(ouvert);
         }
 

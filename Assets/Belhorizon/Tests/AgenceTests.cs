@@ -709,6 +709,14 @@ namespace Belhorizon
                 yield return Images(5);
                 yield return Prendre("agence-" + nom);
             }
+            // Les deux entrées ouvertes : aucun morceau de porte ne doit dépasser de la façade.
+            GameObject.Find("Porte de service").GetComponent<PorteCode>().Ouvrir();
+            elias.Placer(new Vector3(11, 0.05f, -2.4f), 350, false);
+            yield return new WaitForSeconds(1.5f);
+            yield return Prendre("agence-rueServiceOuverte");
+            elias.Placer(new Vector3(2.4f, 0.05f, -1.7f), 0, false);
+            yield return new WaitForSeconds(1.5f);
+            yield return Prendre("agence-rueEntreeOuverte");
             elias.Placer(new Vector3(3.5f, 0.05f, -2.9f), 0, false);
             yield return Appuyer(Key.T);
             Object.FindAnyObjectByType<Piratage>().Executer("scan", Outil.Telephone);

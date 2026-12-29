@@ -1,6 +1,6 @@
 # Suivi de Belhorizon
 
-Mis à jour : 27 décembre 2026. Tenu par la commande `/producteur`.
+Mis à jour : 29 décembre 2026. Tenu par la commande `/producteur`.
 
 « Validé » veut dire : Arthur l'a dit. Une chose finie mais pas essayée par lui reste dans « À valider ».
 
@@ -16,8 +16,8 @@ Le reste du jeu (galerie marchande, sous-sols, tour Altéa, Cœur) vient après.
 | Rez-de-chaussée et palier | Validés, sauf chaîne, ascenseur et sons |
 | Agence : plan C, garde, caméra, difficulté | Validés |
 | Agence : objets et décoration | Validés, dans Unity |
-| Agence : rue et façade | Rue validée en cubes gris. Façade A choisie, pas encore dans Unity. Objets du dehors en cours, en A et B |
-| Histoire et textes de la démo | Choisis (`docs/histoire.md`). Pas dans le jeu : attendent la fin de la rue, à la demande d'Arthur |
+| Agence : rue et façade | Façade, objets et effets de nuit posés dans Unity, à valider par Arthur. Sol extérieur à refaire, en A et B |
+| Histoire et textes de la démo | Choisis (`docs/histoire.md`). Les sept textes de l'appartement sont dans le jeu, à valider. Le reste (Moka, dessins, agence) attend |
 | Apparence du garde | Validé dans Unity. Garde B (gilet clair, casquette souple) : marche, tourne la tête, court et tend la main quand il attrape |
 | Musique et sons d'ambiance | Pas commencé |
 | Test par de vrais joueurs | Pas commencé |
@@ -33,7 +33,7 @@ Objets et décoration de l'agence, pièce par pièce, deux dessins A et B.
 | 3. Archives et pause | Choisi : étagère A, machine à café A sans « CAF-01 », murs de la pause A, murs des archives A, meuble de la pause A (comptoir) |
 | 4. Chef et serveur | Choisi : bureau du chef A, placard du chef A, serveur A. murs du chef A, murs du serveur B |
 | 5. Façade, sols, murs et lumière | En cours : sol B et habillage des murs B choisis (fresque de Belhorizon la nuit). Lumière B choisie. Tout est dans Unity et validé. Façade A, « Altéa neuve », choisie, à mettre dans Unity |
-| 6. Dehors | Objets de la rue en cours, en A et B, avec une voiture différente à chaque fois. Ensuite : effets visuels de nuit |
+| 6. Dehors | Objets et effets de nuit dans Unity, à valider. À faire : le sol extérieur (trottoir, cour, route), en A et B. Encore en cubes gris : bâtiment de droite, immeubles au loin, clôture du jardin |
 | Mise dans Unity | Objets des pièces 1 à 4 validés par Arthur dans Unity. Murs du chef et du serveur, sol, fresque et lumière ajoutés et validés le 27 décembre |
 
 Petites corrections faites pour la pièce 3 et relues en photo : petits mots plus épais, affiche orange moins tachetée.
@@ -42,11 +42,11 @@ Petites corrections faites pour la pièce 3 et relues en photo : petits mots plu
 
 Tout est choisi par Arthur et écrit dans `docs/histoire.md`. Ordre prévu :
 
-1. Sept textes à changer dans `fr.txt` : début, règle 7 (fichier et pensée), cartes, cassette, deux phrases du tableau. Vérifier que les plus longs tiennent à l'écran.
+1. Fait le 29 décembre : sept textes changés dans `fr.txt` (début, règle 7, cartes, cassette, deux phrases du tableau).
 2. Journal de Moka : petit changement de code, pour qu'il montre deux fichiers.
 3. À dessiner en A et B : traits de taille d'Elias, petit papier du chef, boîte 12 et ses lettres.
 
-Un mot de la règle 7 à confirmer par Arthur : « Dernière réouverture au matin », au lieu de « Dernière ouverture ».
+Règle 7 : « Dernière ouverture au matin », confirmé par Arthur le 29 décembre 2026.
 
 ## À valider par Arthur (déjà dans Unity)
 
@@ -67,7 +67,6 @@ Les petits réglages pas encore décidés sont dans `CLAUDE.md`, « Pas encore d
 ## Risques
 
 - **Taille du jeu** : trois missions et le Cœur restent à faire. Finir la démo avant d'ajouter des idées.
-- **Travail pas sauvegardé** : garde, rue, façade, histoire et plans de la galerie sont seulement sur l'ordinateur, pas dans un commit. Deux discussions écrivent dans les mêmes dossiers.
 
 ## Plus tard
 
@@ -173,3 +172,15 @@ Mètres, origine en bas à gauche, X à droite, Z vers le haut. Niveau de 24 × 
 - 27 décembre 2026 : objets de la rue choisis par Arthur : voiture d'Elias B, camionnette A, réverbère A, poubelles B, coin de trottoir A (`docs/propositions/rue-objets/`, code `Blender/propositions/age7/`). Pas encore dans Unity.
 - 27 décembre 2026 : trois voitures garées A, portail et mur de la cour A, choisis par Arthur ; poubelles B confirmées. Tous les objets de la rue sont choisis, rien n'est encore dans Unity. Reste à choisir : les effets de nuit.
 - 27 décembre 2026 : effets de nuit A et C choisis ensemble par Arthur : brume basse, halo des lampes, papillons, étoiles, feuilles au vent, fenêtres au loin qui s'allument et s'éteignent. Façade, objets et effets en cours d'import dans Unity.
+- 27 décembre 2026 : façade, objets et effets de nuit de la rue posés dans Unity, pas encore essayés par Arthur. Images de `docs/niveaux/` à refaire. Demande d'Arthur pour la prochaine fois : refaire aussi le sol de l'extérieur. Arrêt pour ce soir.
+- 29 décembre 2026 : commande `/maxime` créée, 16 règles validées par Arthur. Contrôle rapide obligatoire après chaque création ou modification dans le jeu (ajouté dans `CLAUDE.md`), contrôle complet sur demande. Pas encore essayée.
+- 29 décembre 2026 : fin de l'appartement débloquée : la porte de l'immeuble dit « Verrouillée par le réseau » et l'indice de Moka envoie au local technique. Le bandeau de Moka passe sous l'objectif quand ils se touchent. Validé par Arthur. Règle ajoutée à `/maxime` à sa demande : chaque appareil électrique est branché à une prise ; objets existants pas encore contrôlés.
+- 29 décembre 2026 : contrôle des prises électriques par Maxime, appartement et rez-de-chaussée. Aucune prise de courant dans l'appartement. À brancher : Moka, lampe du salon, lampe de bureau d'Elias, lampe de chevet d'Hélène, boîtier réseau, fer à souder de l'atelier. Radio : à brancher ou à dire sur piles. Rez-de-chaussée : rien à dire. Rien corrigé, Arthur choisit.
+- 29 décembre 2026 : radio sur piles, choix d'Arthur, écrit dans sa fiche (`fr.txt`). Prises et fils des six appareils dessinés en A et B (`docs/propositions/prises/`, code `Blender/propositions/prises/`), en attente de son choix. Rien dans Unity.
+- 29 décembre 2026 : prises et fils A, « À l'ancienne » (prises rondes en porcelaine, fil noir souple), choisis par Arthur pour les six appareils. Pas encore dans Unity.
+- 29 décembre 2026 : prises A à poser dans Unity plus tard. La porte d'Hélène reste ouverte pour l'instant, Arthur la fera refermer quand ce sera finalisé (`heleneFermee = true` dans `ConstructeurReveil.cs`, puis test `La_Chambre_D_Helene_Reste_Verrouillee`, qui échoue d'ici là).
+- 29 décembre 2026 : contrôle complet de l'appartement par Maxime, « pas encore prêt ». Points 1, 2, 3, 4, 5 et 10 corrigés à la demande d'Arthur : un but par étape (Moka, téléphone, ordinateur, chambre, puis trois pour la sortie), Elias refuse de sortir avant la fin de l'enquête, sept textes d'histoire dans le jeu, pensée devant la penderie sans téléphone, vibration devant le dressing enlevée, indice de Moka sans commande à taper. Aussi corrigé : la touche « reposer » cachait la fin des longs papiers. Dix tests touchés réussis. À valider par Arthur.
+- 29 décembre 2026 : nouvelle lecture des objets, demandée par Arthur : les douze papiers et objets viennent devant la caméra, fond légèrement flou, texte et touche sur une bande bleu nuit en bas. Aucune main pendant la lecture, et main droite immobile sur l'ordinateur, à sa demande. Badge corrigé. Six corrections de Maxime faites : lettres disparues (cause jamais reproduite, police maintenant fixe et surveillée par un test), cadres superposés, indice de Moka dans le local technique, bandeau de Moka sur l'onglet, « P-02 » sur « Chambre d'Elias », phrase sur « Quatre zones ». Textes raccourcis ou écrits pour l'occasion, à relire par Arthur : `indice.brancheRez`, `piece.carnet`, `mot.ascenseur`, `mot.colis`, `mot.lettres`, `mot.cartes`, `mot.carnet`, `mot.dessin`. Scène reconstruite, tests touchés réussis. À valider par Arthur. Images de `docs/niveaux/` pas refaites.
+- 29 décembre 2026 : nouveau contrôle complet de Maxime, aucun bloquant. Les trois points gênants corrigés à la demande d'Arthur : l'annonce ne passe plus sur une pensée, une pensée attend la fin d'une lecture, et l'indice de Moka parle de l'ordinateur au deuxième appui tant que la lampe n'est pas essayée. Quatre tests touchés réussis, scène reconstruite. À valider par Arthur. Détails restants, pas corrigés : « E lire » sur le mot de l'ascenseur, titre de la lettre d'Altéa au bord du bandeau, « quatre clés » barré par une ligne, « regarder » et « lire » pour le même geste.
+- 29 décembre 2026 : Arthur a essayé et validé l'appartement : lecture des objets devant la caméra, main droite immobile, corrections de Maxime et textes. Restent les quatre détails, les prises A et la porte d'Hélène.
+- 29 décembre 2026 : images des quatre niveaux refaites (`docs/niveaux/`), tout le travail sauvegardé sur GitHub à la demande d'Arthur. Décisions : un seul mot pour « regarder » et « lire », les trois autres détails de Maxime sont oubliés, prises A à mettre dans Unity maintenant, puis ascenseur un peu plus gros avec le bouton d'appel dessus.

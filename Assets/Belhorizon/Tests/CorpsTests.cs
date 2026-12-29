@@ -153,6 +153,12 @@ namespace Belhorizon
             var plateau = GameObject.Find("Clavier").transform;
             Assert.Less(corps.MainGauche.y, plateau.position.y, "la main gauche porte l'ordinateur par-dessous");
             Assert.Greater(corps.MainDroite.y, plateau.position.y, "la droite est au-dessus du clavier");
+            Vector3 main = plateau.InverseTransformPoint(corps.MainDroite);
+            for (int i = 0; i < 30; i++)
+            {
+                yield return null;
+                Assert.Less(Vector3.Distance(main, plateau.InverseTransformPoint(corps.MainDroite)), 0.001f, "la main droite bouge");
+            }
             Dehors("ordinateur", 50, 2.4f);
             Dehors("ordinateur-cote", 90, 2.4f);
             Capturer("yeux-ordinateur", vue);
