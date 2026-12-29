@@ -24,7 +24,6 @@ aide.prendreOrdinateur = {0} prendre l’ordinateur
 aide.clavier = {0} taper le code
 aide.verrouillee = Verrouillée
 aide.verrouilleeReseau = Verrouillée par le réseau
-aide.lire = {0} lire
 aide.prendreCle = {0} prendre la clé
 aide.ouvrir = {0} ouvrir
 aide.fermeeCle = Fermée à clé

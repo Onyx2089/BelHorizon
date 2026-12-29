@@ -26,7 +26,7 @@ namespace Belhorizon
         public Transform Modele => modele;
 
         protected override bool EnService => apres == null || !apres.gameObject.activeInHierarchy;
-        public override string Invite => Ouvert ? "aide.reposer" : "aide.lire";
+        public override string Invite => Ouvert ? "aide.reposer" : "aide.regarder";
 
         public override void Utiliser() => Montrer(!Ouvert);
 

@@ -1,5 +1,6 @@
 """Objets de la chambre d'Elias choisis par Arthur sur photos. Toujours à facettes, au bruit de Perlin. Les images sont à plat."""
 from cuisine_objets import *
+from tampon_helene import TAILLE, encrer
 
 
 TR = lambda x, y, z=0, a=0, axe="Z": Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(a), 4, axe)
@@ -68,6 +69,7 @@ def lettres(o):
 def carteposee(o, i):
     """Carte de l'éventail. La dernière, dessus, est à part : Elias la prend en main pour la lire."""
     a = -34 + i * 12; carte_(o, TR(0.18 + 0.0002 * i, -0.13, 0.004 + i * 0.0017, -a) @ Matrix.Translation((0, 0.085, 0)), 0.1, 0.14, FONDS[(i * 5) % 6], i % 5, i + 3)
+    encrer(o, lambda u, v: TR(0.18 + 0.0002 * i, -0.13, 0.004 + i * 0.0017, -a) @ Vector((0.028 + u, 0.085 - 0.048 + v, 0.0018)), tour=8, g=3 + (i - 6) * 7)
 
 def armoire(o):
     # Bois clair, portes à cadre, poignées de laiton, autocollants

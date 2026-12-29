@@ -99,7 +99,8 @@ namespace Belhorizon
         static Transform Feuille(string nom, Transform parent, float x, float y, float z) => Modele(nom, parent, new Vector3(x, y, z), Couleurs()).transform;
 
         // L'objet lu vient devant les yeux. Face et haut : de son texte, tel qu'il est posé dans le décor.
-        static void LuDePres(MotAffiche papier, Lecture lecture, Transform modele, Vector3 face, Vector3 haut)
+        // recul : 2 le montre deux fois plus petit, pour un objet épais qui viendrait trop près des yeux.
+        static void LuDePres(MotAffiche papier, Lecture lecture, Transform modele, Vector3 face, Vector3 haut, float recul = 1)
         {
             foreach (var morceau in modele.GetComponentsInChildren<Transform>()) morceau.gameObject.isStatic = false;
             Quaternion droit = Quaternion.Inverse(Quaternion.LookRotation(haut, face));
@@ -112,7 +113,7 @@ namespace Belhorizon
                     max = Vector3.Max(max, p);
                 }
             Regler(papier, ("lecture", lecture), ("modele", modele), ("pose", (droit * modele.rotation).eulerAngles),
-                ("milieu", modele.InverseTransformPoint(Quaternion.Inverse(droit) * ((min + max) / 2f))), ("mesure", new Vector2(max.x - min.x, max.z - min.z)));
+                ("milieu", modele.InverseTransformPoint(Quaternion.Inverse(droit) * ((min + max) / 2f))), ("mesure", new Vector2(max.x - min.x, max.z - min.z) * recul));
         }
 
         // Le flou très léger, la petite lumière et la bande de texte, pour les objets lus de près.

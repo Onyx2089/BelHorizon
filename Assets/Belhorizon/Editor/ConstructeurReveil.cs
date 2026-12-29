@@ -286,7 +286,7 @@ namespace Belhorizon
             plan.murs = murs.ToArray();
             // Ce qui est piratable, ou caché, n'est pas dessiné : le joueur le découvre avec ses outils.
             var absents = new HashSet<string> { "Lampe", "Radio", "Interphone", "Prise réseau", "Téléphone", "Moka", "Chaise de Moka", "Mur d'enquête", "Porte d'Elias", "Ordinateur", "Bureau de l'atelier", "Petit meuble de l'atelier" };
-            var meubles = Meubles.Where(m => !absents.Contains(m.nom) && !m.nom.StartsWith("Penderie") && !m.nom.StartsWith("Oreiller"))
+            var meubles = Meubles.Where(m => !absents.Contains(m.nom) && !m.nom.StartsWith("Penderie") && !m.nom.StartsWith("Oreiller") && !m.nom.StartsWith("Plante pendue"))
                 .Select(m => new PlanNiveau.Meuble { rect = Rect.MinMaxRect(m.x1, m.z1, m.x2, m.z2) }).ToList();
             meubles.Add(new PlanNiveau.Meuble { rect = Rect.MinMaxRect(7.4f, 3.1f, 8.8f, 3.75f) });
             plan.meubles = meubles.ToArray();

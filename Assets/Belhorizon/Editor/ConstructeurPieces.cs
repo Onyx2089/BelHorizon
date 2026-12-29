@@ -11,6 +11,7 @@ namespace Belhorizon
             ("Cuisine", 0, 0, 0, new string[0]),
             ("CuisineObjets", 0, 0, 0, new string[0]),
             ("SuspensionCuisine", 2.2f, 0, 9.1f, new string[0]),
+            ("PlantesCuisine", 0, 0, 0, new[] { "Plante de la cuisine", "Plante pendue, cuisine" }),
             ("PlanTravailHaut", 1.66f, 0, 11.565f, new[] { "Plan de travail, haut" }),
             ("PlanTravailGauche", 0.435f, 0, 10.425f, new[] { "Plan de travail, gauche" }),
             ("TableCuisine", 2.2f, 0, 9.1f, new[] { "Table de la cuisine" }),
@@ -29,6 +30,7 @@ namespace Belhorizon
         {
             ("ChambreElias", 0, 0, 0, new string[0]),
             ("EliasObjets", 0, 0, 0, new string[0]),
+            ("PrisesElias", 0, 0, 0, new string[0]),
             ("ArmoireElias", 0.775f, 0, 7.05f, new[] { "Armoire d'Elias" }),
             ("LitElias", 0.775f, 0, 4.225f, new[] { "Lit d'Elias", "Oreiller d'Elias" }),
             ("CartesElias", 0.95f, 0.5f, 4.2f, new string[0]),
@@ -40,6 +42,8 @@ namespace Belhorizon
         {
             ("ChambreHelene", 0, 0, 0, new string[0]),
             ("HeleneObjets", 0, 0, 0, new string[0]),
+            ("PrisesHelene", 0, 0, 0, new string[0]),
+            ("PlanteHelene", 0, 0, 0, new[] { "Plante pendue, Hélène" }),
             ("Bibliotheque", 9.31f, 0, 11.3f, new[] { "Bibliothèque" }),
             ("LitHelene", 11.925f, 0, 10.75f, new[] { "Lit d'Hélène", "Oreiller d'Hélène" }),
             ("Chevet", 12.475f, 0, 9.3f, new[] { "Chevet d'Hélène" }),
@@ -50,6 +54,8 @@ namespace Belhorizon
         {
             ("SalleDeBain", 0, 0, 0, new string[0]),
             ("BainObjets", 0, 0, 0, new string[0]),
+            ("PlanteLavabo", 0, 0, 0, new string[0]),
+            ("Toilettes", 0, 0, 0, new[] { "Toilettes" }),
             ("PorteBain", 9.155f, 0, 5.46f, new string[0]),
             ("Lavabo", 12.5f, 0, 5.65f, new[] { "Lavabo" }),
             ("Baignoire", 11.925f, 0, 3.625f, new[] { "Baignoire" }),
@@ -61,13 +67,14 @@ namespace Belhorizon
             ("EscalierBeton", 0, 0, 0, new string[0]),
             ("GrillePalier", 0, 0, 0, new string[0]),
             ("PalierObjets", 0, 0, 0, new string[0]),
-            ("Ascenseur", 6.69f, 0, 1.0f, new[] { "Ascenseur" }),
+            ("Ascenseur", 6.69f, 0, 1.15f, new[] { "Ascenseur" }),
         };
 
         static readonly (string modele, float x, float y, float z, string[] cubes)[] ObjetsAtelier =
         {
             ("Atelier", 0, 0, 0, new string[0]),
             ("AtelierObjets", 0, 0, 0, new string[0]),
+            ("PrisesAtelier", 0, 0, 0, new string[0]),
             ("CableAtelier", 0, 0, 0, new string[0]),
             ("SuspensionAtelier", 9.7f, 0, 1.75f, new string[0]),
             ("BureauAtelier", 10.125f, 0, 1.9f, new[] { "Bureau de l'atelier" }),
@@ -88,8 +95,9 @@ namespace Belhorizon
             foreach (var morceau in piece.Find("FourVentilateur").GetComponentsInChildren<Transform>()) morceau.gameObject.isStatic = false;
 
             piece = Piece("Chambre d'Elias, objets", racine, meubles, ObjetsElias, couleurs);
-            // La même ville, tournée, derrière la fenêtre de gauche.
-            var ville = Modele("Ville", piece, new Vector3(12, 0, -1.2f), couleurs);
+            // La même ville, tournée, derrière les fenêtres de gauche : la chambre d'Elias et la cuisine.
+            // 5 cm plus bas : les deux sols se croisent dans le coin, ils ne doivent pas clignoter.
+            var ville = Modele("Ville", piece, new Vector3(12, -0.05f, -1.2f), couleurs);
             ville.name = "Ville, côté gauche";
             ville.transform.localRotation = Quaternion.Euler(0, -90, 0);
             Ampoule("Lumière du bureau d'Elias", piece, new Vector3(2.7f, 1.02f, 3.46f), chaud, 1.1f, 5, LightShadows.Soft);

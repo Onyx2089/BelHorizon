@@ -25,7 +25,8 @@ namespace Belhorizon
             ("Façade, haut, milieu", 7.85f, 12, 10.35f, 12, 0),
             ("Façade, haut, droite", 11.85f, 12, 13, 12, 0),
             ("Façade, gauche, bas", 0, 3, 0, 4.55f, 0),
-            ("Façade, gauche, haut", 0, 6.05f, 0, 12, 0),
+            ("Façade, gauche, milieu", 0, 6.05f, 0, 9.15f, 0),
+            ("Façade, gauche, haut", 0, 10.65f, 0, 12, 0),
             ("Façade, droite", 13, 3, 13, 12, 0),
             ("Mur du palier, gauche", 0, 3, 5, 3, 0),
             ("Mur du palier, milieu", 6, 3, 7.6f, 3, 0),
@@ -65,6 +66,7 @@ namespace Belhorizon
             ("Fenêtre du salon", 5.15f, 12, 7.85f, 12),
             ("Fenêtre d'Hélène", 10.35f, 12, 11.85f, 12),
             ("Fenêtre d'Elias", 0, 4.55f, 0, 6.05f),
+            ("Fenêtre de la cuisine", 0, 9.15f, 0, 10.65f),
         };
 
         // X min, Z min, X max, Z max lus sur le plan complet. Bas et haut choisis d'après la vue 3D.
@@ -72,6 +74,10 @@ namespace Belhorizon
         {
             ("Plan de travail, haut", 0.12f, 11.25f, 3.2f, 11.88f, 0, 0.9f, false),
             ("Plan de travail, gauche", 0.12f, 9.6f, 0.75f, 11.25f, 0, 0.9f, false),
+            ("Plante de la cuisine", 0.25f, 7.87f, 0.75f, 8.37f, 0, 0.6f, true),
+            // Une plante pendue arrive à hauteur des yeux : on ne passe pas la tête dedans.
+            ("Plante pendue, cuisine", 0.12f, 9.24f, 0.45f, 9.6f, 1.3f, 2.1f, true),
+            ("Plante pendue, Hélène", 9.75f, 11.3f, 10.15f, 11.7f, 1.05f, 2.1f, true),
             ("Table de la cuisine", 1.5f, 8.6f, 2.9f, 9.6f, 0, 0.75f, false),
             ("Armoire d'Elias", 0.15f, 6.7f, 1.4f, 7.4f, 0, 2f, true),
             ("Lit d'Elias", 0.15f, 3.15f, 1.4f, 5.3f, 0, 0.5f, false),
@@ -105,8 +111,9 @@ namespace Belhorizon
             ("Chevet d'Hélène", 12.1f, 8.9f, 12.85f, 9.7f, 0, 0.6f, true),
             ("Commode d'Hélène", 9.4f, 7.15f, 11, 7.7f, 0, 0.9f, true),
             ("Lavabo", 12.15f, 5.2f, 12.85f, 6.1f, 0, 0.85f, false),
+            ("Toilettes", 9.84f, 3.12f, 10.32f, 3.85f, 0, 0.9f, false),
             ("Baignoire", 11, 3.15f, 12.85f, 4.1f, 0, 0.6f, false),
-            ("Ascenseur", 6.2f, 0.2f, 7.09f, 1.82f, 0, Plafond, true),
+            ("Ascenseur", 6.165f, 0.18f, 7.09f, 2.12f, 0, Plafond, true),
             ("Bureau de l'atelier", 9.2f, 1.55f, 11.05f, 2.25f, 0, 0.75f, false),
             ("Ordinateur", 9.7f, 1.65f, 10.4f, 2.15f, 0.75f, 0.8f, true),
             ("Petit meuble de l'atelier", 7.4f, 1.4f, 7.8f, 1.8f, 0, 0.75f, true),

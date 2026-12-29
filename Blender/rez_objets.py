@@ -220,9 +220,9 @@ def feuille_scotchee(o, k, feuille, F=-0.46):
     f, l, h, x, v, a = feuille
     aumur(o, f, l, h, x, v, a, 0.02, 3 + k * 3, F - 0.002)
     for s in (-1, 1): sur(o, lambda q: q.boite(-0.03, -0.006, -0.011, 0.03, -0.0046, 0.011, "Plaid", 0), TR(x + s * (l / 2 - 0.012), F - 0.002, v + h / 2 - 0.006) @ Matrix.Rotation(math.radians(-42 * s), 4, "Y"))
-def ascenseur(o, haut=2.695, feuilles=FEUILLES_BAS):
-    """La gaine monte jusqu'au plafond : l'ascenseur continue à l'étage du dessus."""
-    F, L, D, HP = -0.46, 0.8, 0.62, 2.2  # avant, demi-largeur, demi-ouverture, haut des portes
+def ascenseur(o, haut=2.695, feuilles=FEUILLES_BAS, grand=False):
+    """La gaine monte jusqu'au plafond : l'ascenseur continue à l'étage du dessus. grand : plus large, bouton d'appel sur la façade."""
+    F, L, D, HP = (-0.5, 0.95, 0.73, 2.25) if grand else (-0.46, 0.8, 0.62, 2.2)  # avant, demi-largeur, demi-ouverture, haut des portes
     # Gaine : montants, linteau jusqu'au plafond, corniche, fond noir
     t = trio("MetalFonce"); pl = lambda *q, g: mou(o, *q, 0.01, t, g, bosse=0.003, pas=0.14)
     pl(-L, F, 0, -D, 0.4, haut, g=2); pl(D, F, 0, L, 0.4, haut, g=5); pl(-D - 0.01, F, HP, D + 0.01, 0.4, haut, g=8); pl(-L - 0.02, F - 0.025, haut - 0.07, L + 0.02, 0.4, haut, g=11); o.boite(-D - 0.01, F + 0.26, 0, D + 0.01, 0.392, HP + 0.02, "PlastiqueNoir", 0); o.boite(-D, F - 0.025, 0, D, F + 0.26, 0.02, "NezMarche", 0.003)
@@ -237,5 +237,6 @@ def ascenseur(o, haut=2.695, feuilles=FEUILLES_BAS):
     for x, s in ((-0.27, 1), (0.27, -1)): mou(o, x - 0.07, F - 0.014, z - 0.07, x + 0.07, F + 0.004, z + 0.07, 0.005, trio("PlastiqueNoir"), 3, bosse=0.001, pas=0.06); sur(o, lambda q: fo(q, [(0, 0.04 * s), (-0.042 * s, -0.032 * s), (0.042 * s, -0.032 * s)], trio("MetalClair"), 0.003, 0.04, 2), TR(x, F - 0.0165, z) @ MURM)
     # Feuilles scotchées, différentes à chaque étage
     for k, q in enumerate(feuilles): feuille_scotchee(o, k, q, F)
-    # Bouton d'appel, sur le mur du fond
-    mou(o, -0.965, 0.375, 1.0, -0.88, 0.396, 1.22, 0.005, trio("MetalClair"), 3, bosse=0.001, pas=0.05); [bouton_y(o, -0.9225, v, 0.376, 0.017, 0.009, trio("PlastiqueNoir"), 10) for v in (1.07, 1.15)]
+    # Bouton d'appel : sur le montant de droite, ou sur le mur du fond
+    bx, by = ((D + L) / 2 + 0.005, F - 0.018) if grand else (-0.9225, 0.375)
+    mou(o, bx - 0.0425, by, 1.0, bx + 0.0425, by + 0.021, 1.22, 0.005, trio("MetalClair"), 3, bosse=0.001, pas=0.05); [bouton_y(o, bx, v, by + 0.001, 0.017, 0.009, trio("PlastiqueNoir"), 10) for v in (1.07, 1.15)]

@@ -1,5 +1,6 @@
 """Poubelles, lettres, robinet, extincteur, interphone, vélos et porte-manteau, choisis par Arthur sur photos. Tout regarde vers -Y, rez.py les tourne."""
 from rez_objets import *
+from tampon_helene import TAILLE, encrer
 main.LETTRES["L"] = (.85, [[(.12, 1.85), (.08, .02), (.8, .06)]])
 R3 = lambda t, a="Z": Matrix.Rotation(math.radians(t), 4, a)
 
@@ -88,7 +89,7 @@ def renvoi(g):
     """Enveloppe écrite par Hélène à Altéa, tamponnée RETOUR."""
     def f(d, a, b):
         fo(d, R4(-a, -b, a, b), (("Papier", "PapierOmbre", "PhotoBlanc"), ("PapierJauni", "PapierOmbre", "Papier"))[g % 2], 0, 0.035, g, 14); timbre(d, a - 0.021, b - 0.022, ("RougeEmail", "LivreVert", "BleuEmail")[g % 3], g); mn(d, "Altéa", -a * 0.42, b * 0.42, 0.013, "BleuSombre", g, 2); griffe(d, -a * 0.8, b * 0.05, 0.07, "BleuSombre", g); griffe(d, -a * 0.8, -b * 0.18, 0.05, "BleuSombre", g + 2)
-        q = Objet("q"); [fo(q, R4(*z), "RougeEmail", 0.03, 1) for z in ((-0.062, -0.0195, 0.062, -0.0165), (-0.062, 0.0165, 0.062, 0.0195), (-0.062, -0.0165, -0.059, 0.0165), (0.059, -0.0165, 0.062, 0.0165))]; tx(q, "RETOUR", 0, 0, 0.0195, "RougeEmail", 0.035); fusion(q, Objet("z")); pose_(d, q, TR(a * 0.18, -b * 0.42, 0, (9, -8, 12)[g % 3]))
+        q = Objet("q"); [fo(q, R4(*z), "RougeEmail", 0.03, 1) for z in ((-0.062, -0.0195, 0.062, -0.0165), (-0.062, 0.0165, 0.062, 0.0195), (-0.062, -0.0165, -0.059, 0.0165), (0.059, -0.0165, 0.062, 0.0165))]; tx(q, "RETOUR", 0, 0, 0.0195, "RougeEmail", 0.035); fusion(q, Objet("z")); pose_(d, q, TR(a * 0.18, -b * 0.42, 0, (9, -8, 12)[g % 3])); encrer(d, lambda u, v: Vector((-a * 0.7 + u, -b * 0.58 + v, 0.05)), tour=-10, g=g)
     return f
 def enveloppe(o, M, g, l=0.24, h=0.15, corne=0.012):
     def f(u, v, d): c = lisse((abs(u) * 2 / l - 0.3) / 0.7) * lisse((abs(v) * 2 / h - 0.2) / 0.8) * max(0, 0.45 + perlin(Vector((u * 9 + g, v * 9, g * 1.7)))); return M @ Vector((u, v, 0.0025 + d + corne * c))

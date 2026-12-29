@@ -6,6 +6,7 @@ from mathutils import Vector
 from outils import *
 from helene_objets import *
 from murs import murs
+from tampon_objets import boite_encre, tampon_liege
 
 random.seed(23)
 
@@ -38,10 +39,12 @@ o = Objet("HeleneObjets")
 # Livre ouvert et lampe à vitrail sur le chevet
 pose(o, livresh, 12.33, 9.14, 0.6, -90); pose(o, lampeh, 12.62, 9.5, 0.6, 20)
 # Miroir cassé au-dessus de la commode, ses éclats dessous, la photo, le coffret et le bouquet fané
-pose(o, miroirh, 10.2, 7.11, 1.55, 180); pose(o, cadreh, 9.65, 7.38, 0.9, 170); pose(o, boiteh, 10.32, 7.41, 0.9, 6); pose(o, fleursh, 10.74, 7.4, 0.9)
+pose(o, miroirh, 10.2, 7.11, 1.55, 180); pose(o, cadreh, 9.65, 7.38, 0.9, 170); pose(o, boiteh, 10.32, 7.41, 0.9, 6); pose(o, fleursh, 10.74, 7.4, 0.9); pose(o, boite_encre, 9.97, 7.5, 0.9005, 180)
 # Tableau au-dessus du lit, et tapis
 pose(o, tableauh, 12.891, 10.75, 1.65, -90)
 o.boite(9.75, 8.1, 0.006, 11.75, 9.6, 0.014, "Plaid", 0); o.boite(9.85, 8.2, 0.01, 11.65, 9.5, 0.017, "CouetteRose", 0)
 for y in (8.45, 9.25): o.boite(9.85, y - 0.02, 0.012, 11.65, y + 0.02, 0.0185, "Plaid", 0)
 o.fini()
+# Le tampon fleur, à part : Elias le prend pour le regarder
+o = Objet("LuTampon", (9.97, 7.5, 0.9005)); pose(o, tampon_liege, 0, 0, 0, 180); o.fini()
 enregistre("chambre_helene")

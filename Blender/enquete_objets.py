@@ -1,5 +1,6 @@
 """Tableau d'enquête d'Hélène, ses quatre pièces à trouver et le lecteur de cassette. Choisis par Arthur sur photos."""
 from salon_objets import *
+from tampon_helene import TAILLE, encrer
 import main
 
 main.LETTRES.update({"L": (1.0, [[(.12, 1.8), (.08, 0)], [(.06, .02), (.9, .08)]]), "é": (.8, [[(.08, .5), (.62, .6), (.4, 1), (.05, .5), (.35, 0), (.75, .2)], [(.3, 1.35), (.55, 1.65)]]),
@@ -68,6 +69,7 @@ def carnet(o, U, V, t):
     for k in range(4): x = -0.062 + k * 0.05; clef(o, P, x, -0.068, 0.95, "OrangeSombre" if k == 0 else "Encre", e)
     traits(o, [[(-0.062 + 0.024 * math.cos(k * .5 + 1), -0.066 + 0.044 * math.sin(k * .5 + 1) * (1 + .01 * k)) for k in range(14)]], lambda u, v: P(u, v, e + 0.004), 0.0034, "FilRouge")
     ecrit(o, "quatre clés", lambda u, v: P(u + 0.012, v - 0.128, e + 0.002), 0.0115, 0.0028, "Encre", 6)
+    encrer(o, lambda u, v: P(0.094 + u, 0.084 + v, e + 0.0008), TAILLE / 0.6, 10, 5)  # la page est posée à 0,6 de cette taille
     return epingle(o, P(0.012, 0.143, 0.001), "LivreBleu")
 PIECES = {"badge": (badge, 0.17, 0.235), "cassette": (cassette, 0.225, 0.145), "lettre": (lettre, 0.24, 0.32), "carnet": (carnet, 0.24, 0.3)}
 def place_vide(o, nom, U, V, t):

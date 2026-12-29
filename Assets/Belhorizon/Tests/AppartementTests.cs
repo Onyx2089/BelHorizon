@@ -84,7 +84,8 @@ namespace Belhorizon
             Piece("chambre d'Elias", 2, 6, 4, 4.6f);
             Piece("chambre d'Hélène", 10, 8.5f, 4, 5);
             Piece("salle de bain", 10, 5.5f, 4, 4);
-            Piece("palier", 5, 2, 7, 2.9f);
+            // À côté de l'ascenseur, qui monte jusqu'au plafond.
+            Piece("palier", 5, 2.5f, 7, 2.9f);
             Piece("atelier", 8.5f, 1, 4, 2.9f);
 
             void Passage(string nom, float x, float z, bool versX, float largeur)
@@ -138,7 +139,8 @@ namespace Belhorizon
             // Ensuite : la chambre d'Elias est verrouillée et l'atelier caché.
             Parcourir();
             Assert.IsFalse(vus.Contains(new Vector2Int(26, 53)), "chambre d'Elias ouverte");
-            Assert.IsFalse(vus.Contains(new Vector2Int(110, 94)), "chambre d'Hélène ouverte");
+            // Sa porte reste ouverte exprès jusqu'à la finalisation : le contrôle revient dès qu'elle est fermée.
+            if (racine.Find("Meubles/Porte d'Hélène").gameObject.activeInHierarchy) Assert.IsFalse(vus.Contains(new Vector2Int(110, 94)), "chambre d'Hélène ouverte");
             Assert.IsFalse(vus.Contains(new Vector2Int(100, 11)), "atelier ouvert");
             Assert.IsTrue(vus.Contains(new Vector2Int(81, 41)), "dressing inaccessible");
             Assert.IsFalse(vus.Contains(new Vector2Int(81, 35)), "on traverse les vêtements");
@@ -165,6 +167,9 @@ namespace Belhorizon
             Atteint("chambre d'Elias", 2.6f, 5.3f);
             Atteint("chambre d'Hélène", 11, 9.4f);
             Atteint("salle de bain", 11, 5);
+            Atteint("toilettes", 10.1f, 4.2f);
+            Atteint("lavabo", 11.8f, 5.6f);
+            Atteint("fenêtre de la cuisine", 1.1f, 10);
             Atteint("penderie", 8.1f, 3.5f);
             Atteint("atelier, ordinateur", 10, 1.1f);
             Debug.Log("DIAG surface au sol : " + (vus.Count * 0.01f).ToString("0.0") + " m²");
@@ -349,7 +354,7 @@ namespace Belhorizon
                 ("rez-22-bacs", 7f, 1.65f, 2.2f, 180f, 24f), ("rez-23-retours", 9f, 1.5f, 1.9f, 162f, 42f), ("rez-24-robinet", 8.9f, 1.4f, 1.55f, 100f, 34f), ("rez-25-extincteur", 9.5f, 1.4f, 3.5f, 176f, 10f), ("rez-26-interphone", 0.6f, 1.45f, 3.7f, 344f, 34f),
                 ("rez-27-velos", 11.6f, 1.65f, 5f, 0f, 24f), ("rez-28-petitvelo", 12.1f, 1.4f, 5.9f, 90f, 36f), ("rez-29-casques", 11.1f, 1.6f, 6.05f, 270f, 6f),
                 ("rez-30-tuyaux", 1f, 1.65f, 3.4f, 78f, -14f), ("rez-31-milieu", 7.5f, 1.65f, 3f, 10f, -24f), ("rez-32-cables", 14.1f, 1.65f, 3f, 78f, -16f), ("rez-33-compteurs", 15.5f, 1.65f, 3.5f, 0f, 14f), ("rez-34-serveur", 15.7f, 1.6f, 3.6f, 90f, 12f), ("rez-35-table", 15.2f, 1.6f, 2.9f, 180f, 30f), ("rez-36-lampe", 7.6f, 1.6f, 2.8f, 0f, -48f), ("rez-37-murvelos", 10f, 1.65f, 5.2f, 48f, 4f), ("rez-38-murlocal", 17f, 1.65f, 5f, 232f, 6f), ("rez-39-murbacs", 9.5f, 1.65f, 2f, 245f, 8f), ("rez-40-pied", 8.3f, 1.65f, 3f, 325f, 4f),
-                ("pal-1", 8.5f, 4.65f, 7.2f, 251f, 8f), ("pal-2", 3.05f, 3.15f, 7.45f, 123f, -22f), ("pal-3", 6.1f, 4.65f, 7.3f, 114f, 10f), ("pal-4", 7.05f, 4.5f, 5.85f, 266f, 6f), ("pal-5", 6.6f, 4.5f, 5.9f, 270f, -35f), ("pal-6", 3f, 3.1f, 5.7f, 88f, 24f) })
+                ("pal-1", 8.5f, 4.65f, 7.2f, 251f, 8f), ("pal-2", 3.05f, 3.15f, 7.45f, 123f, -22f), ("pal-3", 6.1f, 4.65f, 7.3f, 114f, 10f), ("pal-4", 7.05f, 4.5f, 5.85f, 266f, 6f), ("pal-5", 6.6f, 4.5f, 5.9f, 270f, -35f), ("pal-6", 3f, 3.1f, 5.7f, 88f, 24f), ("pal-7", 6.9f, 4.65f, 6.3f, 95f, 4f), ("rez-41-bouton", 7.5f, 1.5f, 5.4f, 96f, 12f) })
             {
                 vue.transform.SetPositionAndRotation(new Vector3(x, y, z), Quaternion.Euler(bas, angle, 0));
                 yield return null;
@@ -365,12 +370,48 @@ namespace Belhorizon
             Prendre("rez-plan", 1500, 720);
         }
 
+        [UnityTest]
+        public IEnumerator Images_Des_Prises()
+        {
+            string dossier = System.Environment.GetEnvironmentVariable("BELHORIZON_CAPTURES");
+            if (string.IsNullOrEmpty(dossier)) Assert.Ignore("seulement pendant les contrôles");
+            var vue = Camera.main;
+            elias.enabled = false;
+            foreach (var rendu in elias.GetComponentsInChildren<Renderer>()) rendu.enabled = false;
+            vue.transform.SetParent(null);
+            var lampe = vue.gameObject.AddComponent<Light>();
+            lampe.range = 5;
+            lampe.intensity = 1.2f;
+            Groupe("Lampes de l'atelier").Allumer(true, true);
+            foreach (var (nom, oeil, cible) in new[] { ("prise-lampe", new Vector3(5.6f, 1.5f, 7.7f), new Vector3(4.65f, 0.35f, 5.6f)), ("prise-moka", new Vector3(7.6f, 1.6f, 9.2f), new Vector3(7.3f, 0.55f, 11.6f)), ("prise-moka-pres", new Vector3(7.75f, 0.75f, 10.75f), new Vector3(8.1f, 0.15f, 11.85f)),
+                ("prise-elias", new Vector3(1.75f, 1.45f, 5), new Vector3(2.45f, 0.5f, 3.2f)), ("prise-helene", new Vector3(11.2f, 1.35f, 8), new Vector3(12.75f, 0.4f, 8.95f)), ("prise-atelier", new Vector3(8.3f, 1.5f, 2), new Vector3(9.6f, 0.4f, 2.5f)),
+                ("ville-salon", new Vector3(7f, 1.65f, 9.3f), new Vector3(6.55f, 1.62f, 12f)), ("ville-salon-gauche", new Vector3(7.45f, 1.65f, 11f), new Vector3(5.2f, 1.7f, 12f)), ("ville-salon-droite", new Vector3(5.6f, 1.65f, 11f), new Vector3(7.8f, 1.7f, 12f)), ("ville-helene", new Vector3(11.1f, 1.65f, 10.4f), new Vector3(11.1f, 1.7f, 12f)), ("ville-elias", new Vector3(1.2f, 1.65f, 5.3f), new Vector3(0f, 1.65f, 5.3f)), ("ville-elias-gauche", new Vector3(0.6f, 1.65f, 5.8f), new Vector3(0f, 1.65f, 5f)), ("ville-cuisine", new Vector3(1.3f, 1.65f, 9.9f), new Vector3(0f, 1.65f, 9.9f)), ("ville-cuisine-droite", new Vector3(0.7f, 1.65f, 9.4f), new Vector3(0f, 1.65f, 10.2f)), ("ville-sortie", new Vector3(-3.3f, -1.35f, -1.3f), new Vector3(-20f, -0.8f, -1.3f)), ("ville-sortie-hall", new Vector3(1.2f, -1.35f, -1.3f), new Vector3(-20f, -1.2f, -1.3f)), ("atelier-entree", new Vector3(7.75f, 1.65f, 2.6f), new Vector3(10.4f, 1.1f, 1.2f)), ("atelier-bureau", new Vector3(9.4f, 1.6f, 0.8f), new Vector3(10.6f, 0.85f, 2)), ("atelier-outils", new Vector3(8.9f, 1.6f, 2.6f), new Vector3(9.5f, 1.45f, 0.3f)), ("plantes-cuisine", new Vector3(3.95f, 1.65f, 9.95f), new Vector3(0.1f, 1.35f, 9.9f)), ("plantes-fenetre", new Vector3(1.7f, 1.6f, 10.15f), new Vector3(0.12f, 1.5f, 9.88f)), ("plantes-sol", new Vector3(3, 1.5f, 10.6f), new Vector3(0.4f, 0.7f, 8.3f)),
+                ("plante-helene", new Vector3(11.3f, 1.6f, 8.6f), new Vector3(9.95f, 1.4f, 11.5f)), ("plante-lavabo", new Vector3(11.4f, 1.5f, 5.1f), new Vector3(12.55f, 0.85f, 5.65f)), ("toilettes", new Vector3(10.6f, 1.6f, 6.2f), new Vector3(10.1f, 1, 3.3f)) })
+            {
+                lampe.enabled = !nom.StartsWith("atelier") && !nom.StartsWith("ville");
+                vue.transform.position = Monde(oeil.x, oeil.y, oeil.z);
+                vue.transform.LookAt(Monde(cible.x, cible.y, cible.z));
+                yield return null;
+                var image = new RenderTexture(1200, 675, 24);
+                vue.targetTexture = image;
+                vue.Render();
+                RenderTexture.active = image;
+                var texture = new Texture2D(1200, 675);
+                texture.ReadPixels(new Rect(0, 0, 1200, 675), 0, 0);
+                File.WriteAllBytes(Path.Combine(dossier, nom + ".png"), texture.EncodeToPNG());
+                RenderTexture.active = null;
+                vue.targetTexture = null;
+            }
+        }
+
         // On pousse Elias contre tout, dans 16 directions, debout puis accroupi. Il ne monte sur aucun meuble.
         // Le petit soulèvement dans un coin est corrigé par DeplacementElias, testé plus bas.
         [UnityTest]
         public IEnumerator Elias_Ne_Traverse_Rien_Et_Ne_Tombe_Pas()
         {
             elias.enabled = false;
+            // Un départ est dans la penderie : les vêtements doivent être écartés, sinon leur boîte pousse Elias sous le sol.
+            GameObject.Find("Vêtements du dressing, à écarter").GetComponent<BoxCollider>().enabled = false;
             foreach (float taille in new[] { 1.8f, 0.9f })
             {
                 corps.height = taille; corps.center = Vector3.up * taille / 2;
@@ -1257,7 +1298,7 @@ namespace Belhorizon
             yield return Reel(() => Pensee != null, 3);
             Assert.AreEqual("Tout ce courrier… Et personne ne s’est inquiété ?", Pensee);
             yield return PrendreAvecTexte("hist-04-pensee");
-            Assert.AreEqual("E lire", Invite);
+            Assert.AreEqual("E regarder", Invite);
             // Il lit tout de suite : la pensée attend qu'il repose l'avis.
             yield return Appuyer(Key.E);
             StringAssert.Contains("Troisième passage", TexteLu);
@@ -1532,13 +1573,13 @@ namespace Belhorizon
             foreach (var lampes in racine.GetComponentsInChildren<Lampes>()) lampes.Allumer(true, true);
             foreach (var (nom, pieds, extrait) in new[]
             {
-                ("travaux", new Vector3(7.4f, 0.05f, 5.5f), null), ("velo", new Vector3(11.9f, 0.05f, 5.75f), null), ("lettres", new Vector3(9.3f, 0.05f, 1.6f), "Classé sans suite"),
-                ("cartes", Monde(1.85f, 0.05f, 4.4f), "Quinze cartes"), ("dessin", Monde(2.95f, 0.05f, 4.4f), "Il voit déjà les failles"), ("carnet", Monde(10.75f, 0.05f, 1), "Quatre clés"),
+                ("travaux", new Vector3(7.4f, 0.05f, 5.75f), null), ("velo", new Vector3(11.9f, 0.05f, 5.75f), null), ("lettres", new Vector3(9.3f, 0.05f, 1.6f), "Classé sans suite"),
+                ("cartes", Monde(1.85f, 0.05f, 4.4f), "Quinze cartes"), ("dessin", Monde(2.95f, 0.05f, 4.4f), "Il voit déjà les failles"), ("carnet", Monde(10.75f, 0.05f, 1), "Quatre clés"), ("tampon", Monde(10.05f, 0.05f, 8.5f), null),
             })
             {
                 var papier = GameObject.Find("Papier, " + nom).GetComponent<MotAffiche>();
                 yield return Fixer(pieds, papier.transform.position);
-                Assert.AreEqual("E lire", Invite, nom);
+                Assert.AreEqual("E regarder", Invite, nom);
                 yield return PrendreAvecTexte("trace-" + nom + "-0");
                 yield return Appuyer(Key.E);
                 Assert.IsTrue(papier.Ouvert, nom);
@@ -1601,9 +1642,9 @@ namespace Belhorizon
         public IEnumerator On_Lit_Le_Mot_De_L_Ascenseur_Et_On_Le_Repose()
         {
             var mot = GameObject.Find("Mot de l'ascenseur").GetComponent<MotAffiche>();
-            elias.Placer(new Vector3(7.4f, 0.05f, 6.04f), 90, false);
+            elias.Placer(new Vector3(7.4f, 0.05f, 6.29f), 90, false);
             yield return Attendre(5);
-            Assert.AreEqual("E lire", Invite);
+            Assert.AreEqual("E regarder", Invite);
             Assert.IsFalse(Lit);
             yield return PrendreAvecTexte("mot-0-mur");
             yield return Appuyer(Key.E);

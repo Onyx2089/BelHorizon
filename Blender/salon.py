@@ -1,7 +1,7 @@
 """Crée les objets du salon et les exporte pour Unity.
 Lancer : blender -b --factory-startup -P Blender/salon.py
 Repère : comme sur le plan. X à droite, Y vers le haut du plan, Z = hauteur, en mètres.
-Chaque objet est centré sur sa place au sol. « Salon », « Cable » et « Ville » gardent l'origine du plan."""
+Chaque objet est centré sur sa place au sol. « Salon » et « Cable » gardent l'origine du plan."""
 import math, os, random, sys
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from mathutils import Vector
@@ -228,23 +228,6 @@ cable(o, [(6.62, 11.42, 0.87), (6.76, 11.42, 0.85), (6.8, 11.3, 0.765), (6.78, 1
     (7.95, 10.24, 0.02), (8.12, 10.34, 0.02), (8.13, 10.53, 0.02), (7.96, 10.62, 0.02), (7.79, 10.53, 0.02), (7.78, 10.36, 0.026), (7.94, 10.25, 0.05), (8.16, 10.2, 0.02), (8.36, 10.22, 0.02),
     (8.47, 10.1, 0.02), (8.43, 9, 0.02), (8.46, 7.6, 0.02), (8.44, 6.4, 0.02), (8.42, 5.85, 0.02), (8.25, 5.75, 0.02), (7.55, 5.76, 0.02), (7.42, 5.65, 0.02), (7.4, 5.2, 0.02), (7.5, 5.02, 0.02), (8.15, 4.94, 0.02),
     (8.3, 4.8, 0.02), (8.3, 4.2, 0.02), (8.3, 3.6, 0.02)], libre, (0.47, 0.62, 0.75))
-o.fini()
-
-# La ville par la fenêtre : lumières chaudes chez les habitants, blanc froid chez Altéa.
-o = Objet("Ville")
-for i in range(26):
-    altea = i in (9, 17)
-    rang = i % 3
-    l = random.uniform(5, 9); x = -34 + i * 3.2 + random.uniform(-1, 1); y = 30 + rang * 11 + random.uniform(0, 4)
-    h = 20 if altea else random.uniform(1.5, 5) + rang * 2.2
-    o.boite(x - l / 2, y, -3, x + l / 2, y + 6, h, "Immeuble2" if rang else "Immeuble1", 0)
-    som, fa = [], []
-    for a in range(int(l / 1.3)):
-        for b in range(int((h + 2) / 1.6)):
-            if random.random() > (0.6 if altea else 0.3): continue
-            wx, wz = x - l / 2 + 0.45 + a * 1.3, -2 + b * 1.6
-            k = len(som); som += [(wx, y - 0.03, wz), (wx + 0.6, y - 0.03, wz), (wx + 0.6, y - 0.03, wz + 0.8), (wx, y - 0.03, wz + 0.8)]; fa.append((k, k + 1, k + 2, k + 3))
-    if fa: o.faces(som, fa, "FenetreAltea" if altea else "FenetreHabitant")
 o.fini()
 
 # Chaise de Moka, un peu tirée du bureau. L'assise est à 45 cm, le dossier côté salon.

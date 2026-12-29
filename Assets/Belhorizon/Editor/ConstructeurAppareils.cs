@@ -73,7 +73,7 @@ namespace Belhorizon
             Lampes Groupe(string nom, string modele, params string[] lampes) => Allumees(nom, rez,
                 rez.Find("Lumières").GetComponentsInChildren<Light>().Where(l => lampes.Any(n => l.name.StartsWith(n))).ToArray(), Brillants(objets.Find(modele)));
             Sonne(Poser(rez, "INT-02", Reseau.Public, Icone.Interphone, new(0.35f, 0.8f, 4.5f), 2.75f, 3.85f), 4);
-            Sonne(Poser(rez, "ASC-01", Reseau.Public, Icone.Ascenseur, new(8.6f, 1.3f, 5.8f), 8.2f, 6.1f), 3, "Ascenseur");
+            Sonne(Poser(rez, "ASC-01", Reseau.Public, Icone.Ascenseur, new(8.56f, 1.3f, 6.05f), 8.2f, 6.35f), 3, "Ascenseur");
             Eclaire(Poser(rez, "LAM-11", Reseau.Public, Icone.Lumiere, new(7.6f, 2.6f, 3.6f), 7, 3.6f), "couloir",
                 Groupe("Lampes du couloir", "RezLampeCouloir", "Hublot de la sortie", "Hublot du couloir", "Hublot du local", "Hublot de l'ascenseur"));
             Eclaire(Poser(rez, "LAM-12", Reseau.Public, Icone.Lumiere, new(11.5f, 2.6f, 6.3f), 12.3f, 6), "velos", Groupe("Lampes des vélos", "RezLampeVelos", "Hublot des vélos"));
@@ -148,9 +148,9 @@ namespace Belhorizon
             var rez = GameObject.Find("Rez-de-chaussée").transform;
             var mot = new GameObject("Mot de l'ascenseur").AddComponent<MotAffiche>();
             mot.transform.SetParent(rez, false);
-            mot.transform.localPosition = new Vector3(8.6f, 1.51f, 6.04f);
+            mot.transform.localPosition = new Vector3(8.56f, 1.51f, 6.29f);
             Regler(mot, ("piratage", piratage), ("texte", "mot.ascenseur"), ("interfaces", interfaces), ("distance", 1.7f), ("angle", 25f));
-            LuDePres(mot, lecture, Feuille("LuAscenseur", rez.Find("Rez-de-chaussée, objets"), 9, 0, 5.8f), Vector3.left, Vector3.up);
+            LuDePres(mot, lecture, Feuille("LuAscenseur", rez.Find("Rez-de-chaussée, objets"), 9, 0, 6.05f), Vector3.left, Vector3.up);
 
             // Devant le battant, côté couloir : sans touche ni code, elle doit dire pourquoi elle reste fermée.
             var refus = new GameObject("Refus de la sortie").transform;

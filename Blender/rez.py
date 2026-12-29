@@ -88,10 +88,10 @@ o.boite(-0.038, 0.014, -0.085, -0.018, 0.017, -0.035, "AfficheOrange", 0.001)
 o.fini()
 
 # ---------- Ascenseur en panne : portes mal fermées, mot scotché ----------
-choisi("AscenseurBas", (9.0, 5.8, 0), lambda o: RO.ascenseur(o, feuilles=()), -90)
+choisi("AscenseurBas", (9.0, 6.05, 0), lambda o: RO.ascenseur(o, feuilles=(), grand=True), -90)
 # Les deux feuilles à part : Elias les prend en main pour les lire.
-choisi("LuTravaux", (9.0, 5.8, 0), lambda o: RO.feuille_scotchee(o, 0, RO.FEUILLES_BAS[0]), -90)
-choisi("LuAscenseur", (9.0, 5.8, 0), lambda o: RO.feuille_scotchee(o, 1, RO.FEUILLES_BAS[1]), -90)
+choisi("LuTravaux", (9.0, 6.05, 0), lambda o: RO.feuille_scotchee(o, 0, RO.FEUILLES_BAS[0], -0.5), -90)
+choisi("LuAscenseur", (9.0, 6.05, 0), lambda o: RO.feuille_scotchee(o, 1, RO.FEUILLES_BAS[1], -0.5), -90)
 
 # ---------- Vélos ----------
 # Le guidon passe juste devant le mur. Le petit, contre le mur est : celui d'Elias enfant, avec l'étiquette d'Hélène.

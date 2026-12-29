@@ -7,6 +7,7 @@ from mathutils import Vector
 from outils import *
 from cuisine_objets import *
 from murs import murs
+from plantes_objets import fenetre_cuisine
 
 random.seed(21)
 
@@ -14,6 +15,7 @@ X1, X2, Y1, Y2 = 0.1, 3.9, 7.7, 11.9
 s = Objet("Cuisine")
 carrelage(s, X1, X2, Y1, Y2, 0.4, "CarreauClair", "CarreauBleu", "JointClair")
 murs(s, "cuisine")
+fenetre_cuisine(s)
 s.fini()
 
 def porte(o, vertical, face, vers, a1, z1, a2, z2, mat="MeubleCuisine"):

@@ -22,6 +22,7 @@ namespace Belhorizon
             ("Salon", 0, 0, 0, new string[0]),
             ("Ville", 0, 0, 0, new string[0]),
             ("Cable", 0, 0, 0, new string[0]),
+            ("PrisesSalon", 0, 0, 0, new string[0]),
             ("Tapis", 6.3f, 0, 8.2f, new string[0]),
             ("TableObjets", 6.6f, 0.45f, 8.2f, new string[0]),
             ("BureauObjets", 6.5f, 0.75f, 11.35f, new string[0]),
