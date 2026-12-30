@@ -22,7 +22,7 @@ namespace Belhorizon
         [Tooltip("Largeur et hauteur de la face lisible, en mètres.")]
         [SerializeField] Vector2 mesure = Vector2.one;
 
-        public bool Ouvert { get; private set; }
+        public bool Ouvert { get; protected set; }
         public Transform Modele => modele;
 
         protected override bool EnService => apres == null || !apres.gameObject.activeInHierarchy;
@@ -30,12 +30,15 @@ namespace Belhorizon
 
         public override void Utiliser() => Montrer(!Ouvert);
 
-        protected void Montrer(bool ouvert)
+        protected virtual void Montrer(bool ouvert)
         {
             Ouvert = ouvert;
-            if (ouvert) lecture.Ouvrir(modele, Quaternion.Euler(pose), milieu, mesure, piratage.Textes.Existe(texte) ? piratage.Textes[texte] : null);
+            if (ouvert) Presenter(piratage.Textes.Existe(texte) ? piratage.Textes[texte] : null);
             else lecture.Fermer();
         }
+
+        /// <summary>Amène l'objet devant les yeux, avec ce texte en bas. Null : aucun.</summary>
+        internal void Presenter(string ligne) => lecture.Ouvrir(modele, Quaternion.Euler(pose), milieu, mesure, ligne);
 
         void OnDisable()
         {

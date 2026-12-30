@@ -49,7 +49,7 @@ namespace Belhorizon
             var video = Video(camera);
 
             // Dimensions de la maquette, en points d'interface : coque puis écran.
-            var tel = Objet("Téléphone", vue.transform, new Vector2(380, 782), Vector2.zero, new Vector2(358, 760));
+            var tel = Objet("Téléphone", "TelephoneElias", vue.transform, Vector2.zero, new Vector2(358, 760));
             var ordi = OrdinateurEnMain(vue.transform);
 
             var ecranTel = Ecran(tel, Outil.Telephone, "Telephone", piratage);
@@ -113,14 +113,12 @@ namespace Belhorizon
 
         static Transform OrdinateurEnMain(Transform vue)
         {
-            var ordi = Objet("Ordinateur", vue, new Vector2(1080, 678), new Vector2(0, 10), new Vector2(1048, 640));
-            // Le bas de la coque, plus large, comme un clavier vu de face.
-            Piece("Socle", ordi.parent, new Vector3(0, -339, 6), new Vector3(1108, 20, 24), CouleurUnie("Coque", new Color32(0x2b, 0x2d, 0x32, 255))).layer = CoucheEnMain;
-            // Le clavier, à plat devant l'écran, sous les mains.
-            Piece("Clavier", ordi.parent, new Vector3(0, -352, -100), new Vector3(1108, 14, 230), CouleurUnie("Coque", new Color32(0x2b, 0x2d, 0x32, 255))).layer = CoucheEnMain;
-            var touches = CouleurUnie("Touches", new Color32(0x4b, 0x52, 0x5f, 255));
-            for (int i = 0; i < 36; i++)
-                Piece("Touche", ordi.parent, new Vector3((i % 12 - 5.5f) * 84, -343, -48 - i / 12 * 42), new Vector3(74, 8, 33), touches).layer = CoucheEnMain;
+            var ordi = Objet("Ordinateur", "OrdinateurElias", vue, new Vector2(0, 10), new Vector2(1048, 640));
+            // Repère du clavier, à plat devant l'écran, sous les mains. Son dessin est dans le modèle.
+            var clavier = new GameObject("Clavier").transform;
+            clavier.SetParent(ordi.parent, false);
+            clavier.localPosition = new Vector3(0, -352, -100);
+            clavier.localScale = new Vector3(1108, 14, 230);
             return ordi;
         }
 
@@ -309,12 +307,18 @@ namespace Belhorizon
                 ("modele", modele.transform), ("telephone", telephone), ("ordinateur", ordinateur));
         }
 
-        // Coque et écran. L'écran est renvoyé, son parent est l'objet entier.
-        static Transform Objet(string nom, Transform vue, Vector2 coque, Vector2 decalage, Vector2 ecran)
+        // Modèle et écran. L'écran est renvoyé, son parent est l'objet entier. Le modèle est dessiné en points d'interface / 1000.
+        static Transform Objet(string nom, string modele, Transform vue, Vector2 decalage, Vector2 ecran)
         {
             var objet = new GameObject(nom).transform;
             objet.SetParent(vue, false);
-            Piece("Coque", objet, new Vector3(0, 10 * (decalage.y > 0 ? 1 : 0), 8), new Vector3(coque.x, coque.y, 14), CouleurUnie("CoqueSombre", new Color32(0x23, 0x26, 0x2d, 255))).layer = CoucheEnMain;
+            var coque = Modele(modele, objet, Vector3.zero, Couleurs());
+            coque.transform.localScale *= 1000;
+            foreach (var morceau in coque.GetComponentsInChildren<Transform>())
+            {
+                morceau.gameObject.isStatic = false;
+                morceau.gameObject.layer = CoucheEnMain;
+            }
             var surface = GameObject.CreatePrimitive(PrimitiveType.Quad);
             Object.DestroyImmediate(surface.GetComponent<Collider>());
             surface.name = "Écran";

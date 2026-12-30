@@ -7,7 +7,7 @@ using UnityEngine.Rendering;
 namespace Belhorizon
 {
     /// <summary>
-    /// L'ambiance de nuit de la rue : brume basse, halo des lampes, papillons, étoiles, feuilles au vent, fenêtres au loin.
+    /// L'ambiance de nuit de la rue : halo des lampes, papillons, étoiles, feuilles au vent, fenêtres au loin.
     /// Seulement pour l'image : rien ne bloque Elias, le garde ni la caméra.
     /// </summary>
     public static partial class ConstructeurSalleDeTest
@@ -21,16 +21,6 @@ namespace Belhorizon
             RenderSettings.fogColor = new Color32(0x1a, 0x27, 0x4a, 255);
             RenderSettings.fogStartDistance = 15;
             RenderSettings.fogEndDistance = 80;
-
-            // ---------- La brume, en nappes couchées juste au-dessus du sol ----------
-            var brume = Particules("Brume", effets, new Vector3(5, 0.25f, -6.2f), new Vector3(34, 0.5f, 5.6f), Voile("Brume", false), 64, 22);
-            var m = brume.main;
-            m.startSize = new ParticleSystem.MinMaxCurve(2.4f, 4.2f);
-            m.startRotation = new ParticleSystem.MinMaxCurve(0, 2 * Mathf.PI);
-            m.startColor = new Color(0.62f, 0.74f, 1f, 0.24f);
-            Vent(brume, -0.18f, -0.06f);
-            Fondu(brume);
-            brume.GetComponent<ParticleSystemRenderer>().renderMode = ParticleSystemRenderMode.HorizontalBillboard;
 
             // ---------- Les lampes : un cône dans l'air, un halo autour du verre ----------
             var lueur = Lueur();
@@ -73,7 +63,7 @@ namespace Belhorizon
             seche.SetColor("_BaseColor", new Color32(0xc2, 0x74, 0x34, 255));
             EditorUtility.SetDirty(seche);
             var feuilles = Particules("Feuilles", effets, new Vector3(11, 1.7f, -5.8f), new Vector3(24, 2.6f, 7.4f), seche, 32, 8);
-            m = feuilles.main;
+            var m = feuilles.main;
             m.startSize = new ParticleSystem.MinMaxCurve(0.07f, 0.13f);
             m.startRotation3D = true;
             m.startRotationX = m.startRotationY = m.startRotationZ = new ParticleSystem.MinMaxCurve(0, 2 * Mathf.PI);
@@ -94,7 +84,7 @@ namespace Belhorizon
             // ---------- Au loin, des fenêtres s'éteignent et se rallument ----------
             var nuit = new GameObject("Fenêtres de nuit").AddComponent<FenetresDeNuit>();
             nuit.transform.SetParent(effets, false);
-            Regler(nuit, ("fenetres", loin.GetComponentsInChildren<Renderer>().Where(r => r.name == "Fenêtre").ToArray()));
+            Regler(nuit, ("fenetres", loin.GetComponentsInChildren<Renderer>(true).Where(r => r.name == "Fenêtre").ToArray()));
         }
 
         static GameObject Forme(string nom, Transform parent, Vector3 place, Mesh forme, Material mat)
@@ -118,7 +108,7 @@ namespace Belhorizon
             return mat;
         }
 
-        // Tache ronde et douce, pour la brume et les halos.
+        // Tache ronde et douce, pour les halos.
         static Material Voile(string nom, bool lumiere)
         {
             string chemin = Dossier + "/Materiaux/Voile.asset";
@@ -183,16 +173,6 @@ namespace Belhorizon
             v.space = ParticleSystemSimulationSpace.World;
             v.x = new ParticleSystem.MinMaxCurve(vite, lent);
             v.y = v.z = new ParticleSystem.MinMaxCurve(0, 0);
-        }
-
-        // Apparaît et disparaît en douceur.
-        static void Fondu(ParticleSystem p)
-        {
-            var c = p.colorOverLifetime;
-            c.enabled = true;
-            var degrade = new Gradient();
-            degrade.SetKeys(new[] { new GradientColorKey(Color.white, 0) }, new[] { new GradientAlphaKey(0, 0), new GradientAlphaKey(1, 0.25f), new GradientAlphaKey(1, 0.75f), new GradientAlphaKey(0, 1) });
-            c.color = degrade;
         }
 
         // Une seule tache de lumière, toujours tournée vers le joueur.

@@ -5,12 +5,10 @@ using UnityEngine.UIElements;
 
 namespace Belhorizon
 {
-    /// <summary>La mission est réussie quand Elias ressort du lieu avec la clé. L'écran devient noir, puis on peut rejouer. La zone est l'intérieur du lieu.</summary>
-    public class FinMission : ZoneAuSol
+    /// <summary>La mission est réussie quand Elias, avec la clé, remonte dans sa voiture. L'écran devient noir, puis on peut rejouer. À poser sur la portière.</summary>
+    public class FinMission : Interactif
     {
-        [SerializeField] Transform elias;
         [SerializeField] Interfaces interfaces;
-        [SerializeField] Piratage piratage;
         [SerializeField] Alerte alerte;
         [SerializeField] Fichier cle;
         [SerializeField] UIDocument affichage;
@@ -19,10 +17,13 @@ namespace Belhorizon
 
         public bool Reussie { get; private set; }
 
-        void Update()
-        {
-            if (!Reussie && cle.Copie && !alerte.EnEchec && !Contient(elias.position)) StartCoroutine(Finir());
-        }
+        // Sans la clé, il n'a aucune raison de repartir.
+        protected override bool EnService => !Reussie && cle.Copie && !alerte.EnEchec;
+        // Le mur invisible au bord du trottoir passe entre lui et la voiture : la distance et le regard suffisent.
+        public override bool APortee => isActiveAndEnabled && EnService && yeux != null
+                                        && Vector3.Distance(yeux.position, transform.position) <= distance && Ecart <= angle;
+        public override string Invite => "aide.monter";
+        public override void Utiliser() => StartCoroutine(Finir());
 
         IEnumerator Finir()
         {

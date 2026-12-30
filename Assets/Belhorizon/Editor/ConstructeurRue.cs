@@ -1,12 +1,15 @@
 using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.Rendering;
 
 namespace Belhorizon
 {
     /// <summary>
-    /// La rue devant l'agence : plan C, « La cour de service » (docs/propositions/rue-plan-C.png). Objets de Blender/rue.py ;
-    /// le sol, le jardin et les immeubles sont encore des cubes gris.
+    /// La rue devant l'agence : plan C, « La cour de service » (docs/propositions/rue-plan-C.png). Objets de Blender/rue.py.
+    /// Ce qui est à Altéa (agence, cour) est un peu high tech, tout le reste est en vieux Paris.
     /// Elias ne marche que sur le trottoir de l'agence et dans la cour. Le reste est du décor, sans collision.
     /// </summary>
     public static partial class ConstructeurSalleDeTest
@@ -14,17 +17,16 @@ namespace Belhorizon
         // Bord du trottoir et du mur de la cour. L'agence commence à Z = 0.
         const float BordRue = -5;
         // La cour est ouverte sur le trottoir : du départ, on voit les deux entrées.
-        const float GaucheTrottoir = -0.4f, DebutPortail = 8.5f, HautCour = 2.6f;
+        const float GaucheTrottoir = -0.4f, DebutMurCour = 11.4f, HautCour = 2.6f;
 
         // Murs de la rue, dessinés aussi sur le plan du joueur : de (X ; Z) à (X ; Z), hauteur.
         static readonly (string nom, float x1, float z1, float x2, float z2, float haut)[] MursRue =
         {
-            ("Mur de la cour, côté rue", 11.4f, -5.2f, 17, -4.8f, HautCour),
-            ("Portail fermé", DebutPortail, -5.1f, 11.4f, -4.9f, 2.2f),
+            ("Mur de la cour, côté rue", DebutMurCour, -5.2f, 17, -4.8f, HautCour),
             ("Bâtiment de droite", 17.1f, -5.2f, 23, 10.1f, 7.5f),
             ("Clôture du jardin", -3, -0.1f, -0.1f, 0.1f, 1.8f),
-            ("Camionnette", 12.6f, -4.5f, 16.8f, -2.6f, 2.1f),
-            ("Poubelles", 14.9f, -1.1f, 16.8f, -0.2f, 1.1f),
+            ("Camionnette", 12.65f, -2.3f, 16.85f, -0.4f, 2.1f),
+            ("Poubelles", 14.75f, -4.8f, 16.65f, -3.8f, 1.1f),
         };
 
         // Objets de la rue : modèle, place, et les cubes dont ils ne gardent que la collision.
@@ -32,37 +34,41 @@ namespace Belhorizon
         static readonly (string modele, float x, float y, float z, string[] cubes)[] ObjetsRue =
         {
             ("RueFacade", 0, 0, 0, new string[0]),
-            ("RueCloture", 12.75f, 0, -5, new[] { "Mur de la cour, côté rue", "Portail fermé" }),
-            ("RueCamionnette", 14.7f, 0, -3.55f, new[] { "Camionnette" }),
-            ("RuePoubelles", 15.85f, 0, -0.62f, new[] { "Poubelles" }),
+            ("RueCloture", 12.75f, 0, -5, new[] { "Mur de la cour, côté rue" }),
+            ("RueCamionnette", 14.75f, 0, -1.35f, new[] { "Camionnette" }),
+            ("RuePoubelles", 15.7f, 0, -4.3f, new[] { "Poubelles" }),
             ("RueCoin", 7.1f, 0, -0.115f, new string[0]),
             ("RueReverbere", 3.6f, 0, -4.75f, new[] { "Réverbère" }),
-            ("RueBreak", -0.6f, -0.15f, -5.98f, new string[0]),
-            ("RueVoitureElias", 4.9f, -0.15f, -5.9f, new string[0]),
-            ("RueBerline", 14.7f, -0.15f, -6, new string[0]),
-            ("RueBenne", 20.2f, -0.15f, -6.05f, new string[0]),
+            // Les places en pavés, de chaque côté de l'entrée de la cour, et le bord en pierre des trottoirs.
+            ("RuePlaces", 0, 0, 0, new string[0]),
+            ("RueSol", 0, 0, 0, new[] { "Sol, dehors" }),
+            ("RueJardin", 0, 0, 0, new[] { "Clôture du jardin" }),
+            ("RueToit", 0, 0, 0, new string[0]),
+            ("RueBatiment", 0, 0, 0, new[] { "Bâtiment de droite" }),
+            ("RueImmeubles", 0, 0, 0, new string[0]),
+            ("RueBreak", -0.6f, -0.15f, -6.1f, new string[0]),
+            ("RueVoitureElias", 4.9f, -0.15f, -6.02f, new string[0]),
+            ("RueBerline", 14.7f, -0.15f, -6.12f, new string[0]),
+            ("RueBenne", 20.2f, -0.15f, -6.17f, new string[0]),
         };
 
         static void Rue(Transform dehors, Dictionary<string, Material> couleurs)
         {
             Transform loin = new GameObject("Loin").transform;
-            Material clair = Gris("GrisClair", 0.72f), moyen = Gris("GrisMoyen", 0.48f), fonce = Gris("GrisFonce", 0.25f);
-            Material route = Gris("GrisRoute", 0.16f), immeuble = Gris("GrisImmeuble", 0.3f), marque = Gris("GrisMarque", 0.8f);
-            var fenetre = CouleurUnie("FenetreRue", new Color32(0xff, 0xc9, 0x86, 255));
-            void Decor(string nom, Transform parent, float x1, float z1, float x2, float z2, float bas, float haut, Material mat) =>
-                Piece(nom, parent, new Vector3((x1 + x2) / 2, (bas + haut) / 2, (z1 + z2) / 2), new Vector3(x2 - x1, haut - bas, z2 - z1), mat);
+            // Tous ces cubes sont remplacés par les objets de Blender : il n'en reste que la collision.
+            Material gris = Gris("GrisMoyen", 0.48f);
 
             // ---------- Où l'on marche ----------
-            Cube("Sol, dehors", dehors, new Vector3(8.35f, -0.11f, BordRue / 2), new Vector3(17.5f, 0.18f, -BordRue), Damier("SolAgenceDehors", 17.5f, -BordRue, new Vector2(-0.2f, BordRue / 2)));
+            Cube("Sol, dehors", dehors, new Vector3(8.35f, -0.11f, BordRue / 2), new Vector3(17.5f, 0.18f, -BordRue), gris);
             foreach (var m in MursRue)
                 Cube(m.nom, dehors, new Vector3((m.x1 + m.x2) / 2, m.haut / 2, (m.z1 + m.z2) / 2), new Vector3(m.x2 - m.x1, m.haut, m.z2 - m.z1),
-                    m.nom.StartsWith("Mur") ? clair : m.nom.StartsWith("Bât") ? immeuble : m.nom.StartsWith("Portail") || m.nom.StartsWith("Poubelles") ? fonce : moyen);
+                    gris);
             // Les bacs à fleurs et le vélo, contre la façade : trop bas pour cacher Elias.
             var bacs = new GameObject("Bacs à fleurs et vélo").AddComponent<BoxCollider>();
             bacs.transform.SetParent(dehors);
             bacs.transform.position = new Vector3(7.33f, 0.22f, -0.33f);
             bacs.size = new Vector3(3.65f, 0.44f, 0.46f);
-            // Les murs invisibles : le bord du trottoir, devant les voitures garées, et le trottoir de gauche.
+            // Les murs invisibles : le bord du trottoir et l'entrée de la cour, ouverte sur la rue, et le trottoir de gauche.
             void Invisible(string nom, float x1, float z1, float x2, float z2)
             {
                 var mur = new GameObject("Mur invisible, " + nom).AddComponent<BoxCollider>();
@@ -70,58 +76,32 @@ namespace Belhorizon
                 mur.transform.position = new Vector3((x1 + x2) / 2, 1.5f, (z1 + z2) / 2);
                 mur.size = new Vector3(x2 - x1, 3, z2 - z1);
             }
-            Invisible("bord du trottoir", GaucheTrottoir - 0.2f, BordRue - 0.2f, DebutPortail, BordRue);
+            Invisible("bord du trottoir", GaucheTrottoir - 0.2f, BordRue - 0.2f, DebutMurCour, BordRue);
             Invisible("trottoir de gauche", GaucheTrottoir - 0.2f, BordRue, GaucheTrottoir, 0);
 
-            // ---------- Le décor proche ----------
-            Decor("Jardin", dehors, -3, 0.1f, -0.1f, 10.1f, -0.2f, -0.02f, moyen);
-            Decor("Trottoir, gauche", dehors, -3, BordRue, -0.4f, 0.1f, -0.2f, -0.02f, moyen);
-            Decor("Route", dehors, -3, -11, 23, BordRue, -0.35f, -0.15f, route);
-            for (float x = -2; x < 22; x += 3) Decor("Ligne de la route", dehors, x, -8.06f, x + 1.5f, -7.94f, -0.15f, -0.145f, marque);
-
-            // ---------- Le décor lointain : la rue continue, sans qu'on puisse y aller ----------
-            Decor("Route, gauche", loin, -30, -11, -3, BordRue, -0.35f, -0.15f, route);
-            Decor("Route, droite", loin, 23, -11, 48, BordRue, -0.35f, -0.15f, route);
-            Decor("Trottoir, loin à gauche", loin, -30, BordRue, -3, 10, -0.2f, -0.02f, moyen);
-            Decor("Trottoir, en face", loin, -30, -13.6f, 48, -11, -0.2f, -0.02f, moyen);
-            for (float x = -29; x < 47; x += 3) if (x < -3 || x > 22) Decor("Ligne de la route", loin, x, -8.06f, x + 1.5f, -7.94f, -0.15f, -0.145f, marque);
-            var immeubles = new (float x1, float z1, float x2, float z2, float haut)[]
+            // ---------- Les fenêtres qui s'allument au loin : la vitre, avec son rideau (écrit par Blender/rue.py) ----------
+            foreach (string ligne in File.ReadAllLines(DossierModeles + "/rue-fenetres.txt"))
             {
-                (-30, -20, -18, -13.6f, 11), (-18, -20, -7, -13.6f, 8), (-7, -20, 5, -13.6f, 13), (5, -20, 14, -13.6f, 9), (14, -20, 27, -13.6f, 12), (27, -20, 48, -13.6f, 8.5f),
-                (-30, 0, -14, 8, 9), (23, -5.2f, 48, 10, 10), (-34, -20, -30, 10, 12), (48, -20, 52, 10, 11),
-            };
-            foreach (var (b, i) in Numeroter(immeubles))
-            {
-                Decor("Immeuble " + (i + 1), loin, b.x1, b.z1, b.x2, b.z2, -0.2f, b.haut, immeuble);
-                // Quelques fenêtres encore allumées, toujours les mêmes.
-                if (b.z2 > -13) continue;
-                for (float x = b.x1 + 1.2f, k = i; x < b.x2 - 1; x += 2.2f)
-                    for (float y = 2; y < b.haut - 1.4f; y += 2.8f)
-                    {
-                        // Une sur trois peut s'allumer. Au départ, la moitié l'est.
-                        int sorte = (int)(k = k * 7 + 3 - 17 * Mathf.Floor((k * 7 + 3) / 17)) % 5;
-                        if (sorte > 1) continue;
-                        Decor("Fenêtre", loin, x, -13.6f, x + 0.9f, -13.57f, y, y + 1.2f, fenetre);
-                        loin.GetChild(loin.childCount - 1).GetComponent<Renderer>().enabled = sorte == 0;
-                    }
+                float[] v = ligne.Split(' ').Select(n => float.Parse(n, CultureInfo.InvariantCulture)).ToArray();
+                GameObject Pan(string nom, int i, string couleur)
+                {
+                    var pan = Piece(nom, loin, new Vector3((v[i] + v[i + 1]) / 2, (v[i + 4] + v[i + 5]) / 2, (v[i + 2] + v[i + 3]) / 2), new Vector3(v[i + 1] - v[i], v[i + 5] - v[i + 4], v[i + 3] - v[i + 2]), couleurs[couleur]);
+                    pan.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+                    return pan;
+                }
+                var fenetre = Pan("Fenêtre", 0, "LampeOmbre");
+                Pan("Rideau", 6, "LampeClaire").transform.SetParent(fenetre.transform, true);
+                fenetre.SetActive(v[12] > 0);
             }
-            // La lune passe : elle doit encore entrer par la vitrine, comme avant.
-            foreach (var r in loin.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = ShadowCastingMode.Off;
 
             // ---------- Les lumières : la rue claire, la cour sombre ----------
-            Cube("Réverbère", dehors, new Vector3(3.6f, 2.1f, -4.75f), new Vector3(0.14f, 4.2f, 0.14f), fonce);
+            Cube("Réverbère", dehors, new Vector3(3.6f, 2.1f, -4.75f), new Vector3(0.14f, 4.2f, 0.14f), gris);
             Projecteur("Lumière du réverbère", dehors, new Vector3(3.6f, 4.02f, -4.36f), new Color32(0xff, 0xc4, 0x80, 255), 14, 9);
             Projecteur("Lumière de la porte de service", dehors, new Vector3(10.4f, 2.25f, -0.3f), new Color32(0xc4, 0xda, 0xff, 255), 2.2f, 5);
             Projecteur("Lumière de l'entrée", dehors, new Vector3(2, 2.38f, -0.78f), new Color32(0xc4, 0xda, 0xff, 255), 1.4f, 4);
 
             Piece("Rue, objets", dehors, dehors, ObjetsRue, couleurs);
             EffetsDeNuit(loin);
-        }
-
-        static IEnumerable<(T valeur, int rang)> Numeroter<T>(IEnumerable<T> suite)
-        {
-            int i = 0;
-            foreach (var v in suite) yield return (v, i++);
         }
 
         // Lampe tournée vers le sol.

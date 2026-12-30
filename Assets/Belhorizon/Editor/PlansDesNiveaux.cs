@@ -42,10 +42,12 @@ namespace Belhorizon
             Niveau(dossier, "rez-de-chaussee", "Appartement", 0, n => n.StartsWith("Rez-de-chaussée/") || n.Contains("Palier, objets/EscalierBeton")
                 || n.Contains("Palier, objets/Palier") && !n.Contains("PalierObjets") || n.Contains("Murs/Palier, bas, escalier") || n.Contains("Murs/Palier, gauche"));
             Niveau(dossier, "appartement", "Appartement", 3, n => n.StartsWith("Appartement/"));
-            Niveau(dossier, "agence", "Agence", 0, n => !n.StartsWith("Elias/") && !n.StartsWith("Effets/") && !n.StartsWith("Loin/"));
+            Niveau(dossier, "agence", "Agence", 0, n => !n.StartsWith("Elias/") && !n.StartsWith("Effets/") && !n.StartsWith("Loin/"),
+                // La rue continue loin des deux côtés : on ne cadre que l'agence et ses abords.
+                Rect.MinMaxRect(-3.5f, -8.5f, 20.5f, 10.2f));
         }
 
-        static void Niveau(string dossier, string nom, string scene, float sol, Func<string, bool> garder)
+        static void Niveau(string dossier, string nom, string scene, float sol, Func<string, bool> garder, Rect? cadre = null)
         {
             EditorSceneManager.OpenScene("Assets/Belhorizon/Scenes/" + scene + ".unity");
             Bounds? tout = null;
@@ -84,6 +86,7 @@ namespace Belhorizon
 
             Bounds boite = tout.Value;
             boite.SetMinMax(new Vector3(boite.min.x, bas, boite.min.z), boite.max);
+            if (cadre is { } c) boite.SetMinMax(new Vector3(c.xMin, bas, c.yMin), new Vector3(c.xMax, boite.max.y, c.yMax));
             var json = new StringBuilder("{");
             json.Append("\"vues\":{").Append(Photo(dossier, nom + "-2D", boite, Quaternion.Euler(90, 0, 0))).Append(',');
             json.Append(Photo(dossier, nom + "-3D", boite, Quaternion.Euler(42, 45, 0))).Append("},\"appareils\":[");

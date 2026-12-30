@@ -35,7 +35,7 @@ def roues(o, xs, w, r=.3, jante="Etain"):
             y1, y2 = sorted((s * w, s * (w + .06))); cyl(o, x, y1, y2, r, r * .6, trio(jante), 5, 10); y1, y2 = sorted((s * w, s * (w + .075))); cyl(o, x, y1, y2, r, r * .18, trio("MetalFonce"), 6, 7)
 def phare(o, x, y, z, r, avant=True, cadre="Etain"):
     s = -1 if avant else 1; M = TR(x, y, z) @ R3(-90 if avant else 90, "Y") @ R3(180, "X") if False else Matrix.Translation((x, y, z)) @ R3(90 * s, "Y")
-    sur(o, lambda d: (tourne(d, [(0, r * 1.18), (.04, r * 1.1), (.041, r)], trio(cadre), 3, 0, 12), tourne(d, [(.03, r), (.05, r * .6), (.055, .0005)], ("LampeOmbre", "LampeClaire", "LampeClaire") if avant else trio("RougeEmail"), 4, .02, 12)), M)
+    sur(o, lambda d: (tourne(d, [(0, r * 1.18), (.04, r * 1.1), (.041, r)], trio(cadre), 3, 0, 12), tourne(d, [(.03, r), (.05, r * .6), (.055, .0005)], ("MiroirPale", "EtainClair", "MiroirPale") if avant else trio("RougeEmail"), 4, .02, 12)), M)
 def filet(o, x1, z1, x2, z2, y, e=.006, m="PlastiqueNoir"):
     for s in (-1, 1): a, b = sorted((s * (y - .02), s * (y + .017))); o.boite(min(x1, x2) - e / 2, a, min(z1, z2) - e / 2, max(x1, x2) + e / 2, b, max(z1, z2) + e / 2, m, 0)
 def plaque(o, x, z, s, avant=True):

@@ -67,7 +67,8 @@ namespace Belhorizon
                 centre = milieu;
                 taille = mesure;
                 foreach (var rendu in modele.GetComponentsInChildren<Renderer>()) rendu.shadowCastingMode = ShadowCastingMode.Off;
-                avance = 0f;
+                // D'une feuille à la suivante, le trajet est plus court et le flou reste.
+                avance = Ouverte ? 0.6f : 0f;
             }
             Ouverte = true;
             Afficher(true, texte);

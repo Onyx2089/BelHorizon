@@ -19,7 +19,7 @@ namespace Belhorizon
         {
             if (fenetres.Length == 0 || Time.time < prochain) return;
             prochain = Time.time + Random.Range(attente.x, attente.y);
-            fenetres[Random.Range(0, fenetres.Length)].enabled = Random.value < allumees;
+            fenetres[Random.Range(0, fenetres.Length)].gameObject.SetActive(Random.value < allumees);
         }
     }
 }

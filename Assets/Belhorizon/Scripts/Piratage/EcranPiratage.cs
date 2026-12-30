@@ -166,6 +166,8 @@ namespace Belhorizon
 
         IEnumerable<string> ToutesLesActions()
         {
+            // La clé d'abord : elle ne se copie que tant que le câble est branché.
+            if (plan.Selection == null && ACopier is { } cle) yield return cle;
             // link garde l'accès à tout ce que montre la prise, l'appareil choisi compris.
             if (outil == Outil.Ordinateur && piratage.PeutRelier) yield return "link";
             if (plan.Selection is { } choisi)
@@ -186,6 +188,11 @@ namespace Belhorizon
         // Le bouton d'une porte sert à l'ouvrir : son fichier se lit avec une suggestion.
         string FichierDePorte(Appareil appareil) =>
             outil == Outil.Ordinateur && appareil.TryGetComponent(out PorteCode _) && appareil.TryGetComponent(out Document document) ? "read " + document.Nom : null;
+
+        // Fichier que le câble branché permet de copier maintenant, même sans choisir l'appareil sur le plan.
+        string FichierACopier => outil != Outil.Ordinateur || !piratage.Connait("copy") ? null
+            : piratage.Appareils.Where(piratage.ParCable).Select(a => a.GetComponent<Fichier>()).FirstOrDefault(f => f != null && !f.Copie)?.Nom;
+        string ACopier => FichierACopier is { } fichier ? "copy " + fichier : null;
 
         bool CourantACouper => piratage.ArmoireProche is { } armoire && armoire.Restante <= 0f;
 
@@ -268,7 +275,7 @@ namespace Belhorizon
                 if (piratage.ArmoireProche is { } armoire) FicheArmoire(armoire);
                 else if (outil == Outil.Telephone) FicheTelephoneVide();
                 else FicheOrdinateurVide(utilisables > 0);
-                (bouton, commandePrincipale) = outil == Outil.Ordinateur && piratage.PeutRelier ? ("action.link", "link") : CourantACouper ? ("action.courant", "power off") : ("action.scan", "scan");
+                (bouton, commandePrincipale) = ACopier is { } copie ? ("action.copier", copie) : outil == Outil.Ordinateur && piratage.PeutRelier ? ("action.link", "link") : CourantACouper ? ("action.courant", "power off") : ("action.scan", "scan");
             }
 
             bool occupe = enCours != null;
@@ -304,7 +311,8 @@ namespace Belhorizon
         void FicheOrdinateurVide(bool liaisonActive)
         {
             if (piratage.PriseBranchee != null)
-                Fiche(Textes["fiche.branche"], Textes["prise." + piratage.PriseBranchee.Reseau], "#5fe39a", Textes[piratage.PeutRelier ? "fiche.conseilLink" : "fiche.conseilPlan"]);
+                Fiche(Textes["fiche.branche"], Textes["prise." + piratage.PriseBranchee.Reseau], "#5fe39a",
+                    FichierACopier is { } fichier ? Textes.Avec("fiche.conseilCopie", fichier) : Textes[piratage.PeutRelier ? "fiche.conseilLink" : "fiche.conseilPlan"]);
             else if (liaisonActive) Fiche(Textes["fiche.liaison"], Textes["fiche.sansCable"], "#5fe39a", Textes["fiche.conseilPlan"]);
             else Fiche(Textes["fiche.requis"], Textes["fiche.aucunAcces"], "#ff6f61", Textes["fiche.conseilPrise"]);
         }

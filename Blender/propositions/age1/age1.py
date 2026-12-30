@@ -128,7 +128,7 @@ def horloge(o, x, z, r=.17):
     sur(o, lambda q: tourne(q, [(0, r), (.035, r), (.045, r * .93), (.03, r * .88), (.03, .0005)], BLC, 2, .01, 20), TR(x, 0, z) @ FACE)
     def cad(d, a, b):
         fo(d, rondf(0, 0, r * .87, n=20), ("PhotoBlanc", "EmailBlanc", "PhotoBlanc"), 0, .04); [trait(d, [(r * .68 * math.sin(k * math.pi / 6), r * .68 * math.cos(k * math.pi / 6)), (r * .79 * math.sin(k * math.pi / 6), r * .79 * math.cos(k * math.pi / 6))], .004 if k % 3 else .006, "AlteaNuit", .004) for k in range(12)]
-        trait(d, [(0, 0), (-r * .3, r * .28)], .006, "AlteaNuit", .006); trait(d, [(0, 0), (r * .52, r * .3)], .0045, "AlteaNuit", .007); trait(d, [(0, -.02), (-.02, -r * .6)], .002, "AfficheOrange", .008); fo(d, rondf(0, 0, .011, n=8), "AfficheOrange", .009, 1)
+        trait(d, [(0, 0), (-r * .4, r * .174)], .0075, "AlteaNuit", .006); trait(d, [(0, 0), (-r * .7, r * .149)], .004, "AlteaNuit", .007); trait(d, [(0, -.02), (.02, -r * .6)], .002, "AfficheOrange", .008); fo(d, rondf(0, 0, .011, n=8), "AfficheOrange", .009, 1)
     aumur(o, cad, 2 * r, 2 * r, x, z, 0, 0, 1, -.034)
 def sour(d, a, b):
     bout(d, a, b, trio("AfficheOrange"), 3); fo(d, rondf(0, .07, .15, n=18), ("PhotoCreme", "PhotoBlanc", "PhotoCreme"), .004, .04); [fo(d, rondf(s * .05, .11, .016, .024, 8), "AlteaNuit", .006, 1) for s in (-1, 1)]; trait(d, [(.085 * math.sin(t * .2), .06 - .085 * math.cos(t * .2) + .03) for t in range(-5, 6)], .008, "AlteaNuit", .006); tx(d, "SOURIEZ,", 0, -.16, .05, "PhotoBlanc"); tx(d, "vous attendez.", 0, -.235, .037, "PhotoBlanc")

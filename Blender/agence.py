@@ -1,12 +1,14 @@
 """Crée les objets de l'agence Altéa, dans le repère de son plan. Les dessins choisis par Arthur sont dans propositions/age1 à age5.
-Lancer : blender -b --factory-startup -P Blender/agence.py"""
+Lancer : blender -b --factory-startup -P Blender/agence.py [-- AgenceSol] : sans nom, tout est refait."""
 import os, sys
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [ICI, os.path.join(ICI, "propositions", "age5")]
+SEULS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 from age5 import *
 
 def choisi(nom, place, f, tourne=0, b=False):
     """Objet choisi, tourné vers sa pièce. b : proposition B."""
+    if SEULS and nom not in SEULS: return
     o = Objet(nom, (*place, 0)); sur(o, lambda q: f(q, b), R3(tourne)); o.fini()
 
 # Accueil. Le décor fait face à la banquette.
@@ -37,4 +39,4 @@ choisi("AgenceMurServeur", (14.4, 0.112), murs_serveur, 180, True)
 choisi("AgenceSol", (0, 0), sol_agence, 0, True)
 choisi("AgenceMurs", (0, 0), murs_altea, 0, True)
 choisi("AgenceLampes", (0, 0), lampes, 0, True)
-enregistre("agence")
+if not SEULS: enregistre("agence")

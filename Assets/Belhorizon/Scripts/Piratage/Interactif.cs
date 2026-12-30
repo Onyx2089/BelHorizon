@@ -9,7 +9,7 @@ namespace Belhorizon
         [Tooltip("Distance entre les yeux et l'objet, en mètres.")]
         [SerializeField, Min(0)] protected float distance = 2f;
         [Tooltip("Écart maximal avec le centre de la vue, en degrés.")]
-        [SerializeField, Range(1, 90)] float angle = 25f;
+        [SerializeField, Range(1, 90)] protected float angle = 25f;
 
         protected Transform yeux;
 

@@ -52,6 +52,24 @@ Où ça se voit, sur le plan C :
 
 La boîte est facultative : le code de la salle serveur se trouve sans la lire.
 
+### Entre les missions 1 et 2, le retour à l'appartement : « La fenêtre » (Arthur, 30 décembre 2026)
+
+1. Elias remonte dans sa voiture avec la clé. Écran de chargement.
+2. Il arrive dans l'appartement, la nuit, et donne la clé à Moka : l'ordinateur, branché sur Moka avec le câble.
+3. Moka compte les clés, une sur quatre, et donne la commande `cam off`.
+4. Dehors, un bout du quartier s'éteint d'un coup : le réseau vient de fermer la galerie.
+5. Elias épingle la galerie au tableau d'enquête. La mission 2 commence.
+
+- **Lien avec la boîte 12** : la lettre sur le kiosque de la galerie qui penche.
+- **Textes choisis, version B** (Arthur, 30 décembre 2026) :
+  - But, en arrivant : « Donne la clé à Moka. Branche l’ordinateur sur lui. »
+  - Moka reçoit la clé : « Clé 1 sur 4. Bravo, Elias. Tu as fait tes devoirs ? »
+  - Commande : « cam off éteint une caméra. Pas longtemps. »
+  - La lumière s’éteint dehors, Moka : « La galerie vient de fermer. D’habitude, elle ferme à 19 h. »
+  - Elias, à la fenêtre : « Encore un endroit qu’on leur ferme. »
+  - Elias, au tableau : « La deuxième clé est là-bas. »
+- **En attendant la galerie** : la scène finit par un écran « à suivre ».
+
 ### Mission 2, la galerie marchande : « Le kiosque » (Arthur, 27 décembre 2026)
 
 Chaque nuit, à la même heure, une alarme sonne sous le kiosque de la place. Le chef vient, ne voit rien, et finit par la couper. Mais il a peur d'avoir tort : il fait tourner un garde autour du kiosque, « au cas où ».

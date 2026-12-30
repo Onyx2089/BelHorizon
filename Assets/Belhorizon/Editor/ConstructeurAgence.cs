@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using UnityEditor;
@@ -67,6 +68,7 @@ namespace Belhorizon
             ("Banquette", 0.7f, 3.4f, 0.8f, 2, 0.8f, Sorte.Meuble),
             ("Plante", 0.65f, 0.7f, 0.6f, 0.6f, 1.2f, Sorte.Meuble),
             ("Étagère des archives", 2.4f, 9.6f, 3.6f, 0.5f, 2, Sorte.Meuble),
+            ("Boîte 12", 4.54f, 9.61f, 0.54f, 0.48f, 0.76f, Sorte.Meuble),
             ("Cachette, bureaux, gauche", 6.6f, 5.7f, 1.8f, 0.8f, 1.1f, Sorte.Cachette),
             ("Cachette, bureaux, milieu", 9.6f, 5.7f, 1.8f, 0.8f, 1.1f, Sorte.Cachette),
             ("Cachette, bureaux, droite", 10.6f, 8.2f, 0.8f, 1.8f, 1.1f, Sorte.Cachette),
@@ -74,6 +76,19 @@ namespace Belhorizon
             ("Cachette, pause", 8.1f, 1.9f, 1.8f, 0.8f, 1.1f, Sorte.Cachette),
             ("Bureau du chef", 15.1f, 8.65f, 1.8f, 0.9f, 0.75f, Sorte.Bureau),
             ("Placard du chef", 12.85f, 9.6f, 1.1f, 0.5f, 1.6f, Sorte.Meuble),
+            ("Chaise du visiteur", 15.1f, 7.63f, 0.46f, 0.48f, 0.84f, Sorte.Meuble),
+            // Le café privé du chef
+            ("Buffet du chef", 14.35f, 5.85f, 1.66f, 0.48f, 0.86f, Sorte.Meuble),
+            ("Fauteuil du chef, mur", 15.8f, 6.06f, 0.72f, 0.72f, 0.82f, Sorte.Meuble),
+            ("Fauteuil du chef, bureau", 16.45f, 7.12f, 0.72f, 0.72f, 0.82f, Sorte.Meuble),
+            ("Table du chef", 16.56f, 6.22f, 0.46f, 0.46f, 0.46f, Sorte.Meuble),
+            // Les baies de la salle serveur : on fait le tour du bloc du milieu, et le devant du serveur reste libre.
+            ("Baies, fond", 14.8f, 5.14f, 3.2f, 0.52f, 1.55f, Sorte.Meuble),
+            ("Baies, côté porte", 12.37f, 1.75f, 0.54f, 3.2f, 1.55f, Sorte.Meuble),
+            ("Baies, milieu", 14.2f, 2.6f, 1.6f, 1, 1.55f, Sorte.Meuble),
+            ("Baie, après le serveur", 16.64f, 4.1f, 0.52f, 0.8f, 1.55f, Sorte.Meuble),
+            ("Baie, avant le serveur", 16.64f, 1.25f, 0.52f, 0.8f, 1.55f, Sorte.Meuble),
+            ("Batteries", 15.12f, 0.35f, 2.3f, 0.5f, 0.95f, Sorte.Meuble),
         };
 
         // Objets de Blender/agence.py : modèle, place, et les cubes dont ils ne gardent que la collision.
@@ -99,6 +114,14 @@ namespace Belhorizon
             ("AgenceServeur", 16.45f, 0, 2.6f, new[] { "Serveur" }),
             ("AgenceMurChef", 15.1f, 0, 9.888f, new string[0]),
             ("AgenceMurServeur", 14.4f, 0, 0.112f, new string[0]),
+            // Objets de Blender/agence_suite.py
+            ("AgencePorteEtage", 5.545f, 0, 9.886f, new string[0]),
+            ("AgenceChaiseVisiteur", 0, 0, 0, new[] { "Chaise du visiteur" }),
+            ("AgenceCafeChef", 0, 0, 0, new[] { "Buffet du chef", "Fauteuil du chef, mur", "Fauteuil du chef, bureau", "Table du chef" }),
+            ("AgenceSalleServeur", 0, 0, 0, new[] { "Baies, fond", "Baies, côté porte", "Baies, milieu", "Baie, après le serveur", "Baie, avant le serveur", "Batteries" }),
+            ("AgenceBoite12", 0, 0, 0, new[] { "Boîte 12" }),
+            ("AgencePrises", 0, 0, 0, new string[0]),
+            ("AgencePlafond", 0, 0, 0, new string[0]),
             ("AgenceSol", 0, 0, 0, new string[0]),
             ("AgenceMurs", 0, 0, 0, new string[0]),
             ("AgenceLampes", 0, 0, 0, new string[0]),
@@ -167,6 +190,19 @@ namespace Belhorizon
             Ampoule("Lampe du bureau du chef", lampes, new Vector3(15.27f, 1.02f, 8.87f), chaud, 0.7f, 3, LightShadows.None);
         }
 
+        /// <summary>Remplace les cubes de la caméra : le support reste au plafond, la tête tourne.</summary>
+        static void HabillerCamera(Transform camera, Dictionary<string, Material> couleurs)
+        {
+            var tete = camera.Find("Tête");
+            foreach (var cube in new[] { tete.Find("Boîtier"), tete.Find("Objectif"), camera.Find("Support") }) Object.DestroyImmediate(cube.gameObject);
+            foreach (var (nom, parent) in new[] { ("AgenceCameraSupport", camera), ("AgenceCameraTete", tete) })
+            {
+                var modele = Modele(nom, parent, Vector3.zero, couleurs);
+                foreach (var morceau in modele.GetComponentsInChildren<Transform>()) morceau.gameObject.isStatic = false;
+                if (parent == camera) modele.transform.localPosition = tete.localPosition;
+            }
+        }
+
         public static void ConstruireAgence()
         {
             Directory.CreateDirectory(Dossier + "/Scenes");
@@ -204,19 +240,25 @@ namespace Belhorizon
             Cube("Boîtier de service", meubles, new Vector3(11.6f, 1.25f, -0.2f), new Vector3(0.35f, 0.5f, 0.2f), fonce);
             var couleurs = Couleurs();
             Piece("Agence, objets", null, meubles, ObjetsAgence, couleurs);
+            Invisible(murs.Find("Plafond"));
             // La porte de service glisse avec son cube, et disparaît dans le mur. Le boîtier est sur la façade.
             var battantService = Modele("RuePorteService", null, new Vector3(10.4f, 0, 0), couleurs);
             battantService.isStatic = false;
             battantService.transform.SetParent(meubles.Find("Porte de service"), true);
             Invisible(meubles.Find("Porte de service"));
+            // La porte du serveur aussi.
+            var battantServeur = Modele("AgencePorteServeur", null, new Vector3(12, 0, 4.4f), couleurs);
+            battantServeur.isStatic = false;
+            battantServeur.transform.SetParent(meubles.Find("Porte à code"), true);
+            Invisible(meubles.Find("Porte à code"));
             Invisible(meubles.Find("Boîtier de service"));
 
             // ---------- La rue ----------
             Rect d0 = Dalle;
             Rue(dehors, couleurs);
 
-            // Il sort de sa voiture, garée derrière lui, et voit les deux entrées.
-            var elias = Elias(new Vector3(6.2f, 0.05f, -4.6f));
+            // Il sort de sa voiture, juste derrière lui, et voit les deux entrées.
+            var elias = Elias(new Vector3(4.9f, 0.05f, -4.6f));
             LumiereAgence(elias.GetComponentInChildren<Camera>());
             var (piratage, interfaces, pause) = Outils(elias, PlanAgence());
 
@@ -228,6 +270,7 @@ namespace Belhorizon
             Regler(garde, ("arrets", new[] { 0, 1 }), ("pause", 7f), ("tete", garde.transform.Find("Cou")));
             // Une seule caméra, à l'accueil : la porte de service permet de l'éviter.
             var accueil = Surveillance(visible, "CAM-02", new Vector2(4.75f, 5.2f), 195, 240, 5.5f);
+            HabillerCamera(accueil.transform, couleurs);
             var camera = Appareil(accueil.transform, "CAM-02", Reseau.ARM, Icone.Camera, 4.2f - d0.xMin, 4.7f - d0.yMin);
             var sauvegarde = elias.AddComponent<Sauvegarde>();
             Regler(sauvegarde, ("elias", elias.GetComponent<DeplacementElias>()), ("piratage", piratage));
@@ -296,28 +339,57 @@ namespace Belhorizon
             }
             Regler(auto, ("elias", elias.transform), ("gauche", Battant("Battant gauche", -large / 2)), ("droite", Battant("Battant droit", large / 2)));
 
+            BoiteDouze(piratage, interfaces, pause, elias.GetComponentInChildren<Camera>());
+
             // ---------- L'arrivée ----------
             var arrivee = new GameObject("Arrivée").AddComponent<ArriveeNiveau>();
             Regler(arrivee, ("interfaces", interfaces), ("piratage", piratage), ("affichage", pause), ("titre", "agence.titre"), ("sousTitre", "agence.mission"));
 
-            // ---------- L'objectif, puis la fin : ressortir avec la clé ----------
-            T Interieur<T>(string nom, float marge) where T : ZoneAuSol
-            {
-                var zone = new GameObject(nom).AddComponent<T>();
-                zone.transform.position = new Vector3(8.5f, 0, 5);
-                zone.transform.localScale = new Vector3(17 + 2 * marge, 1, 10 + 2 * marge);
-                return zone;
-            }
-            Regler(Interieur<ObjectifAgence>("Objectif, intérieur de l'agence", 0), ("elias", elias.transform), ("piratage", piratage), ("arrivee", arrivee),
+            // ---------- L'objectif, puis la fin : remonter dans la voiture avec la clé ----------
+            var objectif = new GameObject("Objectif, intérieur de l'agence").AddComponent<ObjectifAgence>();
+            objectif.transform.position = new Vector3(8.5f, 0, 5);
+            objectif.transform.localScale = new Vector3(17, 1, 10);
+            Regler(objectif, ("elias", elias.transform), ("piratage", piratage), ("arrivee", arrivee),
                 ("porteServeur", porteServeur), ("salleServeur", salle), ("cle", cle), ("affichage", pause));
-            // La marge : il est vraiment dehors, pas encore dans l'encadrement.
-            Regler(Interieur<FinMission>("Fin de la mission, intérieur de l'agence", 0.6f), ("elias", elias.transform), ("interfaces", interfaces), ("piratage", piratage),
-                ("alerte", alerte), ("cle", cle), ("affichage", pause));
+            var portiere = new GameObject("Fin de la mission, portière de la voiture").AddComponent<FinMission>();
+            portiere.transform.position = new Vector3(4.7f, 1.2f, -5.25f);
+            Regler(portiere, ("interfaces", interfaces), ("piratage", piratage), ("alerte", alerte), ("cle", cle), ("affichage", pause), ("distance", 2.2f), ("angle", 45f));
 
             EditorSceneManager.SaveScene(scene, CheminAgence);
             ScenesDuJeu();
             AssetDatabase.SaveAssets();
             Debug.Log("Agence construite : " + CheminAgence);
+        }
+
+        /// <summary>La boîte 12, dans les archives : quatre lettres d'habitants et le mot du chef, lus l'un après l'autre. Facultatif.</summary>
+        static void BoiteDouze(Piratage piratage, Interfaces interfaces, UIDocument affichage, Camera vue)
+        {
+            var lecture = LecteurDePres(vue, affichage);
+            var place = new Vector3(4.54f, 0.82f, 9.68f);
+            var papiers = new GameObject("Boîte 12, papiers").transform;
+            var pensee = new GameObject("Pensée, boîte 12").AddComponent<Pensee>();
+            pensee.transform.position = place;
+            Regler(pensee, ("texte", "pensee.boite12"), ("quand", (int)Pensee.Quand.SurOrdre), ("piratage", piratage), ("interfaces", interfaces), ("affichage", affichage));
+
+            // Les papiers sont penchés à 76° dans la boîte. Le mot du chef est aussi un peu de travers. Places : Blender/agence_suite.py.
+            var penche = Quaternion.Euler(-76, 0, 0);
+            MotAffiche Feuille(string nom, float x, float y, float z, float tourne = 0)
+            {
+                var feuille = new GameObject("Feuille, " + nom).AddComponent<MotAffiche>();
+                feuille.transform.SetParent(papiers, false);
+                feuille.enabled = false;
+                var modele = Modele(nom, papiers, new Vector3(x, y, z), Couleurs()).transform;
+                LuDePres(feuille, lecture, modele, penche * Vector3.up, penche * Quaternion.Euler(0, tourne, 0) * Vector3.forward);
+                return feuille;
+            }
+            var paquet = new GameObject("Boîte 12, lettres").AddComponent<PaquetDeLettres>();
+            paquet.transform.position = place;
+            Regler(paquet, ("piratage", piratage), ("interfaces", interfaces), ("lecture", lecture), ("distance", 1.9f), ("angle", 25f), ("pensee", pensee),
+                ("feuilles", new Object[]
+                {
+                    Feuille("LettreHelene", 4.495f, 0.6309f, 9.7064f), Feuille("LettreLaverie", 4.6f, 0.6456f, 9.7406f), Feuille("LettreKiosque", 4.49f, 0.6661f, 9.7685f),
+                    Feuille("LettreEnfants", 4.595f, 0.6929f, 9.8144f), Feuille("LettreChef", 4.648f, 0.6594f, 9.7218f, 5),
+                }));
         }
 
         // Téléphone, ordinateur, pause et corps d'Elias. Il garde tout ce qu'il a appris chez lui.
@@ -327,7 +399,7 @@ namespace Belhorizon
             var piratage = elias.AddComponent<Piratage>();
             Regler(piratage, ("fichierTextes", AssetDatabase.LoadAssetAtPath<TextAsset>(Dossier + "/Textes/fr.txt")), ("plan", plan), ("signalNormal", 1f),
                 ("commandes", new[] { "scan", "light", "ring", "info", "read", "login", "door", "link" }));
-            var tel = Objet("Téléphone", vue.transform, new Vector2(380, 782), Vector2.zero, new Vector2(358, 760));
+            var tel = Objet("Téléphone", "TelephoneElias", vue.transform, Vector2.zero, new Vector2(358, 760));
             var ordi = OrdinateurEnMain(vue.transform);
             var ecranTel = Ecran(tel, Outil.Telephone, "Telephone", piratage);
             var ecranOrdi = Ecran(ordi, Outil.Ordinateur, "Ordinateur", piratage);

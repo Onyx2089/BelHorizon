@@ -78,7 +78,7 @@ NIVEAUX = {
         ("Trottoir", (1.4, 0, -2.6), PIECE, (0, 0), (0, 0)),
         ("Cour de service", (10.6, 0, -3.2), PIECE, (0, 0), (0, 0)),
         ("Rue, fermée au joueur", (9, 0, -8.8), PIECE, (0, 0), (0, 0)),
-        ("Bâtiment voisin, fermé", (20, 1.4, 3), PIECE, (0, 0), (150, -80)),
+        ("Bâtiment voisin, fermé", (20, 1.4, 3), PIECE, (-75, 0), (150, -80)),
         ("Voiture d'Elias", (4.9, 1.2, -6), ORANGE, (0, 100), (-60, 130)),
         ("Départ", (6.2, 0, -4.6), ORANGE, (90, -50), (110, -40)),
         ("Accueil", (2.4, 0, 1.9), PIECE, (0, 0), (0, 0)),
@@ -114,7 +114,7 @@ def plan(nom, vue):
     v = infos["vues"][vue]
     photo = Image.open(PHOTOS / f"{nom}-{vue}.png").convert("RGB")
     # On enlève le vide autour du niveau, en gardant la place des noms.
-    vide = ImageChops.difference(photo, Image.new("RGB", photo.size, photo.getpixel((0, 0)))).getbbox()
+    vide = ImageChops.difference(photo, Image.new("RGB", photo.size, FOND)).getbbox()
     coupe = max(0, vide[1] - 150)
     largeur, hauteur = photo.size
     photo = photo.crop((0, coupe, largeur, min(hauteur, vide[3] + 110)))

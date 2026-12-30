@@ -85,7 +85,7 @@ namespace Belhorizon
             var piratage = elias.AddComponent<Piratage>();
             Regler(piratage, ("fichierTextes", AssetDatabase.LoadAssetAtPath<TextAsset>(Dossier + "/Textes/fr.txt")), ("plan", plan), ("autresPlans", new Object[] { planRez }), ("telephone", 0), ("ordinateur", 0), ("signalNormal", 1f),
                 ("commandes", new[] { "scan", "light", "ring" }), ("lecons", new[] { "cable:info", "info:read", "read:login", "login:door", "door P-03:link" }));
-            var tel = Objet("Téléphone", vue.transform, new Vector2(380, 782), Vector2.zero, new Vector2(358, 760));
+            var tel = Objet("Téléphone", "TelephoneElias", vue.transform, Vector2.zero, new Vector2(358, 760));
             var ecranTel = Ecran(tel, Outil.Telephone, "Telephone", piratage);
             var ordi = OrdinateurEnMain(vue.transform);
             var ecranOrdi = Ecran(ordi, Outil.Ordinateur, "Ordinateur", piratage);
