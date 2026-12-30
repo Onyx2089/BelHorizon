@@ -56,7 +56,7 @@ namespace Belhorizon
                 ("places", noms.Select(n => (Object)Mobile("Vide" + Majuscule(n), salon, mur)).ToArray()),
                 ("pieces", noms.Select(n => (Object)Mobile("Pose" + Majuscule(n), salon, mur)).ToArray()),
                 ("pensees", noms.Select(n => (Object)penser(n)).ToArray()),
-                ("zoneAvant", Mobile("TableauAttente", salon, mur)), ("zoneApres", Mobile("TableauFinal", salon, mur)), ("lampe", lampe),
+                ("zoneAvant", Mobile("TableauAttente", salon, mur)), ("zoneApres", Mobile("TableauFinal", salon, mur)), ("zoneSuivante", Mobile("TableauGalerie", salon, mur)), ("lampe", lampe),
                 ("vue", vue), ("vueElias", vueElias), ("elias", elias), ("interfaces", interfaces), ("affichage", affichage));
 
             // ---------- Les pièces à trouver ----------

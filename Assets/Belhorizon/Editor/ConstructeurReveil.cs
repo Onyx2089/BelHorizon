@@ -236,6 +236,7 @@ namespace Belhorizon
             var lecture = LecteurDePres(elias.GetComponentInChildren<Camera>(), pause);
             MotEtSortie(elias, piratage, interfaces, pause, lecture);
             Histoire(racine, meubles, piratage, interfaces, pause, lecture);
+            Retour(racine, meubles, piratage, interfaces, pause);
         }
 
         // Les trois morceaux, réglés pour s'entendre aussi fort les uns que les autres.

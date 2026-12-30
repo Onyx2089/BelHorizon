@@ -1,11 +1,9 @@
-using System.Collections;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 
 namespace Belhorizon
 {
-    /// <summary>La mission est réussie quand Elias, avec la clé, remonte dans sa voiture. L'écran devient noir, puis on peut rejouer. À poser sur la portière.</summary>
+    /// <summary>La mission est réussie quand Elias, avec la clé, remonte dans sa voiture. L'écran devient noir et il rentre à l'appartement. À poser sur la portière.</summary>
     public class FinMission : Interactif
     {
         [SerializeField] Interfaces interfaces;
@@ -14,6 +12,10 @@ namespace Belhorizon
         [SerializeField] UIDocument affichage;
         [Tooltip("Durée du passage au noir, en secondes réelles.")]
         [SerializeField, Min(0.01f)] float duree = 1.5f;
+        [Tooltip("Durée minimale du chargement, en secondes réelles : le temps de lire le nom du lieu.")]
+        [SerializeField, Min(0.01f)] float chargementMin = 2.5f;
+        [Tooltip("Nom de la scène suivante.")]
+        [SerializeField] string scene = "Appartement";
 
         public bool Reussie { get; private set; }
 
@@ -23,28 +25,14 @@ namespace Belhorizon
         public override bool APortee => isActiveAndEnabled && EnService && yeux != null
                                         && Vector3.Distance(yeux.position, transform.position) <= distance && Ecart <= angle;
         public override string Invite => "aide.monter";
-        public override void Utiliser() => StartCoroutine(Finir());
-
-        IEnumerator Finir()
+        public override void Utiliser()
         {
             Reussie = true;
             interfaces.Bloquees = true;
             // Plus personne ne peut l'attraper.
             foreach (var garde in FindObjectsByType<Garde>(FindObjectsInactive.Exclude)) garde.Reagit = garde.enabled = false;
-            var voile = affichage.rootVisualElement.Q("voile");
-            voile.AddToClassList("dehors");
-            voile.Q<Label>("echecTitre").text = piratage.Textes["fin.titre"];
-            voile.Q<Label>("echecInfo").text = piratage.Textes["fin.info"] + "\n\n" + interfaces.AideValider("fin.rejouer");
-            voile.style.opacity = 0f;
-            voile.style.display = DisplayStyle.Flex;
-            for (float t = 0f; t < duree; t += interfaces.EnPause ? 0f : Time.unscaledDeltaTime)
-            {
-                voile.style.opacity = t / duree;
-                yield return null;
-            }
-            voile.style.opacity = 1f;
-            while (!interfaces.Valide || interfaces.EnPause) yield return null;
-            SceneManager.LoadScene(gameObject.scene.name);
+            RetourAppartement.Demande = true;
+            StartCoroutine(EcranChargement.Changer(affichage.rootVisualElement, piratage.Textes, interfaces, "retour.titre", "fin.titre", scene, duree, chargementMin));
         }
     }
 }

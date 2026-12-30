@@ -217,6 +217,7 @@ o = Objet("MurEnquete", (8.775, 7.1, 0)); enquete(o); bibliotheque(o)
 o.fini()
 # Ce qui change pendant le jeu : la première zone, les places vides, les pièces épinglées.
 for nom, fini in (("TableauAttente", False), ("TableauFinal", True)): o = Objet(nom, (8.775, 7.1, 0)); premiere(o, fini); o.fini()
+o = Objet("TableauGalerie", (8.775, 7.1, 0)); deuxieme(o); o.fini()
 for nom, q in TROUS.items():
     o = Objet("Vide" + nom.capitalize(), (8.775, 7.1, 0)); place_vide(o, nom, *q); o.fini()
     o = Objet("Pose" + nom.capitalize(), (8.775, 7.1, 0)); PIECES[nom][0](o, *q); o.fini()

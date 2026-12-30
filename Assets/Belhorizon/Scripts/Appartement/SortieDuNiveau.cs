@@ -1,6 +1,4 @@
-using System.Collections;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 
 namespace Belhorizon
@@ -30,36 +28,14 @@ namespace Belhorizon
 
         void Update()
         {
-            if (!sorti && Contient(elias.position)) StartCoroutine(Sortir());
+            if (!sorti && Contient(elias.position)) Sortir();
         }
 
-        IEnumerator Sortir()
+        void Sortir()
         {
             sorti = true;
             interfaces.Bloquees = true;
-            var ecran = new EcranChargement(affichage.rootVisualElement, piratage.Textes, titre, sousTitre);
-            for (float t = 0f; t < duree; t += Pas)
-            {
-                ecran.Opacite = t / duree;
-                yield return null;
-            }
-            ecran.Opacite = 1f;
-            Finie = true;
-
-            // Unity s'arrête à 90 % tant qu'on n'accepte pas de changer de scène.
-            const float pret = 0.9f;
-            var chargement = SceneManager.LoadSceneAsync(scene);
-            chargement.allowSceneActivation = false;
-            for (float t = 0f; t < chargementMin || chargement.progress < pret; t += Pas)
-            {
-                ecran.Avancer(Mathf.Min(t / chargementMin, chargement.progress / pret));
-                yield return null;
-            }
-            ecran.Avancer(1f);
-            yield return null;
-            chargement.allowSceneActivation = true;
+            StartCoroutine(EcranChargement.Changer(affichage.rootVisualElement, piratage.Textes, interfaces, titre, sousTitre, scene, duree, chargementMin, () => Finie = true));
         }
-
-        float Pas => interfaces.EnPause ? 0f : Time.unscaledDeltaTime;
     }
 }

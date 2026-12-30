@@ -396,8 +396,21 @@ objectif.ouvrirServeur = Ouvre la salle serveur, P-05, avec ton téléphone.
 objectif.copierCle = Branche l’ordinateur sur le serveur et copie la clé.
 objectif.sortirAgence = Tu as la clé. Retourne à ta voiture.
 fin.titre = Première clé récupérée
-fin.info = Mission 1 réussie.
-fin.rejouer = {0} rejouer la mission
+
+# Retour à l'appartement après la mission 1.
+retour.titre = L’appartement
+retour.but = Donne la clé à Moka. Branche l’ordinateur sur lui.
+retour.cle = Clé 1 sur 4. Bravo, Elias. Tu as fait tes devoirs ?
+retour.cam = « cam off » éteint une caméra. Pas longtemps.
+retour.ranger = Range l’ordinateur.
+retour.galerie = La galerie vient de fermer. D’habitude, elle ferme à 19 h.
+retour.fenetre = Regarde par la fenêtre du salon.
+retour.pensee = Encore un endroit qu’on leur ferme.
+retour.epingler = Épingle la galerie sur le tableau du salon.
+retour.tableau = La deuxième clé est là-bas.
+retour.suivre = À suivre
+retour.mission = Mission 2 : la galerie marchande.
+retour.recommencer = {0} recommencer depuis le début
 
 # Écran de Moka pendant qu'il s'allume : une ligne après l'autre.
 moka.demarrage = MOKA\nAssemblé par Hélène\n\nMémoire : ok\nDisque : ok, un peu lent\nHorloge : à régler\nClavier : ok\n\nLampes de l’appartement :

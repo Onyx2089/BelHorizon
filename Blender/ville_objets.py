@@ -63,8 +63,9 @@ def buisson(o, c, f, r):
     F = [[v.index for v in k.verts] for k in bm.faces]; bm.free(); maille(o, som, [(ton(sum((som[i] for i in k), Vector()) / 3, trio("VilleArbre"), 2.2, g), k) for k in F])
 def lampadaire(o, x, y, h=3.6):
     o.rond(x, y, SOL, SOL + h, .06, .045, "VilleLoinOmb", 5); o.rond(x, y, SOL + h, SOL + h + .1, .3, .22, "VilleLoinOmb", 7); o.rond(x, y, SOL + h - .16, SOL + h, .13, .24, "VilleLueurClaire", 7)
-def verdure(o, r, ys=(20, 26)):
-    for k in range(13): arbre(o, -14 + k * 4.4 + r.uniform(-1, 1), r.uniform(*ys), r.uniform(2.1, 3.0), k * 1.9)
+def verdure(o, cote, r, ys=(20, 26)):
+    for k in range(13):
+        x = -14 + k * 4.4 + r.uniform(-1, 1); arbre(cote if -2 < x < 6 else o, x, r.uniform(*ys), r.uniform(2.1, 3.0), k * 1.9)
     for k in range(9): lampadaire(o, -13 + k * 6.2, ys[0] + 1.5 + (k % 2) * 4)
 
 # ---------- Les terrasses, les tours rondes et la grande tour d'Altéa ----------
@@ -109,9 +110,53 @@ def fleche_altea(o, x, y, ray, z1, r):
                     pt = lambda u, v: (som[0].lerp(som[1], u)).lerp(som[3].lerp(som[2], u), v) + nn
                     u, v = .08 + c * .3, .15 + q * .45; o.faces([pt(u, v), pt(u + .22, v), pt(u + .22, v + .24), pt(u, v + .24)], [(0, 1, 2, 3)], "FenetreAltea")
     o.rond(x, y, z1, z1 + .4, ray * .66, ray * .66, "FenetreAltea", 9); o.rond(x, y, z1 + .4, z1 + .8, ray * .7, ray * .6, "VilleAlteaClr", 9); o.rond(x, y, z1 + .8, z1 + 5, .12, .03, "VilleLoinClr", 5)
-def ville(o):
-    import random as R; r = R.Random(7); dalle(o, r); verdure(o, r)
-    for x, y, l, n, m in ((-19, 32, 14, 3, PRES), (-3, 30, 12, 2, BRIQUE), (12, 31, 15, 3, PRES), (29, 32, 14, 3, BRIQUE)): gradins(o, x, y, l, n, m, r)
+# ---------- La galerie marchande, choisie par Arthur : les arcades, reculées à 20 m, à gauche. Allumée ou éteinte. ----------
+PIERRE, ARDOISE, SOLC = ("VillePresClr", "VillePres", "VillePresClr"), trio("VilleLoin"), trio("GalSol")
+X1, X2, Y = .5, 13.5, 25.0
+POTEAUX = (1.2, 7, 12.8)
+def lueur(o, allume):
+    """Lumière des vitrines au sol, au bord découpé, et lampadaires de la place."""
+    if allume:
+        def P(i, j): return Vector((X1 + .2 + i * 1.05 + (perlin(Vector((i * .9, j, 8))) * .5 if j else 0), Y - (0, .9, 1.7, 2.3)[j] - (perlin(Vector((i * 1.3, j, 1))) * 1.5 + (.5 if 1 < i < 11 else -.5) if j == 3 else 0), SOL - .03))
+        grille(o, P, 12, 3, SOLC, f=.5, g=3, double=False, dos=None)
+    for x in POTEAUX:
+        o.rond(x, Y - 3.2, SOL, SOL + 3.6, .06, .045, "VilleLoinOmb", 5); o.rond(x, Y - 3.2, SOL + 3.6, SOL + 3.7, .3, .22, "VilleLoinOmb", 7); o.rond(x, Y - 3.2, SOL + 3.44, SOL + 3.6, .13, .24, "VilleLueurClaire" if allume else "VilleVitre", 7)
+def arcades(o, L):
+    """Deux étages de brique, toit d'ardoise à lucarnes, stores rayés, guirlandes et enseigne sur le toit."""
+    clair, vif = ("VilleLueur", "VilleLueurClaire") if L else ("VilleVitre", "VilleVitre"); lueur(o, L)
+    sa, sb = ("GalStore", "GalStoreClr") if L else ("GalStoreNuit", "GalStoreClrNuit")
+    pts = rect(X1, Y, X2, Y + 4.6); prisme(o, pts, SOL, .55, BRIQUE, 1.2, 14); f = Face(o, pts[0], pts[1]); n = 6; t = f.L / n
+    for i in range(n):
+        a, b = i * t + .2, (i + 1) * t - .2; f.plat(a, SOL + .3, b, SOL + 1.75, vif if i % 2 else clair); [f.plat(u - .03, SOL + .3, u + .03, SOL + 1.75, "VilleLoinOmb", .1) for u in (a + (b - a) / 3, a + (b - a) * 2 / 3)]
+        k = 7
+        for s in range(k):  # store rayé
+            u1, u2 = a - .08 + (b - a + .16) * s / k, a - .08 + (b - a + .16) * (s + 1) / k
+            o.faces([f.p(u1, .08, SOL + 2.2), f.p(u1, .8, SOL + 1.72), f.p(u2, .8, SOL + 1.72), f.p(u2, .08, SOL + 2.2), f.p(u1, .8, SOL + 1.52), f.p(u2, .8, SOL + 1.52)], [(0, 1, 2, 3), (1, 4, 5, 2)], sb if s % 2 else sa)
+        f.bloc(i * t - .1, i * t + .1, 0, .12, SOL, .5, PIERRE)
+        for q in (.3, 1.25):
+            f.plat(i * t + q - .08, -.68, i * t + q + .7, .22, "VillePresClr", .05); f.plat(i * t + q, -.6, i * t + q + .62, .14, clair if (i * 2 + (q > 1)) % 3 else vif, .08); f.plat(i * t + q + .29, -.6, i * t + q + .33, .14, "VilleLoinOmb", .11)
+    f.bloc(-.12, f.L + .12, -.1, .25, .5, .75, PIERRE)
+    # toit d'ardoise
+    B = [Vector((X1 - .1, Y - .1, .75)), Vector((X2 + .1, Y - .1, .75)), Vector((X2 - .7, Y + 1.1, 2.1)), Vector((X1 + .7, Y + 1.1, 2.1))]
+    grille(o, lambda i, j: (B[0].lerp(B[1], i / 12)).lerp(B[3].lerp(B[2], i / 12), j / 2) + Vector((0, 0, perlin(Vector((i, j, 5))) * .1 if j == 1 else 0)), 12, 2, ARDOISE, f=.9, g=6, double=False)
+    o.faces([Vector((X1 + .7, Y + 1.1, 2.1)), Vector((X2 - .7, Y + 1.1, 2.1)), Vector((X2 - .7, Y + 4, 2.1)), Vector((X1 + .7, Y + 4, 2.1))], [(0, 1, 2, 3)], "VilleLoinClr")
+    for i in range(n):
+        x = X1 + (i + .5) * t; o.boite(x - .42, Y - .02, .85, x + .42, Y + 1, 1.62, "VillePresClr", .02); o.boite(x - .3, Y - .06, .92, x + .3, Y, 1.5, clair, .01); o.boite(x - .5, Y - .1, 1.6, x + .5, Y + 1, 1.72, "VilleLoinOmb", .02)
+    # enseigne en lettres sur le toit
+    for x in (4.3, 5.6, 7, 8.4, 9.7): o.tube([(x, Y + 1.2, 2.05), (x, Y + 1.2, 3.1)], .035, "VilleLoinOmb", 4)
+    for z in (2.3, 3.05): o.tube([(4.1, Y + 1.2, z), (9.9, Y + 1.2, z)], .03, "VilleLoinOmb", 4)
+    o.boite(4.2, Y + 1.16, 2.12, 9.8, Y + 1.24, 3.24, "VilleVitre", .02)
+    o.texte("GALERIE", 7, Y + 1.1, 2.68, .95, vif if L else "VilleLoinClr", "-Y")
+    for a in ((1.2, 7), (7, 12.8)):  # guirlandes entre les lampadaires
+        G = [Vector((a[0] + (a[1] - a[0]) * s / 12, Y - 3.2, SOL + 3.45 - 1.0 * math.sin(math.pi * s / 12))) for s in range(13)]; o.tube(G, .015, "VilleLoinOmb", 3)
+        for p in G[1:-1]: o.rond(p.x, p.y, p.z - .16, p.z - .02, .05, .075, vif, 5)
+def galerie(o, allume):
+    arcades(o, allume); o.bm.transform(Matrix.Translation((-4.5, 7.0, 0)))
+
+def ville(o, cote):
+    """cote : la petite résidence et les arbres à la place de la galerie, pour les fenêtres de gauche seulement."""
+    import random as R; r = R.Random(7); dalle(o, r); verdure(o, cote, r)
+    for x, y, l, n, m in ((-19, 32, 14, 3, PRES), (-3, 30, 12, 2, BRIQUE), (12, 31, 15, 3, PRES), (29, 32, 14, 3, BRIQUE)): gradins(cote if x == -3 else o, x, y, l, n, m, r)
     for x, y, a, z in ((-13, 49, 3.6, 9.5), (-3, 47, 3.2, 7), (4.5, 50, 3.6, 11.5), (24, 48, 3.8, 9), (34, 50, 3.4, 12), (44, 48, 3.8, 8)): petales(o, x, y, a, z, MOYEN, r)
     for x, y, l, n in ((-32, 60, 18, 5), (-14, 64, 16, 6), (20, 62, 17, 6), (37, 60, 18, 5)): gradins(o, x, y, l, n, LOIN, r, .25)
     petales(o, 4, 70, 4, 16, LOIN, r, .22, 9); petales(o, 31, 72, 4, 18, LOIN, r, .22, 9); petales(o, -19, 74, 4, 17, LOIN, r, .22, 9)

@@ -34,6 +34,8 @@ namespace Belhorizon
         bool active, demandee;
 
         public bool Dite { get; private set; }
+        /// <summary>Vrai tant que la phrase est à l'écran.</summary>
+        public bool Affichee => active;
         /// <summary>Pour « sur ordre » : il y pense dès qu'il a les mains libres.</summary>
         public void Penser() => demandee = true;
         /// <summary>Pareil, même s'il l'a déjà dit.</summary>

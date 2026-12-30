@@ -74,7 +74,9 @@ namespace Belhorizon
         public VisualElement Lignes => lignes;
 
         public override string Invite => Demarre ? null : elias.EstAssis ? "aide.lever" : "aide.asseoir";
-        public override bool APortee => elias.EstAssis ? elias.Installe : base.APortee;
+        public override bool APortee => !dejaAllume && (elias.EstAssis ? elias.Installe : base.APortee);
+        // Au retour, on ne s'assoit plus : on branche l'ordinateur sur lui.
+        bool dejaAllume;
 
         void Awake()
         {
@@ -127,6 +129,23 @@ namespace Belhorizon
             }
             bool lit = Demarre || (elias.EstAssis && !elias.RegardLibre);
             vue.fieldOfView = Mathf.Lerp(vue.fieldOfView, lit ? champLecture : champ, 1f - Mathf.Exp(-4f * Time.deltaTime));
+        }
+
+        /// <summary>Allumé d'un coup, sans rien raconter : il l'était déjà quand Elias est parti.</summary>
+        public void DejaAllume()
+        {
+            dejaAllume = true;
+            voyant.Allumer(true, true);
+            ecran.enabled = true;
+            lueurEcran.Allumer(true, true);
+            foreach (var groupe in pieces) groupe.Allumer(true, true);
+            foreach (var appareil in appareils) appareil.Allumer(true, true);
+            clarte = clarteVoulue = 1f;
+            RenderSettings.ambientLight = ambiance;
+            lignes.Clear();
+            lignes.Add(new Label(piratage.Textes["moka.pret"]) { enableRichText = false, pickingMode = PickingMode.Ignore });
+            lignes.AddToClassList("moka-pret");
+            Allume = true;
         }
 
         IEnumerator Demarrer()

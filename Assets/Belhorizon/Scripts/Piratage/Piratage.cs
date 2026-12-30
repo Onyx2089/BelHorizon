@@ -244,7 +244,7 @@ namespace Belhorizon
         // ---------- Câble ----------
 
         public Prise PriseProche() => prises
-            .Where(p => EtageDe(p) == EtageElias && Distance(p) <= distanceBranchement && SignalPasse(p) && !MurDevant(p))
+            .Where(p => p.isActiveAndEnabled && EtageDe(p) == EtageElias && Distance(p) <= distanceBranchement && SignalPasse(p) && !MurDevant(p))
             .OrderBy(Distance).FirstOrDefault();
 
         public void Brancher()
@@ -276,6 +276,20 @@ namespace Belhorizon
         {
             string mot = commande.Split(' ')[0];
             return commandes.Length == 0 || Array.IndexOf(commandes, mot) >= 0 || apprises.Contains(mot);
+        }
+
+        /// <summary>Apprend une commande et l'annonce.</summary>
+        public void ApprendreCommande(string commande)
+        {
+            if (!Connait(commande) && apprises.Add(commande)) Annoncer(Textes.Avec("annonce.commande", commande));
+        }
+
+        /// <summary>Elias revient avec ce qu'il a déjà : ses outils, sa clé, ses commandes et le code de cette porte. Sans rien annoncer.</summary>
+        public void Reprendre(PorteCode porte, params string[] connues)
+        {
+            telephone = ordinateur = ACle = true;
+            apprises.UnionWith(connues);
+            codes.Add(porte);
         }
 
         void Apprendre(string apres)

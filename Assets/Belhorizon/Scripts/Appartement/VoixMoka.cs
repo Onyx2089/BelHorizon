@@ -102,7 +102,10 @@ namespace Belhorizon
             Dire(piratage.Textes[autreIndice ? "indice.lampe" : CleIndice]);
         }
 
-        void Dire(string phrase)
+        /// <summary>Il ne suit plus l'avancée d'Elias : il ne parle que si on le lui demande.</summary>
+        public bool SurOrdre { get; set; }
+
+        public void Dire(string phrase)
         {
             texte.text = phrase;
             attente = 0f;
@@ -125,7 +128,7 @@ namespace Belhorizon
                 return;
             }
             // On ne revient jamais en arrière, et sauter une étape ne le fait pas parler deux fois.
-            for (int i = Etapes.Length - 1; i > etape; i--)
+            for (int i = Etapes.Length - 1; i > etape && !SurOrdre; i--)
             {
                 if (!Atteinte(Etapes[i])) continue;
                 etape = i;

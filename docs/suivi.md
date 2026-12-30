@@ -1,6 +1,6 @@
 # Suivi de Belhorizon
 
-Mis à jour : 29 décembre 2026. Tenu par la commande `/producteur`.
+Mis à jour : 30 décembre 2026. Tenu par la commande `/producteur`.
 
 « Validé » veut dire : Arthur l'a dit. Une chose finie mais pas essayée par lui reste dans « À valider ».
 
@@ -214,3 +214,8 @@ Mètres, origine en bas à gauche, X à droite, Z vers le haut. Niveau de 24 × 
 - 30 décembre 2026 : idée d'Arthur, à faire ensuite : quand Elias remonte dans sa voiture avec la clé, écran de chargement, retour à l'appartement, et il donne la clé à Moka. La suite de la scène est à proposer en A, B, C. Rien dans le jeu avant son choix.
 - 30 décembre 2026 : retour à l'appartement après la mission 1, choix d'Arthur : A, « La fenêtre » (détails dans `docs/histoire.md`). Restent les textes à choisir, puis la vue de la fenêtre qui s'éteint en photos Blender A et B. Rien dans le jeu.
 - 30 décembre 2026 : agence validée par Arthur après les corrections de Maxime (boîte 12, prises, voiture d'Elias). Restent les sons, les images de `docs/niveaux/`, et GitHub avec son accord.
+- 30 décembre 2026 : agence envoyée sur GitHub (`d363b2f`), avec les images des niveaux recadrées. Textes du retour à l'appartement : version B.
+- 30 décembre 2026 : vue de la fenêtre, choix d'Arthur : galerie B, les arcades (`docs/propositions/ville/galerie-fenetre.jpg`). Il la trouve trop en face : version reculée à 20 m et décalée à gauche, à la place de la petite résidence de brique (`galerie-recul.jpg`), validée par Arthur. À régler : les horloges de l'agence disent 21 h 47, et Moka dit que la galerie ferme d'habitude à 19 h.
+- 30 décembre 2026 : pause demandée par Arthur. Retour à l'appartement, à reprendre : rien n'est encore écrit dans le jeu. Ordre prévu : 1. exporter la galerie allumée et éteinte (`Blender/propositions/galerie-fenetre/recul.py`), en gardant la résidence de brique pour la vue de la chambre d'Elias et de la cuisine ; 2. voiture, chargement, arrivée à l'appartement ; 3. clé donnée à Moka, `cam off`, fenêtre, tableau, « à suivre » ; 4. reconstruire les scènes ; 5. tests touchés et contrôle Maxime.
+- 30 décembre 2026 : retour à l'appartement après la mission 1 mis dans Unity, essayé et validé par Arthur. Portière, écran de chargement, appartement tel qu'Elias l'a laissé, câble sur Moka, `cam` appris, galerie qui s'éteint, tableau (galerie en orange), « À suivre ». Code : `RetourAppartement.cs`. Textes B, plus quelques textes courts ajoutés, validés avec le reste : « L’appartement », « Range l’ordinateur. », « Regarde par la fenêtre du salon. », « Épingle la galerie sur le tableau du salon. », « Mission 2 : la galerie marchande. », « recommencer depuis le début ». Heure habituelle de fermeture de la galerie : 19 h, gardée par Arthur (horloges de l'agence à 21 h 47 : signalé, choix fait). 
+- 30 décembre 2026 : images de `docs/niveaux` refaites. Envoi sur GitHub avec l'accord d'Arthur. Mission 2 commencée.

@@ -24,7 +24,7 @@ namespace Belhorizon
             public Vector2 place;
             [Tooltip("Distance entre la vue et le tableau, en mètres.")]
             public float recul;
-            [Tooltip("La première zone devient orange à ce moment.")]
+            [Tooltip("La zone devient orange à ce moment.")]
             public bool premiereZone;
         }
 
@@ -53,6 +53,15 @@ namespace Belhorizon
             new() { texte = "tableau.agence", place = new(-0.45f, 0.2f), recul = 0.7f, premiereZone = true },
             new() { texte = "tableau.sortir", place = new(0f, 0f), recul = 1.45f },
         };
+        [Header("Après la mission 1")]
+        [Tooltip("La deuxième zone, orange elle aussi.")]
+        [SerializeField] GameObject zoneSuivante;
+        [SerializeField] Plan[] plansSuivants =
+        {
+            new() { texte = "retour.tableau", place = new(0.45f, 0.2f), recul = 0.7f, premiereZone = true },
+        };
+
+        [Header("Rythme")]
         [Tooltip("Durée pour aller d'un endroit à l'autre, en secondes.")]
         [SerializeField, Min(0.1f)] float trajet = 1.3f;
         [Tooltip("Durée d'une phrase, en secondes, plus un temps par lettre.")]
@@ -88,9 +97,14 @@ namespace Belhorizon
         public string Manque => Array.IndexOf(etats, Etat.Absente) is >= 0 and var i ? noms[i] : null;
         public Camera Vue => vue;
 
+        /// <summary>La deuxième zone est épinglée et l'animation est finie.</summary>
+        public bool SuiteFinie { get; private set; }
+        /// <summary>Elias peut épingler la deuxième zone.</summary>
+        public bool SuiteAEpingler { get; set; }
+
         int Prochaine => Array.FindIndex(noms, n => etats[Array.IndexOf(noms, n)] == Etat.EnMain && (n != cassette || ecoutee));
 
-        protected override bool EnService => AEpingler && !Joue;
+        protected override bool EnService => (AEpingler || SuiteAEpingler) && !Joue;
         public override string Invite => "aide.epingler";
 
         void Awake()
@@ -100,6 +114,23 @@ namespace Belhorizon
             vue.enabled = false;
             foreach (var piece in pieces) piece.SetActive(false);
             zoneApres.SetActive(false);
+            zoneSuivante.SetActive(false);
+        }
+
+        /// <summary>Le tableau tel qu'Elias l'a laissé : tout est épinglé, sans animation.</summary>
+        public void DejaComplet()
+        {
+            for (int i = 0; i < etats.Length; i++)
+            {
+                etats[i] = Etat.Epinglee;
+                places[i].SetActive(false);
+                pieces[i].SetActive(true);
+            }
+            ecoutee = true;
+            zoneAvant.SetActive(false);
+            zoneApres.SetActive(true);
+            lampe.Allumer(true, true);
+            Complet = true;
         }
 
         public void Eclairer()
@@ -117,16 +148,22 @@ namespace Belhorizon
 
         public override void Utiliser()
         {
+            if (SuiteAEpingler)
+            {
+                SuiteAEpingler = false;
+                StartCoroutine(Comprendre(plansSuivants, zoneSuivante, () => SuiteFinie = true));
+                return;
+            }
             int i = Prochaine;
             etats[i] = Etat.Epinglee;
             places[i].SetActive(false);
             pieces[i].SetActive(true);
             source.PlayOneShot(punaise, volume);
             if (Epinglees < Total) pensees[i].Penser();
-            else StartCoroutine(Comprendre());
+            else StartCoroutine(Comprendre(plans, zoneApres, () => Complet = true));
         }
 
-        IEnumerator Comprendre()
+        IEnumerator Comprendre(Plan[] etapes, GameObject zone, Action fin)
         {
             Joue = true;
             passe = false;
@@ -143,19 +180,19 @@ namespace Belhorizon
             vue.enabled = true;
             vueElias.enabled = false;
 
-            foreach (var plan in plans)
+            foreach (var plan in etapes)
             {
                 phrase.style.display = DisplayStyle.None;
                 yield return Aller(transform.TransformPoint(new Vector3(plan.place.x, plan.place.y, -plan.recul)), transform.rotation);
                 if (passe) break;
-                if (plan.premiereZone) MontrerZone();
+                if (plan.premiereZone) MontrerZone(zone);
                 phrase.text = piratage.Textes[plan.texte];
                 phrase.style.display = DisplayStyle.Flex;
                 yield return Attendre(duree + dureeParLettre * phrase.text.Length);
                 if (passe) break;
             }
             phrase.style.display = DisplayStyle.None;
-            MontrerZone();
+            MontrerZone(zone);
             yield return Aller(depart.position, depart.rotation);
 
             vueElias.enabled = true;
@@ -163,14 +200,14 @@ namespace Belhorizon
             foreach (var rendu in corps) rendu.forceRenderingOff = false;
             interfaces.Bloquees = interfaces.Passable = false;
             Joue = false;
-            Complet = true;
+            fin();
         }
 
-        void MontrerZone()
+        void MontrerZone(GameObject zone)
         {
-            if (zoneApres.activeSelf) return;
+            if (zone.activeSelf) return;
             zoneAvant.SetActive(false);
-            zoneApres.SetActive(true);
+            zone.SetActive(true);
             source.PlayOneShot(punaise, volume);
         }
 

@@ -35,6 +35,8 @@ namespace Belhorizon
             clavier = InputSystem.AddDevice<Keyboard>();
             souris = InputSystem.AddDevice<Mouse>();
             Time.captureFramerate = 60;
+            // Un essai de l'agence a pu demander le retour.
+            RetourAppartement.Demande = false;
             yield return SceneManager.LoadSceneAsync("Appartement");
             racine = GameObject.Find("Appartement").transform;
             elias = Object.FindAnyObjectByType<DeplacementElias>();
@@ -1757,6 +1759,98 @@ namespace Belhorizon
             Assert.AreEqual(DisplayStyle.None, Affichage.Q("voile").resolvedStyle.display);
             var ici = Object.FindAnyObjectByType<Piratage>();
             Assert.IsTrue(ici.ATelephone && ici.AOrdinateur, "il a gardé ses outils");
+        }
+
+        [UnityTest]
+        public IEnumerator Apres_L_Agence_Il_Donne_La_Cle_Et_La_Galerie_S_Eteint()
+        {
+            Assert.IsFalse(Object.FindAnyObjectByType<RetourAppartement>().EnCours, "pas au premier passage");
+            RetourAppartement.Demande = true;
+            yield return SceneManager.LoadSceneAsync("Appartement");
+            racine = GameObject.Find("Appartement").transform;
+            elias = Object.FindAnyObjectByType<DeplacementElias>();
+            corps = elias.GetComponent<CharacterController>();
+            var retour = Object.FindAnyObjectByType<RetourAppartement>();
+            var piratage = Object.FindAnyObjectByType<Piratage>();
+            var interfaces = Object.FindAnyObjectByType<Interfaces>();
+            var voix = Object.FindAnyObjectByType<VoixMoka>();
+            var tableau = Object.FindAnyObjectByType<TableauEnquete>();
+            string T(string cle) => piratage.Textes[cle];
+            Assert.IsTrue(retour.EnCours);
+            Assert.IsFalse(RetourAppartement.Demande, "une seule fois");
+
+            // L'appartement est comme il l'a laissé.
+            yield return Reel(() => But == T("retour.but"), 15);
+            Assert.AreEqual(T("retour.but"), But);
+            Assert.IsTrue(piratage.ATelephone && piratage.AOrdinateur && Object.FindAnyObjectByType<Moka>().Allume && tableau.Complet);
+            Assert.IsTrue(Appareil("P-02").GetComponent<PorteCode>().Ouverte, "sa chambre est ouverte");
+            Assert.IsNull(Object.FindAnyObjectByType<TelephonePose>(), "le téléphone n'est plus sur le meuble");
+            Assert.IsNull(Object.FindAnyObjectByType<OrdinateurPose>(), "l'ordinateur n'est plus dans l'atelier");
+            Assert.IsFalse(piratage.Connait("cam"));
+            Assert.IsFalse(retour.GalerieEteinte);
+            yield return Attendre(20);
+            Assert.IsNull(Pensee);
+            yield return PrendreAvecTexte("retour-1-arrivee");
+
+            // Il marche de l'entrée jusqu'à Moka, puis branche le câble.
+            Vector3 debut = Place;
+            elias.Placer(elias.transform.position, 0, false);
+            InputSystem.QueueStateEvent(clavier, new KeyboardState(Key.W));
+            yield return Attendre(60);
+            InputSystem.QueueStateEvent(clavier, new KeyboardState());
+            Assert.Greater(Place.z, debut.z + 1.5f, "rien ne barre l'entrée");
+            yield return Fixer(Monde(6.4f, 0.05f, 9.9f), Monde(6.2f, 1.1f, 11.4f));
+            Assert.IsNull(Invite, "rien d'autre à faire que brancher");
+            yield return PrendreAvecTexte("retour-2-moka");
+            yield return Appuyer(Key.O);
+            Assert.IsNotNull(interfaces.Ouvert, "l'ordinateur est ouvert");
+            yield return Reel(() => !interfaces.EnMouvement, 3);
+            piratage.Brancher();
+            Assert.AreEqual(Reseau.APP, piratage.PriseBranchee.Reseau);
+            yield return Reel(() => voix.Phrase == T("retour.cle"), 3);
+            Assert.AreEqual(T("retour.cle"), voix.Phrase);
+            yield return PrendreAvecTexte("retour-3-cle");
+            yield return Reel(() => voix.Phrase == T("retour.cam"), 15);
+            Assert.AreEqual(T("retour.cam"), voix.Phrase);
+            Assert.IsTrue(piratage.Connait("cam"));
+            yield return PrendreAvecTexte("retour-4-cam");
+            yield return Reel(() => But == T("retour.ranger"), 15);
+            Assert.AreEqual(T("retour.ranger"), But);
+            yield return Attendre(60);
+            Assert.IsFalse(retour.GalerieEteinte, "il doit pouvoir la voir s'éteindre");
+            yield return Appuyer(Key.Escape);
+            Assert.IsNull(interfaces.Ouvert);
+
+            // La galerie s'éteint devant lui.
+            yield return Fixer(Monde(6.5f, 0.05f, 10.2f), Monde(6.5f, 1.7f, 12));
+            yield return PrendreAvecTexte("retour-5-allumee");
+            yield return Jusqua(() => retour.GalerieEteinte, 8, "la galerie s'éteint");
+            yield return PrendreAvecTexte("retour-6-eteinte");
+            yield return Reel(() => voix.Phrase == T("retour.galerie"), 5);
+            Assert.AreEqual(T("retour.galerie"), voix.Phrase);
+            yield return Reel(() => Pensee == T("retour.pensee"), 15);
+            Assert.AreEqual(T("retour.pensee"), Pensee);
+            yield return PrendreAvecTexte("retour-7-pensee");
+
+            // Le tableau, puis « À suivre ».
+            yield return Reel(() => But == T("retour.epingler"), 15);
+            Assert.AreEqual(T("retour.epingler"), But);
+            yield return Fixer(Monde(7.4f, 0.05f, 7.1f), Monde(8.8f, 1.4f, 7.1f));
+            Assert.IsNotNull(Invite, "il peut épingler");
+            yield return PrendreAvecTexte("retour-8-tableau");
+            yield return Appuyer(Key.E);
+            Assert.IsTrue(tableau.Joue);
+            yield return Attendre(150);
+            yield return PrendreAvecTexte("retour-9-epinglee");
+            yield return Reel(() => retour.Finie, 40);
+            Assert.IsTrue(retour.Finie);
+            Assert.AreEqual(T("retour.suivre"), Affichage.Q<Label>("echecTitre").text);
+            yield return PrendreAvecTexte("retour-10-suivre");
+            InputSystem.QueueStateEvent(clavier, new KeyboardState(Key.Enter));
+            yield return Reel(() => retour == null, 30);
+            InputSystem.QueueStateEvent(clavier, new KeyboardState());
+            yield return Attendre(5);
+            Assert.IsFalse(Object.FindAnyObjectByType<RetourAppartement>().EnCours, "la partie recommence du début");
         }
 
         [UnityTest]

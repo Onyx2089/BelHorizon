@@ -97,9 +97,13 @@ namespace Belhorizon
             piece = Piece("Chambre d'Elias, objets", racine, meubles, ObjetsElias, couleurs);
             // La même ville, tournée, derrière les fenêtres de gauche : la chambre d'Elias et la cuisine.
             // 5 cm plus bas : les deux sols se croisent dans le coin, ils ne doivent pas clignoter.
-            var ville = Modele("Ville", piece, new Vector3(12, -0.05f, -1.2f), couleurs);
-            ville.name = "Ville, côté gauche";
-            ville.transform.localRotation = Quaternion.Euler(0, -90, 0);
+            // « VilleCote » y remplit la place que la galerie prend de l'autre côté.
+            foreach (string nom in new[] { "Ville", "VilleCote" })
+            {
+                var ville = Modele(nom, piece, new Vector3(12, -0.05f, -1.2f), couleurs);
+                ville.name = nom + ", côté gauche";
+                ville.transform.localRotation = Quaternion.Euler(0, -90, 0);
+            }
             Ampoule("Lumière du bureau d'Elias", piece, new Vector3(2.7f, 1.02f, 3.46f), chaud, 1.1f, 5, LightShadows.Soft);
             Ampoule("Rebond du bureau d'Elias", piece, new Vector3(2.1f, 1.8f, 5.2f), rebond, 0.6f, 3.4f, LightShadows.None);
 

@@ -137,6 +137,9 @@ def enquete(o):
 def premiere(o, fini):
     """La première zone et sa serrure : bleues, puis orange quand le tableau est complet."""
     q = PLACES[0]; P = pose(0, 1.375, -1, .012, .6, .98, 5); lien(o, marque(o, 0, pose(*q, .006, .37, .4, 3), q[2], "OrangeEmail" if fini else "BleuSombre"), serrure(o, P, 0, *COEUR[4:], "OrangeEmail" if fini else "CartePlan"), "OrangeEmail" if fini else "FilRouge")
+def deuxieme(o):
+    """La galerie et sa serrure en orange, posées juste devant les bleues : après la mission 1."""
+    k, q, d = 1, PLACES[1], .004; P = pose(0, 1.375, -1, .012 + d, .6, .98, 5); lien(o, marque(o, k, pose(*q, .006 + d, .37, .4, k + 3), q[2], "OrangeEmail"), serrure(o, P, k, *COEUR[4:], "OrangeEmail"), "OrangeEmail")
 def couchee(nom, k):
     """Une pièce à plat, à sa vraie taille, sans punaise ni scotch. Le haut est vers +Y."""
     global papier

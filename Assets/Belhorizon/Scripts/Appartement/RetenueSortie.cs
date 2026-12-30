@@ -13,6 +13,9 @@ namespace Belhorizon
         [Tooltip("Distance à la porte ouverte où il y pense, en mètres.")]
         [SerializeField, Min(0)] float proche = 2.5f;
 
+        /// <summary>Le retient encore, même avec le tableau complet.</summary>
+        public bool Retient { get; set; }
+
         Collider mur;
         bool avant;
 
@@ -20,7 +23,7 @@ namespace Belhorizon
 
         void Update()
         {
-            mur.enabled = !tableau.Complet;
+            mur.enabled = Retient || !tableau.Complet;
             bool retenu = mur.enabled && porte.Ouverte && Vector3.Distance(elias.position, transform.position) < proche;
             if (retenu && !avant) pensee.Repenser();
             avant = retenu;

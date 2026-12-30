@@ -21,6 +21,8 @@ namespace Belhorizon
         {
             ("Salon", 0, 0, 0, new string[0]),
             ("Ville", 0, 0, 0, new string[0]),
+            ("VilleGalerie", 0, 0, 0, new string[0]),
+            ("VilleGalerieEteinte", 0, 0, 0, new string[0]),
             ("Cable", 0, 0, 0, new string[0]),
             ("PrisesSalon", 0, 0, 0, new string[0]),
             ("Tapis", 6.3f, 0, 8.2f, new string[0]),
@@ -90,7 +92,7 @@ namespace Belhorizon
             {
                 var objet = Modele(o.modele, parent, new Vector3(o.x, o.y, o.z), couleurs);
                 // L'abat-jour et la ville ne doivent pas bloquer la lumière.
-                if (o.modele is "Lampe" or "Applique" or "Ville" or "SuspensionCuisine" or "SuspensionAtelier" or "HeleneObjets" or "RezLampeCouloir" or "RezLampeVelos" or "RezLampePoubelles" or "RezLampeLocal" or "AgenceLampes" or "AgenceSol" or "AgenceMurs" or "RueFacade" or "RueToit" or "RueSol" or "RueImmeubles") objet.GetComponentInChildren<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+                if (o.modele is "Lampe" or "Applique" or "Ville" or "VilleGalerie" or "VilleGalerieEteinte" or "SuspensionCuisine" or "SuspensionAtelier" or "HeleneObjets" or "RezLampeCouloir" or "RezLampeVelos" or "RezLampePoubelles" or "RezLampeLocal" or "AgenceLampes" or "AgenceSol" or "AgenceMurs" or "RueFacade" or "RueToit" or "RueSol" or "RueImmeubles") objet.GetComponentInChildren<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
                 foreach (string cube in o.cubes)
                 {
                     Invisible(meubles.Find(cube));

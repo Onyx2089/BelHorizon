@@ -503,12 +503,10 @@ namespace Belhorizon
             Assert.IsTrue(fin.Reussie, "mission réussie");
             for (float t = Time.realtimeSinceStartup + 4; Time.realtimeSinceStartup < t && Affichage.Q("voile").resolvedStyle.opacity < 1;) yield return null;
             yield return Prendre("mission-5-fin");
-            StringAssert.Contains("rejouer", Affichage.Q<Label>("echecInfo").text);
-            InputSystem.QueueStateEvent(clavier, new KeyboardState(Key.Enter));
-            for (float t = Time.realtimeSinceStartup + 20; fin != null && Time.realtimeSinceStartup < t;) yield return null;
-            InputSystem.QueueStateEvent(clavier, new KeyboardState());
-            Assert.IsTrue(fin == null, "la mission recommence");
-            Assert.AreEqual("Agence", SceneManager.GetActiveScene().name);
+            Assert.AreEqual(piratage.Textes["retour.titre"], Affichage.Q<Label>("echecTitre").text);
+            for (float t = Time.realtimeSinceStartup + 30; fin != null && Time.realtimeSinceStartup < t;) yield return null;
+            Assert.AreEqual("Appartement", SceneManager.GetActiveScene().name);
+            Assert.IsTrue(Object.FindAnyObjectByType<RetourAppartement>().EnCours, "il rentre avec la clé");
         }
 
         // Comme un joueur prudent : tout à pied, accroupi, avec le garde et la caméra réveillés. Il part quand la voie est libre.

@@ -314,7 +314,7 @@ namespace Belhorizon
         {
             foreach (var prise in piratage.Prises)
             {
-                if (piratage.EtageDe(prise) != Etage || prise.Reseau == Reseau.SRV && !Etage.ZoneDecouverte) continue;
+                if (!prise.isActiveAndEnabled || piratage.EtageDe(prise) != Etage || prise.Reseau == Reseau.SRV && !Etage.ZoneDecouverte) continue;
                 bool branchee = prise == piratage.PriseBranchee;
                 Vector3 t = prise.transform.lossyScale;
                 Vector2 c = Etage.VersPlan(prise.transform.position);
