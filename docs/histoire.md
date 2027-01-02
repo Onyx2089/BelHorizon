@@ -14,7 +14,7 @@ Attention : ce fichier dit tous les secrets du jeu.
 ## Les personnages
 
 - **Elias Morel** : 32 ans, parti à 17 ans. Calme, observateur, humour sec. (doc) Parti à cause d'une porte fermée par une règle de sa mère, revenu parce que son téléphone n'a pas sonné. (Arthur, 27 décembre 2026)
-- **Hélène Morel** : sa mère, conceptrice du réseau. (doc)
+- **Hélène Morel** : sa mère, conceptrice du réseau. (doc) Après le départ d'Elias, elle quitte Altéa et ouvre une boutique de fleurs dans la galerie, face au kiosque. (Arthur, 30 décembre 2026)
 - **Moka** : assistant bricolé par Hélène, au masculin. (doc)
 - **L'habitant qui râle** : jamais vu, connu par ses petits mots. (doc)
 - **Le chef d'agence** : a classé les plaintes pour garder de bons chiffres. (doc) Il a compris que les lieux signalés ferment, et il se tait par peur. Il n'a pas de nom : partout, c'est « Le chef ». (Arthur, 27 décembre 2026)
@@ -88,6 +88,13 @@ Où ça se voit, sur le plan B :
 | Registre des alarmes, « Rien. » trente fois, avec la note d'Hélène | Bureau du chef, mezzanine |
 
 Le registre est facultatif : le code, lui, se trouve sans le lire.
+
+**La boutique d'Hélène, « Sa nouvelle vie » (Arthur, 30 décembre 2026).** Le fleuriste du plan B est la boutique d'Hélène. Elias découvre une vie qu'il ne connaissait pas, et les fleurs de l'appartement prennent leur sens.
+
+- Sur place : la tulipe du tampon sur l'enseigne, et des vases calés avec du carton, car le sol penche.
+- Chaque matin, elle va signaler l'alarme au chef : d'où sa note dans le registre.
+- Demande d'Arthur : on doit vraiment voir que le sol penche, et le joueur doit comprendre. Choix B, « La cuvette » : la place et la boutique descendent vers le kiosque. Le joueur comprend ici que le sol s'enfonce sous le kiosque ; que le réseau ferme les lieux pour cette raison reste le secret des sous-sols.
+- À décider : pourquoi un badge de technicien est sur son comptoir, et tous les textes.
 
 ## Les réponses aux questions du joueur (Arthur, 27 décembre 2026)
 

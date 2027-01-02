@@ -614,3 +614,26 @@ LigneAlteaOmb = #538ad5 ; 0 ; 1.0
 EcranBleuOmb = #6ea3e2 ; 0.3 ; 0.9
 RubanClairClr = #b5b8c1 ; 0.1 ; 0
 RubanClairOmb = #91939b ; 0.1 ; 0
+
+# Galerie marchande : eau sur les tomettes de la boutique.
+EauSol = #4a3634 ; 0.92 ; 0
+# Place de la galerie, choix A : kiosque vert et fer.
+VertKiosque = #2f6650 ; 0.3 ; 0
+VertKiosqueOmb = #285845 ; 0.3 ; 0
+VertKiosqueClr = #38755d ; 0.3 ; 0
+FerNuit = #2a3448 ; 0.3 ; 0
+# Galerie, rez-de-chaussée : café, jouets, librairie, livraisons.
+BoisRadioSombreOmb = #5b3421 ; 0.3 ; 0
+BoisRadioSombreClr = #6e402a ; 0.3 ; 0
+MiroirPaleClr = #d6e7f5 ; 0.9 ; 0
+MiroirPaleOmb = #b2c1cd ; 0.9 ; 0
+JuteOmb = #9a8059 ; 0 ; 0
+Jute = #b0946a ; 0 ; 0
+JuteClr = #c1a67c ; 0 ; 0
+CafeVerse = #3d2517 ; 0.7 ; 0
+NuitMurClr = #294378 ; 0 ; 0
+NuitMur = #22386b ; 0 ; 0
+NuitMurOmb = #1c3060 ; 0 ; 0
+PelucheClr = #bd8850 ; 0 ; 0
+PelucheOmb = #945f33 ; 0 ; 0
+Peluche = #a9743f ; 0 ; 0
